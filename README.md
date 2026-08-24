@@ -1,8 +1,8 @@
 # ShelterKit Events
 
-A WordPress plugin that wraps [The Events Calendar](https://theeventscalendar.com/) with a staff-friendly interface for managing recurring animal shelter programs — BINGO nights, spay/neuter clinics, adoption events, and more. Programs are a custom post type that shelter staff manage from the WordPress admin; the plugin automatically generates individual TEC event instances on a daily cron schedule.
+A WordPress plugin that adds a staff-friendly recurring-programme layer on top of [The Events Calendar](https://wordpress.org/plugins/the-events-calendar/) — BINGO nights, spay/neuter clinics, adoption events, and more. Programs are a custom post type that shelter staff manage from the WordPress admin; the plugin automatically generates the individual calendar events on a daily cron schedule.
 
-Built on the same layered architecture as the shelter-pet-sync plugin.
+This plugin is an independent extension. It is not affiliated with, endorsed by, or sponsored by The Events Calendar or its developers; the name is used only to identify the plugin this one extends.
 
 ## Requirements
 
@@ -14,8 +14,9 @@ Built on the same layered architecture as the shelter-pet-sync plugin.
 
 1. Download or clone into `wp-content/plugins/shelterkit-events/`.
 2. Activate **The Events Calendar** first, then activate **ShelterKit Events**.
-3. On activation, the plugin imports two starter programs (BINGO! and Feline Spay/Neuter Clinic) from the seed data in `config/events.json`.
-4. Navigate to **Events → All Programs** to manage programs, or **Events → Generate Events** to trigger event creation.
+3. Activation creates nothing — no programs and no events. Go to **Events → All Programs** to add your first program.
+4. If you would rather start from a worked example, **Events → Generate Events** offers **Import sample programs**, which creates two illustrative programs you can edit or delete.
+5. **Events → Generate Events** is also where you generate events on demand, set blackout dates, and configure options.
 
 ---
 
@@ -79,12 +80,11 @@ After saving, a green notice will tell you how many events were updated (e.g. "1
 
 ### Cancelling a Single Event
 
-If a specific event instance needs to be cancelled (e.g. BINGO is cancelled for one Tuesday due to weather):
+If a specific event instance needs to be cancelled (e.g. BINGO is cancelled for one Tuesday due to weather), use **Replace** (below) and leave the replacement as a draft — replacing cancels the original as its first step.
 
-1. Find the event in **Events → Events**.
-2. The event's title will be prefixed with `[CANCELLED]` and a cancellation badge will appear in the event list block.
+There is deliberately no one-click **Cancel** row action yet. Cancellation is available programmatically, via the `shelter-events/cancel-event` ability or `POST /shelter-events/v1/cancel`, but the only staff-facing route today is Replace.
 
-Note: Cancelling a single event does not affect the program or other event instances.
+However it is triggered, a cancelled event's title is prefixed with `[CANCELLED]` and a cancellation badge appears in the event list block. Cancelling one event does not affect the program or any other instance of it.
 
 ### Replacing an Event with a Special Event
 
@@ -185,7 +185,11 @@ Venue and organizer resolution uses `$wpdb` exact title queries against `wp_post
 
 ### Seed Data and Migration
 
-On first activation, `config/events.json` is imported into CPT posts via `Program_Importer`. This is a one-time operation guarded by an option flag (`shelter_events_programs_imported`). After import, the JSON file is seed data only and the CPT is the live source of truth. The generation settings (lookahead weeks, dedup meta key) still come from JSON since they're infrastructure config.
+`config/events.json` carries two illustrative programs which `Program_Importer` can turn into CPT posts. **This never runs on activation** — a plugin should not create content the user did not ask for. It runs only when an administrator presses **Import sample programs** on the Generate Events screen.
+
+The import is idempotent: a program whose slug already exists in any queryable status is skipped, so pressing the button twice creates nothing the second time. The option flag `shelter_events_programs_imported` records that an import has happened (installs upgraded from 2.2.0 and earlier have it set from the old activation-time import) but no longer gates it.
+
+Once programs exist the CPT is the live source of truth. The generation settings (lookahead weeks, dedup meta key) still come from JSON since they're infrastructure config.
 
 ### REST API
 
@@ -229,7 +233,7 @@ npm run lint:css    # CSS lint
 |---|---|---|
 | `shelter_events_event_created` | Action | Fires after each event instance is generated. Receives `$event_id`, `$slug`, `$program`, `$date`. |
 | `shelter_events_event_synced` | Action | Fires after an existing event is synced with updated program data. Receives `$event_id`, `$program_post_id`, `$program`. |
-| `shelter_events_program_imported` | Action | Fires after a program is imported from JSON seed data. Receives `$post_id`, `$slug`, `$program`. |
+| `shelter_events_program_imported` | Action | Fires after a sample program is imported from `config/events.json`. Receives `$post_id`, `$slug`, `$program`. |
 
 ### Changelog
 

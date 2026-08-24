@@ -30,7 +30,7 @@ class Shelter_Events_Help {
 	public function add_menu_page(): void {
 		add_submenu_page(
 			'edit.php?post_type=tribe_events',
-			__( 'Shelter Events — Help & Documentation', 'shelterkit-events' ),
+			__( 'ShelterKit Events — Help & Documentation', 'shelterkit-events' ),
 			__( 'Staff Guide & Help', 'shelterkit-events' ),
 			'edit_posts',
 			'shelter-events-help',
@@ -73,7 +73,7 @@ class Shelter_Events_Help {
 
 		?>
 		<div class="wrap shelter-events-help">
-			<h1><?php esc_html_e( 'Shelter Events — Help & Documentation', 'shelterkit-events' ); ?></h1>
+			<h1><?php esc_html_e( 'ShelterKit Events — Help & Documentation', 'shelterkit-events' ); ?></h1>
 
 			<div class="shelter-help__nav">
 				<a href="#staff-guide" class="button"><?php esc_html_e( 'Staff Guide', 'shelterkit-events' ); ?></a>

@@ -61,11 +61,18 @@ final class Program_Importer {
 		}
 
 		foreach ( $programs as $slug => $program ) {
-			// Check if a post with this slug already exists.
+			// Match in any queryable status, not just the 'publish' default:
+			// a sample the user has drafted or made private is invisible to the
+			// default query, so re-importing would add a duplicate beside it.
+			// That was harmless while this ran once on activation; now that an
+			// administrator can press the button repeatedly, it is not.
+			// 'any' deliberately excludes trashed posts — a sample the user
+			// threw away should come back if they ask for it again.
 			$existing = get_posts(
 				array(
 					'post_type'   => Program_CPT::POST_TYPE,
 					'name'        => $slug,
+					'post_status' => 'any',
 					'numberposts' => 1,
 					'fields'      => 'ids',
 				)

@@ -71,12 +71,13 @@ By default your programs, generated events, and settings are all preserved. If y
 
 == Screenshots ==
 
-1. Programs are managed as a custom post type — the schedule metabox holds days, times, timezone, venue, organizer, pricing and contact details.
-2. The Generate Events screen lists active programs, shows when the next automatic run is due, and generates on demand with a dry-run preview.
-3. Global blackout dates and per-program blackout dates skip generation on holidays and closures.
-4. Generated events appear as ordinary The Events Calendar events, and updating a program re-syncs all of its future events.
-5. The Shelter Event List block lists upcoming events filtered by program, in list, card or compact layout.
-6. The in-dashboard staff guide at Events → Help documents the whole workflow.
+1. Programs are a custom post type. The Event Schedule Settings panel holds the recurring days, start and end times, timezone, per-program blackout dates, venue, organizer and contact details.
+2. Events → Generate Events lists every active program at a glance, with its days, times, cost and venue.
+3. Generate events on demand for one program or all of them, with a dry run that previews what would be created before anything is committed. The next automatic run is shown above.
+4. Upcoming generated events, each with Edit and Replace actions — Replace cancels the original and opens a pre-populated draft replacement.
+5. Global blackout dates skip generation on holidays and closures; individual programs can add their own on top.
+6. The Shelter Event List block lists upcoming events, filtered by program, in list, card or compact layout.
+7. The in-dashboard staff guide at Events → Help documents the whole workflow for non-technical staff.
 
 == Changelog ==
 

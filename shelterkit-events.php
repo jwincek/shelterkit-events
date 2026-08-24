@@ -135,7 +135,7 @@ function shelter_events_init(): void {
 				wp_register_ability_category(
 					'shelter-events',
 					array(
-						'label'       => __( 'Shelter Events', 'shelterkit-events' ),
+						'label'       => __( 'ShelterKit Events', 'shelterkit-events' ),
 						'description' => __( 'Animal shelter event management operations.', 'shelterkit-events' ),
 					)
 				);
