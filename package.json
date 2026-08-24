@@ -1,5 +1,5 @@
 {
-	"name": "shelter-events-wrapper",
+	"name": "shelterkit-events",
 	"version": "2.2.0",
 	"description": "Config-driven wrapper for The Events Calendar.",
 	"private": true,

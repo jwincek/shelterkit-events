@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Public identity renamed to `shelter-events-wrapper` (plugin folder, main
+- Public identity renamed to `shelterkit-events` (plugin folder, main
   file, and text domain now match, as required by WordPress.org). Internal
   identifiers (`Shelter_Events` namespace, `shelter_events_*` prefixes, REST
   namespace, block name) are unchanged.

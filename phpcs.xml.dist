@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <ruleset name="Shelter Events">
-	<description>WordPress coding standards for Shelter Events Wrapper.</description>
+	<description>WordPress coding standards for ShelterKit Events.</description>
 
 	<file>.</file>
 
@@ -32,7 +32,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="shelter-events-wrapper"/>
+				<element value="shelterkit-events"/>
 			</property>
 		</properties>
 	</rule>

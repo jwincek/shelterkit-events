@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall cleanup for Shelter Events Wrapper.
+ * Uninstall cleanup for ShelterKit Events.
  *
  * Two-tier cleanup: ephemeral state (cron, transients) is always removed;
  * content (programs, generated events, options) is only removed when the

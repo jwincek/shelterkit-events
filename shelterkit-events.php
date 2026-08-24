@@ -1,17 +1,17 @@
 <?php
 /**
- * Plugin Name: Shelter Events Wrapper
- * Plugin URI: https://github.com/jwincek/vcpahumane-shelter-events-wrapper
+ * Plugin Name: ShelterKit Events
+ * Plugin URI: https://github.com/jwincek/shelterkit-events
  * Description: Manages recurring shelter events (BINGO, clinics, etc.) as a custom post type with a staff-friendly UI, generating The Events Calendar events automatically via WP-Cron.
  * Version: 2.2.0
  * Requires at least: 6.9
  * Requires PHP: 8.1
  * Requires Plugins: the-events-calendar
- * Author: VCPA Humane Society
- * Author URI: https://vcpahumane.org
+ * Author: Jerome Wincek
+ * Author URI: https://github.com/jwincek
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: shelter-events-wrapper
+ * Text Domain: shelterkit-events
  *
  * @package Shelter_Events
  */
@@ -107,7 +107,7 @@ function shelter_events_init(): void {
 			function (): void {
 				printf(
 					'<div class="notice notice-error"><p>%s</p></div>',
-					esc_html__( 'Shelter Events Wrapper requires The Events Calendar plugin to be installed and activated.', 'shelter-events-wrapper' )
+					esc_html__( 'ShelterKit Events requires The Events Calendar plugin to be installed and activated.', 'shelterkit-events' )
 				);
 			}
 		);
@@ -134,8 +134,8 @@ function shelter_events_init(): void {
 				wp_register_ability_category(
 					'shelter-events',
 					array(
-						'label'       => __( 'Shelter Events', 'shelter-events-wrapper' ),
-						'description' => __( 'Animal shelter event management operations.', 'shelter-events-wrapper' ),
+						'label'       => __( 'Shelter Events', 'shelterkit-events' ),
+						'description' => __( 'Animal shelter event management operations.', 'shelterkit-events' ),
 					)
 				);
 			}
@@ -166,7 +166,7 @@ function shelter_events_init(): void {
 				return $cost;
 			}
 			$variable = get_post_meta( $post_id, '_shelter_variable_pricing', true );
-			return ( 'yes' === $variable ) ? __( 'Varies', 'shelter-events-wrapper' ) : $cost;
+			return ( 'yes' === $variable ) ? __( 'Varies', 'shelterkit-events' ) : $cost;
 		},
 		10,
 		2

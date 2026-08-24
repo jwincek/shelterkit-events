@@ -1,8 +1,8 @@
-=== Shelter Events Wrapper ===
+=== ShelterKit Events ===
 Contributors: jeromewincek
 Tags: events, recurring events, animal shelter, the events calendar, nonprofit
 Requires at least: 6.9
-Tested up to: 7.0
+Tested up to: 7.1
 Stable tag: 2.2.0
 Requires PHP: 8.1
 License: GPLv2 or later
@@ -12,7 +12,7 @@ Staff-friendly recurring events for The Events Calendar — define shelter progr
 
 == Description ==
 
-Shelter Events Wrapper adds a staff-friendly recurring-event manager on top of the free [The Events Calendar](https://wordpress.org/plugins/the-events-calendar/) plugin. Recurring shelter programs — BINGO nights, spay/neuter clinics, adoption events — are managed as a custom post type from the WordPress admin, and the plugin automatically generates the individual calendar events on a daily WP-Cron schedule.
+ShelterKit Events adds a staff-friendly recurring-event manager on top of the free [The Events Calendar](https://wordpress.org/plugins/the-events-calendar/) plugin. Recurring shelter programs — BINGO nights, spay/neuter clinics, adoption events — are managed as a custom post type from the WordPress admin, and the plugin automatically generates the individual calendar events on a daily WP-Cron schedule.
 
 = Features =
 
@@ -38,7 +38,7 @@ Venues and organizers are matched by exact name and reused, so repeated generati
 == Installation ==
 
 1. Install and activate **The Events Calendar** (free version).
-2. Install **Shelter Events Wrapper** through the WordPress plugins screen, or upload the plugin files to `/wp-content/plugins/shelter-events-wrapper/`.
+2. Install **ShelterKit Events** through the WordPress plugins screen, or upload the plugin files to `/wp-content/plugins/shelterkit-events/`.
 3. Activate the plugin. Two starter programs are imported from bundled seed data on first activation.
 4. Go to **Events → All Programs** to manage programs, and **Events → Generate Events** to generate events, set blackout dates, and configure options.
 

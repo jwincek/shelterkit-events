@@ -57,7 +57,7 @@ jobs:
       # kept — the in-dashboard Help page renders it.
       - name: Build distribution copy
         run: |
-          mkdir -p build/shelter-events-wrapper
+          mkdir -p build/shelterkit-events
           rsync -a \
             --exclude='.git' --exclude='.github' --exclude='.gitignore' \
             --exclude='.distignore' --exclude='node_modules' --exclude='vendor' \
@@ -65,12 +65,12 @@ jobs:
             --exclude='package.json' --exclude='package-lock.json' \
             --exclude='phpcs.xml.dist' --exclude='.wp-env.json' \
             --exclude='CHANGELOG.md' --exclude='build' \
-            ./ build/shelter-events-wrapper/
+            ./ build/shelterkit-events/
 
       - name: Run Plugin Check
         uses: WordPress/plugin-check-action@v1
         with:
-          build-dir: ./build/shelter-events-wrapper
+          build-dir: ./build/shelterkit-events
           # Direct queries are confined to venue/organizer title lookups and
           # uninstall cleanup, all prepared and annotated; those surface as
           # warnings. Fail the job only on errors.

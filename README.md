@@ -1,4 +1,4 @@
-# Shelter Events Wrapper
+# ShelterKit Events
 
 A WordPress plugin that wraps [The Events Calendar](https://theeventscalendar.com/) with a staff-friendly interface for managing recurring animal shelter programs — BINGO nights, spay/neuter clinics, adoption events, and more. Programs are a custom post type that shelter staff manage from the WordPress admin; the plugin automatically generates individual TEC event instances on a daily cron schedule.
 
@@ -12,8 +12,8 @@ Built on the same layered architecture as the shelter-pet-sync plugin.
 
 ## Installation
 
-1. Download or clone into `wp-content/plugins/shelter-events-wrapper/`.
-2. Activate **The Events Calendar** first, then activate **Shelter Events Wrapper**.
+1. Download or clone into `wp-content/plugins/shelterkit-events/`.
+2. Activate **The Events Calendar** first, then activate **ShelterKit Events**.
 3. On activation, the plugin imports two starter programs (BINGO! and Feline Spay/Neuter Clinic) from the seed data in `config/events.json`.
 4. Navigate to **Events → All Programs** to manage programs, or **Events → Generate Events** to trigger event creation.
 
@@ -240,7 +240,7 @@ npm run lint:css    # CSS lint
 - **REST endpoint** — `POST /shelter-events/v1/replace` to cancel + create replacement programmatically.
 - **Abilities API** — `shelter-events/replace-event` ability registered for WP 6.9+.
 - **Uninstall options** — deleting the plugin preserves all data by default; an opt-in setting on the Generate page enables full cleanup instead.
-- **WordPress.org release prep** — public identity renamed to `shelter-events-wrapper`, added `readme.txt`/`LICENSE`/`.distignore`, security and escaping hardening throughout, and the block editor script rewritten to run without a build step.
+- **WordPress.org release prep** — public identity renamed to `shelterkit-events`, added `readme.txt`/`LICENSE`/`.distignore`, security and escaping hardening throughout, and the block editor script rewritten to run without a build step.
 
 #### 2.1.0
 - **Event sync on program save** — all future events are auto-updated when a program changes. Staff can opt in to updating past events per-save.
