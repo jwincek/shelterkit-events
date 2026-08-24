@@ -12,6 +12,8 @@
 /.gitignore
 /.distignore
 /.wordpress-org
+/assets-src
+/screenshots-draft
 /bin
 /build
 /node_modules
