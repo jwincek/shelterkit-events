@@ -52,26 +52,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Run Plugin Check against a distribution copy with dev tooling removed,
-      # mirroring .distignore so the check sees only what ships. README.md is
-      # kept — the in-dashboard Help page renders it.
+      # Check the BUILT output, not the repo. The repo carries dev files users
+      # never receive, so checking it reports errors that do not ship while
+      # missing whatever packaging actually produced. bin/build-dist.sh reads
+      # .distignore, so this is byte-for-byte what the WordPress.org deploy
+      # publishes.
       - name: Build distribution copy
-        run: |
-          mkdir -p build/shelterkit-events
-          rsync -a \
-            --exclude='.git' --exclude='.github' --exclude='.gitignore' \
-            --exclude='.distignore' --exclude='node_modules' --exclude='vendor' \
-            --exclude='composer.json' --exclude='composer.lock' \
-            --exclude='package.json' --exclude='package-lock.json' \
-            --exclude='phpcs.xml.dist' --exclude='.wp-env.json' \
-            --exclude='CHANGELOG.md' --exclude='build' \
-            ./ build/shelterkit-events/
+        run: bin/build-dist.sh
 
+      # --slug matters: Plugin Check derives the expected text domain from the
+      # directory name, and CI clones into a folder named after the repository.
       - name: Run Plugin Check
         uses: WordPress/plugin-check-action@v1
         with:
           build-dir: ./build/shelterkit-events
+          slug: shelterkit-events
           # Direct queries are confined to venue/organizer title lookups and
           # uninstall cleanup, all prepared and annotated; those surface as
           # warnings. Fail the job only on errors.
           ignore-warnings: true
+
+  versions:
+    name: Version consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # WordPress.org serves whatever `Stable tag` points at, so a header/readme
+      # disagreement ships the wrong version with no error anywhere.
+      - name: Check version metadata
+        run: bin/check-versions.sh

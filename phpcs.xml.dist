@@ -7,6 +7,10 @@
 	<exclude-pattern>/vendor/*</exclude-pattern>
 	<exclude-pattern>/node_modules/*</exclude-pattern>
 	<exclude-pattern>/.github/*</exclude-pattern>
+	<!-- bin/build-dist.sh writes a full copy of the plugin here. Without this,
+	     a bare `phpcs` lints that copy as well and reports every finding twice,
+	     as duplicate-class-name warnings CI never sees. -->
+	<exclude-pattern>/build/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>

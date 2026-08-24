@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-08-24
+
+### Changed
+
+- **Renamed to ShelterKit Events.** The plugin joins ShelterKit Pets and
+  ShelterKit Donations under a shared name; the slug and text domain are now
+  `shelterkit-events`. "Wrapper" described the implementation rather than what
+  the plugin does. Stored data is untouched: the `shelter_program` post type,
+  its taxonomy and meta, the plugin's options, cron hook and transients, the
+  `shelter-events/event-list` block, the `shelter-events/v1` REST namespace and
+  the `shelter-events/*` abilities all keep their existing names, so upgrading
+  is a no-op for existing content.
+- **Sample programs are no longer imported on activation.** Activation now
+  creates no content at all. The bundled examples are offered on the Generate
+  Events screen and imported only when an administrator clicks "Import sample
+  programs". Sites that already imported them are unaffected.
+- The bundled sample data is now clearly fictional. Previous releases shipped a
+  real organisation's addresses, phone numbers, contact email and booking URL,
+  which were written into every install that activated the plugin.
+
+### Added
+
+- `bin/build-dist.sh` — builds the runtime-only package from `.distignore` and
+  fails if a development file leaks into it or a runtime file goes missing.
+- `bin/check-versions.sh` — verifies the plugin header, readme, changelog,
+  `package.json`, `block.json` and the `.pot` all agree on the version.
+- `languages/shelterkit-events.pot` for translators.
+- A release workflow that publishes to WordPress.org on a version tag.
+
 ## [2.2.0] - 2026-07-05
 
 ### Added

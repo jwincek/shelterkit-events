@@ -1,6 +1,6 @@
 {
 	"name": "jwincek/shelterkit-events",
-	"description": "Config-driven wrapper for The Events Calendar — manages recurring animal shelter events.",
+	"description": "Staff-friendly recurring events for The Events Calendar — manages recurring animal shelter programs.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require": {
@@ -18,6 +18,9 @@
 	"config": {
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true
+		},
+		"platform": {
+			"php": "8.1.0"
 		}
 	}
 }

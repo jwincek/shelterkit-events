@@ -3,7 +3,7 @@
  * Plugin Name: ShelterKit Events
  * Plugin URI: https://github.com/jwincek/shelterkit-events
  * Description: Manages recurring shelter events (BINGO, clinics, etc.) as a custom post type with a staff-friendly UI, generating The Events Calendar events automatically via WP-Cron.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Requires at least: 6.9
  * Requires PHP: 8.1
  * Requires Plugins: the-events-calendar
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // ── Plugin constants ──────────────────────────────────────────────────────────
-define( 'SHELTER_EVENTS_VERSION', '2.2.0' );
+define( 'SHELTER_EVENTS_VERSION', '2.3.0' );
 define( 'SHELTER_EVENTS_FILE', __FILE__ );
 define( 'SHELTER_EVENTS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SHELTER_EVENTS_URL', plugin_dir_url( __FILE__ ) );
@@ -58,7 +58,7 @@ spl_autoload_register(
 register_activation_hook(
 	__FILE__,
 	function (): void {
-		// Load config for schema defaults and seed data.
+		// Load config for schema defaults and generation settings.
 		\Shelter_Events\Core\Config::init( SHELTER_EVENTS_DIR . 'config/' );
 
 		// Register the CPT early so rewrite rules flush correctly.
@@ -115,7 +115,7 @@ function shelter_events_init(): void {
 		return;
 	}
 
-	// 1. Load JSON config (for schema defaults, generation settings, seed data reference).
+	// 1. Load JSON config (schema defaults, generation settings, sample programs).
 	\Shelter_Events\Core\Config::init( SHELTER_EVENTS_DIR . 'config/' );
 
 	// 2. Register the shelter_program CPT and its metabox.

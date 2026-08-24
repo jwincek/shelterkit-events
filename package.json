@@ -1,7 +1,7 @@
 {
 	"name": "shelterkit-events",
-	"version": "2.2.0",
-	"description": "Config-driven wrapper for The Events Calendar.",
+	"version": "2.3.0",
+	"description": "Staff-friendly recurring events for The Events Calendar.",
 	"private": true,
 	"scripts": {
 		"start": "wp-env start",
@@ -12,5 +12,8 @@
 	"devDependencies": {
 		"@wordpress/env": "^10.0.0",
 		"@wordpress/scripts": "^28.0.0"
+	},
+	"overrides": {
+		"typescript": "^6.0.0"
 	}
 }

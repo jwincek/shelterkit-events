@@ -3,3 +3,5 @@ node_modules/
 .wp-env/
 *.log
 .DS_Store
+build/
+languages/*.mo
