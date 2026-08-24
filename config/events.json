@@ -1,12 +1,12 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"version": "2.0.0",
-	"description": "Seed data for initial program import and generation settings. After first activation, programs are managed via the shelter_program CPT in the WordPress admin.",
+	"version": "2.3.0",
+	"description": "Optional sample programs, imported only when an administrator clicks \"Import sample programs\" on the Generate Events screen. Nothing here is created automatically. The shelter_program CPT is the source of truth once programs exist; this file is example data illustrating the shape of a program definition.",
 
 	"programs": {
-		"bingo": {
-			"title": "BINGO!",
-			"description": "Join us for BINGO every Tuesday and Saturday evening! All proceeds support the Spay/Neuter program for shelter animals. Doors open at 5 and BINGO starts at 7.",
+		"bingo-night": {
+			"title": "BINGO Night",
+			"description": "A sample recurring fundraiser. Weekly BINGO with proceeds supporting the shelter's spay/neuter program. Edit or delete this program once you have added your own.",
 			"category": "fundraiser",
 			"recurrence": {
 				"days": [ "tuesday", "saturday" ],
@@ -14,26 +14,26 @@
 				"end_time": "21:00",
 				"timezone": "America/New_York"
 			},
-			"venue_slug": "lee-bessler-hall",
-			"organizer_slug": "venango-county-humane-society",
+			"venue_slug": "community-hall",
+			"organizer_slug": "example-animal-shelter",
 			"cost": "",
 			"currency_symbol": "$",
 			"featured": false,
-			"website_url": "https://www.facebook.com/VENANGOCOUNTYHUMANESOCIETYBINGO",
-			"facebook_url": "https://www.facebook.com/VENANGOCOUNTYHUMANESOCIETYBINGO",
+			"website_url": "",
+			"facebook_url": "",
 			"tags": [ "bingo", "fundraiser", "community" ],
 			"event_cat": [ "Fundraiser" ],
 			"meta": {
-				"_shelter_program": "bingo",
+				"_shelter_program": "bingo-night",
 				"_shelter_capacity": "",
 				"_shelter_age_restriction": "",
-				"_shelter_contact_email": "venangocountyhumanesociety@gmail.com"
+				"_shelter_contact_email": "events@example.org"
 			}
 		},
 
 		"feline-spay-neuter": {
 			"title": "Feline Spay/Neuter Clinic",
-			"description": "Low-cost feline spay and neuter clinic. Appointments required — call to reserve your spot.",
+			"description": "A sample recurring clinic. Low-cost feline spay and neuter appointments, booked in advance. Edit or delete this program once you have added your own.",
 			"category": "clinic",
 			"recurrence": {
 				"days": [ "tuesday" ],
@@ -41,12 +41,12 @@
 				"end_time": "17:00",
 				"timezone": "America/New_York"
 			},
-			"venue_slug": "vchs-shelter",
-			"organizer_slug": "venango-county-humane-society",
+			"venue_slug": "example-shelter",
+			"organizer_slug": "example-animal-shelter",
 			"cost": "",
 			"currency_symbol": "$",
 			"featured": false,
-			"website_url": "https://www.supersaas.com/schedule/Venango_Co_Humane_Society/CATS",
+			"website_url": "",
 			"facebook_url": "",
 			"tags": [ "spay-neuter", "clinic", "cats", "veterinary" ],
 			"event_cat": [ "Clinic" ],
@@ -54,38 +54,38 @@
 				"_shelter_program": "feline-spay-neuter",
 				"_shelter_capacity": "25",
 				"_shelter_requires_appointment": "yes",
-				"_shelter_contact_email": "venangocountyhumanesociety@gmail.com"
+				"_shelter_contact_email": "clinic@example.org"
 			}
 		}
 	},
 
 	"venues": {
-		"lee-bessler-hall": {
-			"venue": "Lee Bessler Hall",
-			"address": "3978 State Route 257",
-			"city": "Seneca",
+		"community-hall": {
+			"venue": "Community Hall",
+			"address": "100 Example Street",
+			"city": "Anytown",
 			"state": "PA",
-			"zip": "16346",
+			"zip": "00000",
 			"country": "US",
-			"phone": "(814) 676-1471"
+			"phone": "(555) 010-0100"
 		},
-		"vchs-shelter": {
-			"venue": "VCHS Shelter",
-			"address": "286 S Main St",
-			"city": "Seneca",
+		"example-shelter": {
+			"venue": "Example Animal Shelter",
+			"address": "200 Example Avenue",
+			"city": "Anytown",
 			"state": "PA",
-			"zip": "16346",
+			"zip": "00000",
 			"country": "US",
-			"phone": "(814) 677-4040"
+			"phone": "(555) 010-0200"
 		}
 	},
 
 	"organizers": {
-		"venango-county-humane-society": {
-			"organizer": "Venango County Humane Society",
-			"phone": "(814) 677-4040",
-			"website": "https://vcpahumane.org",
-			"email": "venangocountyhumanesociety@gmail.com"
+		"example-animal-shelter": {
+			"organizer": "Example Animal Shelter",
+			"phone": "(555) 010-0200",
+			"website": "https://example.org",
+			"email": "info@example.org"
 		}
 	},
 

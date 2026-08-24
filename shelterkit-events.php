@@ -65,13 +65,14 @@ register_activation_hook(
 		\Shelter_Events\Core\Program_CPT::register_post_type();
 		\Shelter_Events\Core\Taxonomy_Registry::register_taxonomies();
 
-		// Seed programs and schedule generation only when The Events Calendar is
-		// active. The `Requires Plugins` header enforces this on WP 6.5+; this
-		// guard covers manual installs. The import flag is only set once the
-		// import actually runs, so it happens on the next activation with TEC.
+		// Schedule generation only when The Events Calendar is active. The
+		// `Requires Plugins` header enforces this on WP 6.5+; this guard covers
+		// manual installs.
+		//
+		// Activation deliberately creates no content. The sample programs in
+		// config/events.json are imported only when an administrator asks for
+		// them, from Events → Generate Events.
 		if ( class_exists( 'Tribe__Events__Main' ) ) {
-			\Shelter_Events\Core\Program_Importer::import_from_config();
-
 			if ( ! wp_next_scheduled( 'shelter_events_generate_recurring' ) ) {
 				wp_schedule_event( time(), 'daily', 'shelter_events_generate_recurring' );
 			}

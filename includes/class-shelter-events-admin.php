@@ -37,6 +37,7 @@ class Shelter_Events_Admin {
 		add_action( 'admin_init', array( $this, 'handle_generate_action' ) );
 		add_action( 'admin_init', array( $this, 'handle_blackout_save' ) );
 		add_action( 'admin_init', array( $this, 'handle_uninstall_setting_save' ) );
+		add_action( 'admin_init', array( $this, 'handle_sample_import' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_shelter_replace_event', array( $this, 'handle_replace_action' ) );
 		add_filter( 'post_row_actions', array( $this, 'add_replace_row_action' ), 10, 2 );
@@ -161,6 +162,40 @@ class Shelter_Events_Admin {
 				array(
 					'page'             => 'shelter-events-generate',
 					'settings_updated' => '1',
+				),
+				admin_url( 'edit.php?post_type=tribe_events' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Import the sample programs on explicit administrator request.
+	 *
+	 * Activation creates no content; this is the only path that does.
+	 */
+	public function handle_sample_import(): void {
+		if ( ! isset( $_POST['shelter_sample_import_nonce'] ) ) {
+			return;
+		}
+
+		$nonce = sanitize_text_field( wp_unslash( $_POST['shelter_sample_import_nonce'] ) );
+
+		if ( ! wp_verify_nonce( $nonce, 'shelter_import_sample_programs' ) ) {
+			wp_die( esc_html__( 'Security check failed.', 'shelterkit-events' ) );
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Insufficient permissions.', 'shelterkit-events' ) );
+		}
+
+		$created = \Shelter_Events\Core\Program_Importer::import_from_config();
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'            => 'shelter-events-generate',
+					'samples_created' => (string) $created,
 				),
 				admin_url( 'edit.php?post_type=tribe_events' )
 			)
@@ -323,6 +358,25 @@ class Shelter_Events_Admin {
 					<p><?php esc_html_e( 'Settings saved.', 'shelterkit-events' ); ?></p>
 				</div>
 			<?php endif; ?>
+
+			<?php if ( isset( $_GET['samples_created'] ) ) : ?>
+				<?php $samples_created = absint( $_GET['samples_created'] ); ?>
+				<div class="notice notice-success is-dismissible">
+					<p>
+						<?php if ( $samples_created > 0 ) : ?>
+							<?php
+							printf(
+								/* translators: %d: number of sample programs created. */
+								esc_html( _n( '%d sample program created. Edit or delete it once you have added your own.', '%d sample programs created. Edit or delete them once you have added your own.', $samples_created, 'shelterkit-events' ) ),
+								absint( $samples_created )
+							);
+							?>
+						<?php else : ?>
+							<?php esc_html_e( 'No sample programs were created — they already exist.', 'shelterkit-events' ); ?>
+						<?php endif; ?>
+					</p>
+				</div>
+			<?php endif; ?>
 			<?php // phpcs:enable WordPress.Security.NonceVerification.Recommended ?>
 
 			<!-- Active Programs Overview -->
@@ -352,6 +406,22 @@ class Shelter_Events_Admin {
 						);
 						?>
 					</p>
+
+					<?php
+					// Offer the bundled examples as a starting point. These are
+					// created only on this explicit request, never on activation.
+					?>
+					<form method="post" class="shelter-sample-import">
+						<?php wp_nonce_field( 'shelter_import_sample_programs', 'shelter_sample_import_nonce' ); ?>
+						<p class="description">
+							<?php esc_html_e( 'Prefer to start from an example? Two sample programs — a weekly fundraiser and a recurring clinic — can be created for you to edit or delete.', 'shelterkit-events' ); ?>
+							<?php if ( \Shelter_Events\Core\Program_Importer::has_imported() ) : ?>
+								<br />
+								<em><?php esc_html_e( 'The samples have been imported on this site before; any you deleted will be recreated.', 'shelterkit-events' ); ?></em>
+							<?php endif; ?>
+						</p>
+						<?php submit_button( __( 'Import sample programs', 'shelterkit-events' ), 'secondary', 'submit', true ); ?>
+					</form>
 				<?php else : ?>
 					<table class="wp-list-table widefat fixed striped">
 						<thead>
