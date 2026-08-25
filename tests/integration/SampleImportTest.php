@@ -21,7 +21,8 @@ final class SampleImportTest extends EventsTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		delete_option( 'shelter_events_programs_imported' );
+		// The class's own reset hook, which exists for exactly this.
+		Program_Importer::reset();
 	}
 
 	private function sample_count(): int {

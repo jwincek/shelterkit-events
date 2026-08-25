@@ -14,6 +14,7 @@ declare( strict_types=1 );
 namespace Shelter_Events\Tests\Integration;
 
 use Shelter_Events\Core\Program_CPT;
+use Shelter_Events\Core\Program_Importer;
 
 final class ActivationTest extends EventsTestCase {
 
@@ -40,7 +41,7 @@ final class ActivationTest extends EventsTestCase {
 	}
 
 	public function test_activation_creates_no_programs(): void {
-		delete_option( 'shelter_events_programs_imported' );
+		Program_Importer::reset();
 
 		$this->assertSame( 0, $this->count_programs() );
 
@@ -54,7 +55,7 @@ final class ActivationTest extends EventsTestCase {
 	}
 
 	public function test_activation_does_not_mark_samples_as_imported(): void {
-		delete_option( 'shelter_events_programs_imported' );
+		Program_Importer::reset();
 
 		$this->activate();
 
