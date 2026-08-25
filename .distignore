@@ -1,11 +1,21 @@
-# Files excluded from the distributed plugin build (`wp dist-archive`, and the
-# WordPress.org deploy). Runtime needs none of these — the plugin autoloads its
-# own classes, so there is no Composer dependency to ship. README.md stays in
-# the build: the in-dashboard Help page renders it.
+# Files excluded from the distributed plugin build (bin/build-dist.sh, the
+# Plugin Check CI job, and the WordPress.org deploy all read this file, so they
+# ship an identical file list).
+#
+# Runtime needs no Composer dependency — the plugin autoloads its own classes —
+# so /vendor is excluded wholesale rather than per-subdirectory.
+#
+# README.md is deliberately NOT excluded: the Events → Help page renders it at
+# runtime. bin/build-dist.sh asserts it is present in the output.
 /.git
 /.github
 /.gitignore
 /.distignore
+/.wordpress-org
+/assets-src
+/screenshots-draft
+/bin
+/build
 /node_modules
 /vendor
 /composer.json
@@ -14,5 +24,9 @@
 /package-lock.json
 /phpcs.xml
 /phpcs.xml.dist
+/phpunit.xml.dist
+/phpunit-integration.xml.dist
+/.phpunit.result.cache
+/tests
 /.wp-env.json
 /CHANGELOG.md

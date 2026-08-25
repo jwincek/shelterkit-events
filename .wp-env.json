@@ -6,6 +6,6 @@
 		"https://downloads.wordpress.org/plugin/the-events-calendar.latest-stable.zip"
 	],
 	"mappings": {
-		"wp-content/plugins/shelter-events-wrapper": "."
+		"wp-content/plugins/shelterkit-events": "."
 	}
 }

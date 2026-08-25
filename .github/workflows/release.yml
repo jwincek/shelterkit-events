@@ -1,0 +1,137 @@
+name: Release
+
+# Publishing is driven entirely by pushing a version tag:
+#
+#   git tag v2.3.0 && git push origin v2.3.0
+#
+# The tag must match the version in the plugin header — the validate job
+# enforces that before anything is published.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    name: Validate release
+    runs-on: ubuntu-latest
+
+    # A tag can be pushed at any commit, including one that never went through
+    # pull-request CI, so the release gate runs the suites itself rather than
+    # trusting that they passed somewhere earlier.
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Refuse to publish a tag whose version metadata disagrees with itself.
+      # WordPress.org serves whatever `Stable tag` points at, so a mismatch
+      # ships the wrong version with no error anywhere.
+      - name: Check version consistency
+        run: bin/check-versions.sh "${GITHUB_REF_NAME}"
+
+      # Pinned to the `Requires PHP` floor, not a newer PHP. Syntax that is
+      # merely a type error on a newer runtime can be a *parse* error on the
+      # floor, killing the plugin at include time — and neither php -l on a
+      # modern dev machine nor PHPCompatibility catches it.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: mysqli
+          coverage: none
+          tools: composer
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      # A tag should never ship code that fails the same gates as main.
+      - name: PHP CodeSniffer
+        run: composer lint
+
+      - name: Install the WordPress test library
+        run: bin/install-wp-tests.sh wordpress_test root root 127.0.0.1:3306 7.1
+
+      - name: PHPUnit
+        run: composer test
+
+      - name: Screenshot captions match the screenshot files
+        run: bin/check-screenshots.sh
+
+      - name: Build and verify the package
+        run: bin/build-dist.sh
+
+  release:
+    name: Publish
+    needs: validate
+    runs-on: ubuntu-latest
+    # Evaluated at job level so the deploy step's `if` can read it reliably.
+    env:
+      HAS_SVN_CREDENTIALS: ${{ secrets.SVN_USERNAME != '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Git tags are v-prefixed (v2.3.0) but WordPress.org versions are not.
+      # The deploy action below defaults VERSION to the raw tag name, which
+      # would create SVN tags/v2.3.0 while `Stable tag: 2.3.0` points at
+      # tags/2.3.0 — a mismatch that silently serves nothing. Strip the
+      # prefix once here and use it for both the zip and the SVN tag.
+      - name: Resolve plugin version from tag
+        id: ver
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      # Build the runtime-only package. bin/build-dist.sh reads .distignore and
+      # fails on a leaked dev file or a missing runtime file, so this zip is
+      # exactly what the WordPress.org deploy publishes.
+      - name: Build distribution package
+        run: bin/build-dist.sh --zip
+
+      # Deploy to the WordPress.org SVN repository: commits the built files to
+      # trunk/ and tags/<version>/, and syncs .wordpress-org/ to assets/.
+      #
+      # NOTE: assets/ is a SIBLING of trunk/ in SVN, not a child. The action
+      # handles that; putting banners under trunk/assets/ would ship them to
+      # users and still leave the listing page blank.
+      #
+      # Skipped automatically until the SVN_USERNAME / SVN_PASSWORD repository
+      # secrets exist, so this workflow is safe to merge before the plugin is
+      # approved — tagging will still build and attach the zip below.
+      - name: Deploy to WordPress.org
+        if: env.HAS_SVN_CREDENTIALS == 'true'
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: shelterkit-events
+          ASSETS_DIR: .wordpress-org
+          # Without this the SVN tag would be the raw, v-prefixed git tag.
+          VERSION: ${{ steps.ver.outputs.version }}
+
+      # Attach the installable zip to the GitHub Release. The auto-generated
+      # "Source code" archive is the whole repo and is not installable, so this
+      # gives anyone installing from GitHub a working package.
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PLUGIN_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --title "${PLUGIN_VERSION}" \
+            --notes "See CHANGELOG.md for details." \
+            "build/shelterkit-events-${PLUGIN_VERSION}.zip" \
+            || gh release upload "${GITHUB_REF_NAME}" \
+                 "build/shelterkit-events-${PLUGIN_VERSION}.zip" --clobber

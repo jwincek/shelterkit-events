@@ -128,7 +128,7 @@ final class Provider {
 		if ( ! $post || 'tribe_events' !== $post->post_type ) {
 			return array(
 				'success' => false,
-				'error'   => __( 'Event not found.', 'shelter-events-wrapper' ),
+				'error'   => __( 'Event not found.', 'shelterkit-events' ),
 			);
 		}
 
@@ -145,7 +145,7 @@ final class Provider {
 		return array(
 			'success'  => true,
 			'event_id' => $event_id,
-			'message'  => __( 'Event marked as cancelled.', 'shelter-events-wrapper' ),
+			'message'  => __( 'Event marked as cancelled.', 'shelterkit-events' ),
 		);
 	}
 
@@ -166,21 +166,21 @@ final class Provider {
 		if ( ! $post || 'tribe_events' !== $post->post_type ) {
 			return array(
 				'success' => false,
-				'error'   => __( 'Event not found.', 'shelter-events-wrapper' ),
+				'error'   => __( 'Event not found.', 'shelterkit-events' ),
 			);
 		}
 
 		if ( get_post_meta( $event_id, '_shelter_replaced_by', true ) ) {
 			return array(
 				'success' => false,
-				'error'   => __( 'Event has already been replaced.', 'shelter-events-wrapper' ),
+				'error'   => __( 'Event has already been replaced.', 'shelterkit-events' ),
 			);
 		}
 
 		if ( get_post_meta( $event_id, '_shelter_cancelled', true ) ) {
 			return array(
 				'success' => false,
-				'error'   => __( 'Event is already cancelled.', 'shelter-events-wrapper' ),
+				'error'   => __( 'Event is already cancelled.', 'shelterkit-events' ),
 			);
 		}
 
@@ -202,7 +202,7 @@ final class Provider {
 
 		// Cancel the original event.
 		update_post_meta( $event_id, '_shelter_cancelled', '1' );
-		update_post_meta( $event_id, '_shelter_cancel_reason', __( 'Replaced by a special event.', 'shelter-events-wrapper' ) );
+		update_post_meta( $event_id, '_shelter_cancel_reason', __( 'Replaced by a special event.', 'shelterkit-events' ) );
 
 		$original_title = $post->post_title;
 		if ( strpos( $original_title, '[CANCELLED]' ) !== 0 ) {
@@ -237,7 +237,7 @@ final class Provider {
 		if ( ! $replacement instanceof \WP_Post ) {
 			return array(
 				'success' => false,
-				'error'   => __( 'Failed to create replacement event.', 'shelter-events-wrapper' ),
+				'error'   => __( 'Failed to create replacement event.', 'shelterkit-events' ),
 			);
 		}
 

@@ -1,9 +1,9 @@
-=== Shelter Events Wrapper ===
+=== ShelterKit Events ===
 Contributors: jeromewincek
-Tags: events, recurring events, animal shelter, the events calendar, nonprofit
+Tags: events, recurring-events, animal-shelter, nonprofit, calendar
 Requires at least: 6.9
-Tested up to: 7.0
-Stable tag: 2.2.0
+Tested up to: 7.1
+Stable tag: 2.3.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -12,7 +12,7 @@ Staff-friendly recurring events for The Events Calendar — define shelter progr
 
 == Description ==
 
-Shelter Events Wrapper adds a staff-friendly recurring-event manager on top of the free [The Events Calendar](https://wordpress.org/plugins/the-events-calendar/) plugin. Recurring shelter programs — BINGO nights, spay/neuter clinics, adoption events — are managed as a custom post type from the WordPress admin, and the plugin automatically generates the individual calendar events on a daily WP-Cron schedule.
+ShelterKit Events adds a staff-friendly recurring-event manager on top of the free [The Events Calendar](https://wordpress.org/plugins/the-events-calendar/) plugin. Recurring shelter programs — BINGO nights, spay/neuter clinics, adoption events — are managed as a custom post type from the WordPress admin, and the plugin automatically generates the individual calendar events on a daily WP-Cron schedule.
 
 = Features =
 
@@ -29,6 +29,10 @@ Shelter Events Wrapper adds a staff-friendly recurring-event manager on top of t
 
 Venues and organizers are matched by exact name and reused, so repeated generation never duplicates them.
 
+= Disclaimer =
+
+This plugin is an independent extension. It is not affiliated with, endorsed by, or sponsored by The Events Calendar or its developers. "The Events Calendar" is used only to identify the plugin this one extends, and remains the property of its respective owner.
+
 = Requirements =
 
 * The Events Calendar (free) — declared via the plugin dependency header, so WordPress will ask you to install and activate it first.
@@ -38,9 +42,10 @@ Venues and organizers are matched by exact name and reused, so repeated generati
 == Installation ==
 
 1. Install and activate **The Events Calendar** (free version).
-2. Install **Shelter Events Wrapper** through the WordPress plugins screen, or upload the plugin files to `/wp-content/plugins/shelter-events-wrapper/`.
-3. Activate the plugin. Two starter programs are imported from bundled seed data on first activation.
-4. Go to **Events → All Programs** to manage programs, and **Events → Generate Events** to generate events, set blackout dates, and configure options.
+2. Install **ShelterKit Events** through the WordPress plugins screen, or upload the plugin files to `/wp-content/plugins/shelterkit-events/`.
+3. Activate the plugin. Nothing is created automatically — no programs, no events.
+4. Go to **Events → All Programs** to add your first program, or to **Events → Generate Events** and use **Import sample programs** to start from a worked example you can edit or delete.
+5. **Events → Generate Events** is also where you generate events on demand, set blackout dates, and configure options.
 
 == Frequently Asked Questions ==
 
@@ -64,7 +69,26 @@ No. Past events are historical records and are left untouched by default. A per-
 
 By default your programs, generated events, and settings are all preserved. If you want a full cleanup, enable "Delete all data when this plugin is deleted" under Events → Generate Events → Uninstall Options before deleting the plugin.
 
+== Screenshots ==
+
+1. Programs are a custom post type. The Event Schedule Settings panel holds the recurring days, start and end times, timezone, per-program blackout dates, venue, organizer and contact details.
+2. Events → Generate Events lists every active program at a glance, with its days, times, cost and venue.
+3. Generate events on demand for one program or all of them, with a dry run that previews what would be created before anything is committed. The next automatic run is shown above.
+4. Upcoming generated events, each with Edit and Replace actions — Replace cancels the original and opens a pre-populated draft replacement.
+5. Global blackout dates skip generation on holidays and closures; individual programs can add their own on top.
+6. The Shelter Event List block lists upcoming events, filtered by program, in list, card or compact layout.
+7. The in-dashboard staff guide at Events → Help documents the whole workflow for non-technical staff.
+
 == Changelog ==
+
+= 2.3.0 =
+* Renamed to ShelterKit Events, alongside ShelterKit Pets and ShelterKit Donations. Existing programs, events, settings and placed blocks are unaffected — no stored data changes name.
+* Changed: activation no longer creates any content. The bundled sample programs are imported only when you ask for them, from Events → Generate Events.
+* Changed: the bundled sample programs are now generic examples rather than one specific shelter's real venues and contact details.
+* Added: build, packaging and version-consistency tooling for WordPress.org releases, and a test suite run on every change.
+* Fixed: importing the samples a second time could add a duplicate of a sample you had saved as a draft.
+* Added: a translation template (.pot) for translators.
+
 
 = 2.2.0 =
 * New: Replace action on generated events — cancels the original and opens a pre-populated draft replacement in the block editor.
@@ -91,6 +115,9 @@ By default your programs, generated events, and settings are all preserved. If y
 * Initial release: config-driven programs, daily event generation, REST API, Gutenberg block.
 
 == Upgrade Notice ==
+
+= 2.3.0 =
+The plugin is now called ShelterKit Events. Your programs, events, settings and placed blocks carry over untouched. Activation no longer creates sample programs automatically — import them on demand from Events → Generate Events.
 
 = 2.2.0 =
 First release prepared for the WordPress.org plugin directory. Adds event replacement, blackout dates, variable pricing, and uninstall cleanup options.

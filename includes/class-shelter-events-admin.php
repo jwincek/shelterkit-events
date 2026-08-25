@@ -37,6 +37,7 @@ class Shelter_Events_Admin {
 		add_action( 'admin_init', array( $this, 'handle_generate_action' ) );
 		add_action( 'admin_init', array( $this, 'handle_blackout_save' ) );
 		add_action( 'admin_init', array( $this, 'handle_uninstall_setting_save' ) );
+		add_action( 'admin_init', array( $this, 'handle_sample_import' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_shelter_replace_event', array( $this, 'handle_replace_action' ) );
 		add_filter( 'post_row_actions', array( $this, 'add_replace_row_action' ), 10, 2 );
@@ -48,8 +49,8 @@ class Shelter_Events_Admin {
 	public function add_menu_page(): void {
 		add_submenu_page(
 			'edit.php?post_type=tribe_events',
-			__( 'Generate Events', 'shelter-events-wrapper' ),
-			__( 'Generate Events', 'shelter-events-wrapper' ),
+			__( 'Generate Events', 'shelterkit-events' ),
+			__( 'Generate Events', 'shelterkit-events' ),
 			'manage_options',
 			'shelter-events-generate',
 			array( $this, 'render_page' )
@@ -67,11 +68,11 @@ class Shelter_Events_Admin {
 		$nonce = sanitize_text_field( wp_unslash( $_POST['shelter_generate_nonce'] ) );
 
 		if ( ! wp_verify_nonce( $nonce, 'shelter_generate_events' ) ) {
-			wp_die( esc_html__( 'Security check failed.', 'shelter-events-wrapper' ) );
+			wp_die( esc_html__( 'Security check failed.', 'shelterkit-events' ) );
 		}
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Insufficient permissions.', 'shelter-events-wrapper' ) );
+			wp_die( esc_html__( 'Insufficient permissions.', 'shelterkit-events' ) );
 		}
 
 		$program_slug = sanitize_text_field( wp_unslash( $_POST['program'] ?? '' ) );
@@ -112,11 +113,11 @@ class Shelter_Events_Admin {
 		$nonce = sanitize_text_field( wp_unslash( $_POST['shelter_blackout_nonce'] ) );
 
 		if ( ! wp_verify_nonce( $nonce, 'shelter_save_blackout_dates' ) ) {
-			wp_die( esc_html__( 'Security check failed.', 'shelter-events-wrapper' ) );
+			wp_die( esc_html__( 'Security check failed.', 'shelterkit-events' ) );
 		}
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Insufficient permissions.', 'shelter-events-wrapper' ) );
+			wp_die( esc_html__( 'Insufficient permissions.', 'shelterkit-events' ) );
 		}
 
 		$raw   = sanitize_textarea_field( wp_unslash( $_POST['shelter_blackout_dates'] ?? '' ) );
@@ -147,11 +148,11 @@ class Shelter_Events_Admin {
 		$nonce = sanitize_text_field( wp_unslash( $_POST['shelter_uninstall_nonce'] ) );
 
 		if ( ! wp_verify_nonce( $nonce, 'shelter_save_uninstall_setting' ) ) {
-			wp_die( esc_html__( 'Security check failed.', 'shelter-events-wrapper' ) );
+			wp_die( esc_html__( 'Security check failed.', 'shelterkit-events' ) );
 		}
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'Insufficient permissions.', 'shelter-events-wrapper' ) );
+			wp_die( esc_html__( 'Insufficient permissions.', 'shelterkit-events' ) );
 		}
 
 		update_option( self::DELETE_DATA_OPTION, ! empty( $_POST['shelter_delete_data_on_uninstall'] ) );
@@ -161,6 +162,40 @@ class Shelter_Events_Admin {
 				array(
 					'page'             => 'shelter-events-generate',
 					'settings_updated' => '1',
+				),
+				admin_url( 'edit.php?post_type=tribe_events' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Import the sample programs on explicit administrator request.
+	 *
+	 * Activation creates no content; this is the only path that does.
+	 */
+	public function handle_sample_import(): void {
+		if ( ! isset( $_POST['shelter_sample_import_nonce'] ) ) {
+			return;
+		}
+
+		$nonce = sanitize_text_field( wp_unslash( $_POST['shelter_sample_import_nonce'] ) );
+
+		if ( ! wp_verify_nonce( $nonce, 'shelter_import_sample_programs' ) ) {
+			wp_die( esc_html__( 'Security check failed.', 'shelterkit-events' ) );
+		}
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Insufficient permissions.', 'shelterkit-events' ) );
+		}
+
+		$created = \Shelter_Events\Core\Program_Importer::import_from_config();
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'            => 'shelter-events-generate',
+					'samples_created' => (string) $created,
 				),
 				admin_url( 'edit.php?post_type=tribe_events' )
 			)
@@ -218,7 +253,7 @@ class Shelter_Events_Admin {
 		$actions['shelter_replace'] = sprintf(
 			'<a href="%s" class="shelter-replace-action">%s</a>',
 			esc_url( $url ),
-			esc_html__( 'Replace', 'shelter-events-wrapper' )
+			esc_html__( 'Replace', 'shelterkit-events' )
 		);
 
 		return $actions;
@@ -234,11 +269,11 @@ class Shelter_Events_Admin {
 
 		if ( ! $event_id
 			|| ! wp_verify_nonce( $nonce, 'shelter_replace_event_' . $event_id ) ) {
-			wp_die( esc_html__( 'Security check failed.', 'shelter-events-wrapper' ) );
+			wp_die( esc_html__( 'Security check failed.', 'shelterkit-events' ) );
 		}
 
 		if ( ! current_user_can( 'edit_others_posts' ) ) {
-			wp_die( esc_html__( 'Insufficient permissions.', 'shelter-events-wrapper' ) );
+			wp_die( esc_html__( 'Insufficient permissions.', 'shelterkit-events' ) );
 		}
 
 		$result = \Shelter_Events\Abilities\Provider::handle_shelter_replace_event(
@@ -248,7 +283,7 @@ class Shelter_Events_Admin {
 		);
 
 		if ( ! $result['success'] ) {
-			wp_die( esc_html( $result['error'] ?? __( 'Replace failed.', 'shelter-events-wrapper' ) ) );
+			wp_die( esc_html( $result['error'] ?? __( 'Replace failed.', 'shelterkit-events' ) ) );
 		}
 
 		// Redirect to the block editor for the new replacement event.
@@ -289,10 +324,10 @@ class Shelter_Events_Admin {
 		?>
 		<div class="wrap shelter-events-admin">
 			<h1>
-				<?php esc_html_e( 'Generate Shelter Events', 'shelter-events-wrapper' ); ?>
+				<?php esc_html_e( 'Generate Shelter Events', 'shelterkit-events' ); ?>
 				<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=tribe_events&page=shelter-events-help#staff-guide' ) ); ?>"
 					class="page-title-action">
-					<?php esc_html_e( 'Staff Guide & Help', 'shelter-events-wrapper' ); ?>
+					<?php esc_html_e( 'Staff Guide & Help', 'shelterkit-events' ); ?>
 				</a>
 			</h1>
 
@@ -304,8 +339,8 @@ class Shelter_Events_Admin {
 						$was_dry_run = '1' === sanitize_text_field( wp_unslash( $_GET['dry_run'] ?? '0' ) );
 						echo esc_html(
 							$was_dry_run
-								? __( 'Dry run complete — no events were created.', 'shelter-events-wrapper' )
-								: __( 'Events generated successfully!', 'shelter-events-wrapper' )
+								? __( 'Dry run complete — no events were created.', 'shelterkit-events' )
+								: __( 'Events generated successfully!', 'shelterkit-events' )
 						);
 						?>
 					</p>
@@ -314,13 +349,32 @@ class Shelter_Events_Admin {
 
 			<?php if ( isset( $_GET['blackout_updated'] ) ) : ?>
 				<div class="notice notice-success is-dismissible">
-					<p><?php esc_html_e( 'Global blackout dates saved.', 'shelter-events-wrapper' ); ?></p>
+					<p><?php esc_html_e( 'Global blackout dates saved.', 'shelterkit-events' ); ?></p>
 				</div>
 			<?php endif; ?>
 
 			<?php if ( isset( $_GET['settings_updated'] ) ) : ?>
 				<div class="notice notice-success is-dismissible">
-					<p><?php esc_html_e( 'Settings saved.', 'shelter-events-wrapper' ); ?></p>
+					<p><?php esc_html_e( 'Settings saved.', 'shelterkit-events' ); ?></p>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( isset( $_GET['samples_created'] ) ) : ?>
+				<?php $samples_created = absint( $_GET['samples_created'] ); ?>
+				<div class="notice notice-success is-dismissible">
+					<p>
+						<?php if ( $samples_created > 0 ) : ?>
+							<?php
+							printf(
+								/* translators: %d: number of sample programs created. */
+								esc_html( _n( '%d sample program created. Edit or delete it once you have added your own.', '%d sample programs created. Edit or delete them once you have added your own.', $samples_created, 'shelterkit-events' ) ),
+								absint( $samples_created )
+							);
+							?>
+						<?php else : ?>
+							<?php esc_html_e( 'No sample programs were created — they already exist.', 'shelterkit-events' ); ?>
+						<?php endif; ?>
+					</p>
 				</div>
 			<?php endif; ?>
 			<?php // phpcs:enable WordPress.Security.NonceVerification.Recommended ?>
@@ -328,14 +382,14 @@ class Shelter_Events_Admin {
 			<!-- Active Programs Overview -->
 			<div class="shelter-card">
 				<h2>
-					<?php esc_html_e( 'Active Programs', 'shelter-events-wrapper' ); ?>
+					<?php esc_html_e( 'Active Programs', 'shelterkit-events' ); ?>
 					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=shelter_program' ) ); ?>"
 						class="page-title-action">
-						<?php esc_html_e( 'Manage Programs', 'shelter-events-wrapper' ); ?>
+						<?php esc_html_e( 'Manage Programs', 'shelterkit-events' ); ?>
 					</a>
 					<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=shelter_program' ) ); ?>"
 						class="page-title-action">
-						<?php esc_html_e( 'Add New', 'shelter-events-wrapper' ); ?>
+						<?php esc_html_e( 'Add New', 'shelterkit-events' ); ?>
 					</a>
 				</h2>
 
@@ -345,22 +399,38 @@ class Shelter_Events_Admin {
 						echo wp_kses(
 							sprintf(
 								/* translators: %s = URL to add new program */
-								__( 'No active programs found. <a href="%s">Create one</a> to get started.', 'shelter-events-wrapper' ),
+								__( 'No active programs found. <a href="%s">Create one</a> to get started.', 'shelterkit-events' ),
 								esc_url( admin_url( 'post-new.php?post_type=shelter_program' ) )
 							),
 							array( 'a' => array( 'href' => array() ) )
 						);
 						?>
 					</p>
+
+					<?php
+					// Offer the bundled examples as a starting point. These are
+					// created only on this explicit request, never on activation.
+					?>
+					<form method="post" class="shelter-sample-import">
+						<?php wp_nonce_field( 'shelter_import_sample_programs', 'shelter_sample_import_nonce' ); ?>
+						<p class="description">
+							<?php esc_html_e( 'Prefer to start from an example? Two sample programs — a weekly fundraiser and a recurring clinic — can be created for you to edit or delete.', 'shelterkit-events' ); ?>
+							<?php if ( \Shelter_Events\Core\Program_Importer::has_imported() ) : ?>
+								<br />
+								<em><?php esc_html_e( 'The samples have been imported on this site before; any you deleted will be recreated.', 'shelterkit-events' ); ?></em>
+							<?php endif; ?>
+						</p>
+						<?php submit_button( __( 'Import sample programs', 'shelterkit-events' ), 'secondary', 'submit', true ); ?>
+					</form>
 				<?php else : ?>
 					<table class="wp-list-table widefat fixed striped">
 						<thead>
 							<tr>
-								<th><?php esc_html_e( 'Program', 'shelter-events-wrapper' ); ?></th>
-								<th><?php esc_html_e( 'Days', 'shelter-events-wrapper' ); ?></th>
-								<th><?php esc_html_e( 'Time', 'shelter-events-wrapper' ); ?></th>
-								<th><?php esc_html_e( 'Cost', 'shelter-events-wrapper' ); ?></th>
-								<th><?php esc_html_e( 'Venue', 'shelter-events-wrapper' ); ?></th>
+								<th><?php esc_html_e( 'Program', 'shelterkit-events' ); ?></th>
+								<th><?php esc_html_e( 'Days', 'shelterkit-events' ); ?></th>
+								<th><?php esc_html_e( 'Time', 'shelterkit-events' ); ?></th>
+								<th><?php esc_html_e( 'Cost', 'shelterkit-events' ); ?></th>
+								<th><?php esc_html_e( 'Venue', 'shelterkit-events' ); ?></th>
 								<th></th>
 							</tr>
 						</thead>
@@ -386,12 +456,12 @@ class Shelter_Events_Admin {
 										<?php
 										$is_variable = ( $prog['meta']['_shelter_variable_pricing'] ?? 'no' ) === 'yes';
 										if ( $is_variable ) :
-											echo esc_html__( 'Varies', 'shelter-events-wrapper' );
+											echo esc_html__( 'Varies', 'shelterkit-events' );
 										else :
 											$cost = $prog['cost'];
 											echo esc_html(
 												( '0' === $cost || '' === $cost )
-													? __( 'Free', 'shelter-events-wrapper' )
+													? __( 'Free', 'shelterkit-events' )
 													: ( $prog['currency_symbol'] ?? '$' ) . $cost
 											);
 										endif;
@@ -400,7 +470,7 @@ class Shelter_Events_Admin {
 									<td><?php echo esc_html( $prog['venue']['venue'] ?? '—' ); ?></td>
 									<td>
 										<a href="<?php echo esc_url( get_edit_post_link( $prog['post_id'] ) ); ?>">
-											<?php esc_html_e( 'Edit', 'shelter-events-wrapper' ); ?>
+											<?php esc_html_e( 'Edit', 'shelterkit-events' ); ?>
 										</a>
 									</td>
 								</tr>
@@ -440,15 +510,15 @@ class Shelter_Events_Admin {
 				?>
 				<?php if ( ! empty( $upcoming ) ) : ?>
 					<div class="shelter-card">
-						<h2><?php esc_html_e( 'Upcoming Generated Events', 'shelter-events-wrapper' ); ?></h2>
+						<h2><?php esc_html_e( 'Upcoming Generated Events', 'shelterkit-events' ); ?></h2>
 						<table class="wp-list-table widefat fixed striped shelter-upcoming-events">
 							<thead>
 								<tr>
-									<th><?php esc_html_e( 'Event', 'shelter-events-wrapper' ); ?></th>
-									<th><?php esc_html_e( 'Program', 'shelter-events-wrapper' ); ?></th>
-									<th><?php esc_html_e( 'Date', 'shelter-events-wrapper' ); ?></th>
-									<th><?php esc_html_e( 'Status', 'shelter-events-wrapper' ); ?></th>
-									<th><?php esc_html_e( 'Actions', 'shelter-events-wrapper' ); ?></th>
+									<th><?php esc_html_e( 'Event', 'shelterkit-events' ); ?></th>
+									<th><?php esc_html_e( 'Program', 'shelterkit-events' ); ?></th>
+									<th><?php esc_html_e( 'Date', 'shelterkit-events' ); ?></th>
+									<th><?php esc_html_e( 'Status', 'shelterkit-events' ); ?></th>
+									<th><?php esc_html_e( 'Actions', 'shelterkit-events' ); ?></th>
 								</tr>
 							</thead>
 							<tbody>
@@ -474,26 +544,26 @@ class Shelter_Events_Admin {
 										<td>
 											<?php if ( $replaced_by ) : ?>
 												<span class="shelter-status shelter-status--replaced">
-													<?php esc_html_e( 'Replaced', 'shelter-events-wrapper' ); ?>
+													<?php esc_html_e( 'Replaced', 'shelterkit-events' ); ?>
 												</span>
 											<?php elseif ( $cancelled ) : ?>
 												<span class="shelter-status shelter-status--cancelled">
-													<?php esc_html_e( 'Cancelled', 'shelter-events-wrapper' ); ?>
+													<?php esc_html_e( 'Cancelled', 'shelterkit-events' ); ?>
 												</span>
 											<?php elseif ( $on_blackout ) : ?>
 												<span class="shelter-status shelter-status--blackout">
-													<?php esc_html_e( 'Blackout', 'shelter-events-wrapper' ); ?>
+													<?php esc_html_e( 'Blackout', 'shelterkit-events' ); ?>
 												</span>
 											<?php else : ?>
 												<span class="shelter-status shelter-status--active">
-													<?php esc_html_e( 'Active', 'shelter-events-wrapper' ); ?>
+													<?php esc_html_e( 'Active', 'shelterkit-events' ); ?>
 												</span>
 											<?php endif; ?>
 										</td>
 										<td class="shelter-event-actions">
 											<?php if ( $replaced_by ) : ?>
 												<a href="<?php echo esc_url( get_edit_post_link( $replaced_by ) ); ?>">
-													<?php esc_html_e( 'Edit Replacement', 'shelter-events-wrapper' ); ?>
+													<?php esc_html_e( 'Edit Replacement', 'shelterkit-events' ); ?>
 												</a>
 											<?php elseif ( ! $cancelled ) : ?>
 												<?php
@@ -503,10 +573,10 @@ class Shelter_Events_Admin {
 												);
 												?>
 												<a href="<?php echo esc_url( $replace_url ); ?>" class="shelter-replace-action">
-													<?php esc_html_e( 'Replace', 'shelter-events-wrapper' ); ?>
+													<?php esc_html_e( 'Replace', 'shelterkit-events' ); ?>
 												</a>
 												<a href="<?php echo esc_url( get_edit_post_link( $event->ID ) ); ?>">
-													<?php esc_html_e( 'Edit', 'shelter-events-wrapper' ); ?>
+													<?php esc_html_e( 'Edit', 'shelterkit-events' ); ?>
 												</a>
 											<?php endif; ?>
 										</td>
@@ -520,13 +590,13 @@ class Shelter_Events_Admin {
 
 			<!-- Generate Form -->
 			<div class="shelter-card">
-				<h2><?php esc_html_e( 'Generate Events', 'shelter-events-wrapper' ); ?></h2>
+				<h2><?php esc_html_e( 'Generate Events', 'shelterkit-events' ); ?></h2>
 				<?php if ( $next_cron ) : ?>
 					<p class="description">
 						<?php
 						printf(
 							/* translators: %s = formatted date and time of the next scheduled generation */
-							esc_html__( 'Next automatic generation: %s', 'shelter-events-wrapper' ),
+							esc_html__( 'Next automatic generation: %s', 'shelterkit-events' ),
 							esc_html( wp_date( 'F j, Y \a\t g:i A', $next_cron ) )
 						);
 						?>
@@ -538,10 +608,10 @@ class Shelter_Events_Admin {
 
 					<table class="form-table">
 						<tr>
-							<th><label for="program"><?php esc_html_e( 'Program', 'shelter-events-wrapper' ); ?></label></th>
+							<th><label for="program"><?php esc_html_e( 'Program', 'shelterkit-events' ); ?></label></th>
 							<td>
 								<select name="program" id="program">
-									<option value=""><?php esc_html_e( '— All Active Programs —', 'shelter-events-wrapper' ); ?></option>
+									<option value=""><?php esc_html_e( '— All Active Programs —', 'shelterkit-events' ); ?></option>
 									<?php foreach ( $programs as $prog ) : ?>
 										<option value="<?php echo esc_attr( $prog['slug'] ); ?>">
 											<?php echo esc_html( $prog['title'] ); ?>
@@ -551,7 +621,7 @@ class Shelter_Events_Admin {
 							</td>
 						</tr>
 						<tr>
-							<th><label for="weeks"><?php esc_html_e( 'Weeks ahead', 'shelter-events-wrapper' ); ?></label></th>
+							<th><label for="weeks"><?php esc_html_e( 'Weeks ahead', 'shelterkit-events' ); ?></label></th>
 							<td>
 								<input type="number" name="weeks" id="weeks" min="1" max="52"
 									value="<?php echo esc_attr( (string) ( $gen['lookahead_weeks'] ?? 8 ) ); ?>"
@@ -559,25 +629,25 @@ class Shelter_Events_Admin {
 							</td>
 						</tr>
 						<tr>
-							<th><?php esc_html_e( 'Options', 'shelter-events-wrapper' ); ?></th>
+							<th><?php esc_html_e( 'Options', 'shelterkit-events' ); ?></th>
 							<td>
 								<label>
 									<input type="checkbox" name="dry_run" value="1" />
-									<?php esc_html_e( 'Dry run (preview only)', 'shelter-events-wrapper' ); ?>
+									<?php esc_html_e( 'Dry run (preview only)', 'shelterkit-events' ); ?>
 								</label>
 							</td>
 						</tr>
 					</table>
 
-					<?php submit_button( __( 'Generate Now', 'shelter-events-wrapper' ), 'primary', 'submit', true ); ?>
+					<?php submit_button( __( 'Generate Now', 'shelterkit-events' ), 'primary', 'submit', true ); ?>
 				</form>
 			</div>
 
 			<!-- Global Blackout Dates -->
 			<div class="shelter-card">
-				<h2><?php esc_html_e( 'Global Blackout Dates', 'shelter-events-wrapper' ); ?></h2>
+				<h2><?php esc_html_e( 'Global Blackout Dates', 'shelterkit-events' ); ?></h2>
 				<p class="description" style="margin-top:0;">
-					<?php esc_html_e( 'Events will not be generated on these dates for any program. Individual programs can also have their own blackout dates in their settings.', 'shelter-events-wrapper' ); ?>
+					<?php esc_html_e( 'Events will not be generated on these dates for any program. Individual programs can also have their own blackout dates in their settings.', 'shelterkit-events' ); ?>
 				</p>
 
 				<form method="post">
@@ -591,16 +661,16 @@ class Shelter_Events_Admin {
 					<div class="shelter-blackout-layout">
 						<div class="shelter-blackout-layout__input">
 							<textarea name="shelter_blackout_dates" rows="8" class="widefat"
-								placeholder="<?php esc_attr_e( "2026-12-25\n2026-11-26\n2026-01-01", 'shelter-events-wrapper' ); ?>"
+								placeholder="<?php esc_attr_e( "2026-12-25\n2026-11-26\n2026-01-01", 'shelterkit-events' ); ?>"
 							><?php echo esc_textarea( $dates_text ); ?></textarea>
 							<span class="description">
-								<?php esc_html_e( 'YYYY-MM-DD format, one date per line.', 'shelter-events-wrapper' ); ?>
+								<?php esc_html_e( 'YYYY-MM-DD format, one date per line.', 'shelterkit-events' ); ?>
 							</span>
 						</div>
 
 						<?php if ( ! empty( $global_dates ) ) : ?>
 							<div class="shelter-blackout-layout__summary">
-								<strong><?php esc_html_e( 'Current blackout dates:', 'shelter-events-wrapper' ); ?></strong>
+								<strong><?php esc_html_e( 'Current blackout dates:', 'shelterkit-events' ); ?></strong>
 								<ul class="shelter-blackout-list">
 									<?php
 									foreach ( $global_dates as $d ) :
@@ -619,13 +689,13 @@ class Shelter_Events_Admin {
 						<?php endif; ?>
 					</div>
 
-					<?php submit_button( __( 'Save Blackout Dates', 'shelter-events-wrapper' ), 'secondary', 'submit', true ); ?>
+					<?php submit_button( __( 'Save Blackout Dates', 'shelterkit-events' ), 'secondary', 'submit', true ); ?>
 				</form>
 			</div>
 
 			<!-- Uninstall Options -->
 			<div class="shelter-card">
-				<h2><?php esc_html_e( 'Uninstall Options', 'shelter-events-wrapper' ); ?></h2>
+				<h2><?php esc_html_e( 'Uninstall Options', 'shelterkit-events' ); ?></h2>
 
 				<form method="post">
 					<?php wp_nonce_field( 'shelter_save_uninstall_setting', 'shelter_uninstall_nonce' ); ?>
@@ -633,24 +703,24 @@ class Shelter_Events_Admin {
 					<label>
 						<input type="checkbox" name="shelter_delete_data_on_uninstall" value="1"
 							<?php checked( (bool) get_option( self::DELETE_DATA_OPTION ) ); ?> />
-						<?php esc_html_e( 'Delete all data when this plugin is deleted', 'shelter-events-wrapper' ); ?>
+						<?php esc_html_e( 'Delete all data when this plugin is deleted', 'shelterkit-events' ); ?>
 					</label>
 					<p class="description">
-						<?php esc_html_e( 'When enabled, deleting the plugin removes all programs, generated events, blackout dates, and settings. When disabled (default), your data is preserved.', 'shelter-events-wrapper' ); ?>
+						<?php esc_html_e( 'When enabled, deleting the plugin removes all programs, generated events, blackout dates, and settings. When disabled (default), your data is preserved.', 'shelterkit-events' ); ?>
 					</p>
 
-					<?php submit_button( __( 'Save Settings', 'shelter-events-wrapper' ), 'secondary', 'submit', true ); ?>
+					<?php submit_button( __( 'Save Settings', 'shelterkit-events' ), 'secondary', 'submit', true ); ?>
 				</form>
 			</div>
 
 			<!-- Results -->
 			<?php if ( is_array( $results ) && ! empty( $results['programs'] ?? array() ) ) : ?>
 				<div class="shelter-card">
-					<h2><?php esc_html_e( 'Last Generation Results', 'shelter-events-wrapper' ); ?></h2>
+					<h2><?php esc_html_e( 'Last Generation Results', 'shelterkit-events' ); ?></h2>
 					<?php foreach ( $results['programs'] as $slug => $events ) : ?>
 						<h3><?php echo esc_html( $slug ); ?></h3>
 						<?php if ( empty( $events ) ) : ?>
-							<p class="description"><?php esc_html_e( 'No new events needed (all dates already exist).', 'shelter-events-wrapper' ); ?></p>
+							<p class="description"><?php esc_html_e( 'No new events needed (all dates already exist).', 'shelterkit-events' ); ?></p>
 						<?php else : ?>
 							<ul class="shelter-results-list">
 								<?php foreach ( $events as $event ) : ?>
@@ -658,10 +728,10 @@ class Shelter_Events_Admin {
 										<?php echo esc_html( $event['date'] ); ?>
 										<?php if ( isset( $event['event_id'] ) ) : ?>
 											— <a href="<?php echo esc_url( get_edit_post_link( $event['event_id'] ) ); ?>">
-												<?php esc_html_e( 'Edit', 'shelter-events-wrapper' ); ?>
+												<?php esc_html_e( 'Edit', 'shelterkit-events' ); ?>
 											</a>
 										<?php else : ?>
-											<em><?php esc_html_e( '(dry run)', 'shelter-events-wrapper' ); ?></em>
+											<em><?php esc_html_e( '(dry run)', 'shelterkit-events' ); ?></em>
 										<?php endif; ?>
 									</li>
 								<?php endforeach; ?>

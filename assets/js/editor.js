@@ -40,7 +40,7 @@ function Edit( { attributes, setAttributes } ) {
 
 	const programOptions = [
 		{
-			label: __( '— All Programs —', 'shelter-events-wrapper' ),
+			label: __( '— All Programs —', 'shelterkit-events' ),
 			value: '',
 		},
 		...programs.map( ( p ) => ( {
@@ -54,7 +54,7 @@ function Edit( { attributes, setAttributes } ) {
 	const programControl = loading
 		? el( Spinner, {} )
 		: el( SelectControl, {
-				label: __( 'Program', 'shelter-events-wrapper' ),
+				label: __( 'Program', 'shelterkit-events' ),
 				value: program,
 				options: programOptions,
 				onChange: ( val ) => setAttributes( { program: val } ),
@@ -68,29 +68,29 @@ function Edit( { attributes, setAttributes } ) {
 			{},
 			el(
 				PanelBody,
-				{ title: __( 'Event Settings', 'shelter-events-wrapper' ) },
+				{ title: __( 'Event Settings', 'shelterkit-events' ) },
 				programControl,
 				el( RangeControl, {
-					label: __( 'Number of Events', 'shelter-events-wrapper' ),
+					label: __( 'Number of Events', 'shelterkit-events' ),
 					value: count,
 					onChange: ( val ) => setAttributes( { count: val } ),
 					min: 1,
 					max: 20,
 				} ),
 				el( SelectControl, {
-					label: __( 'Layout', 'shelter-events-wrapper' ),
+					label: __( 'Layout', 'shelterkit-events' ),
 					value: layout,
 					options: [
 						{
-							label: __( 'List', 'shelter-events-wrapper' ),
+							label: __( 'List', 'shelterkit-events' ),
 							value: 'list',
 						},
 						{
-							label: __( 'Card Grid', 'shelter-events-wrapper' ),
+							label: __( 'Card Grid', 'shelterkit-events' ),
 							value: 'card',
 						},
 						{
-							label: __( 'Compact', 'shelter-events-wrapper' ),
+							label: __( 'Compact', 'shelterkit-events' ),
 							value: 'compact',
 						},
 					],
@@ -100,16 +100,16 @@ function Edit( { attributes, setAttributes } ) {
 			el(
 				PanelBody,
 				{
-					title: __( 'Display Options', 'shelter-events-wrapper' ),
+					title: __( 'Display Options', 'shelterkit-events' ),
 					initialOpen: false,
 				},
 				el( ToggleControl, {
-					label: __( 'Show Cost', 'shelter-events-wrapper' ),
+					label: __( 'Show Cost', 'shelterkit-events' ),
 					checked: showCost,
 					onChange: ( val ) => setAttributes( { showCost: val } ),
 				} ),
 				el( ToggleControl, {
-					label: __( 'Show Venue', 'shelter-events-wrapper' ),
+					label: __( 'Show Venue', 'shelterkit-events' ),
 					checked: showVenue,
 					onChange: ( val ) => setAttributes( { showVenue: val } ),
 				} )
@@ -119,15 +119,15 @@ function Edit( { attributes, setAttributes } ) {
 			Placeholder,
 			{
 				icon: 'calendar-alt',
-				label: __( 'Shelter Event List', 'shelter-events-wrapper' ),
+				label: __( 'Shelter Event List', 'shelterkit-events' ),
 				instructions: program
 					? __(
 							'Showing upcoming events for: ',
-							'shelter-events-wrapper'
+							'shelterkit-events'
 					  ) + program
 					: __(
 							'Showing all upcoming shelter events.',
-							'shelter-events-wrapper'
+							'shelterkit-events'
 					  ),
 			},
 			el(
@@ -135,7 +135,7 @@ function Edit( { attributes, setAttributes } ) {
 				{},
 				__(
 					'This block renders on the front end.',
-					'shelter-events-wrapper'
+					'shelterkit-events'
 				)
 			)
 		)
