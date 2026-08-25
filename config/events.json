@@ -67,7 +67,7 @@
 			"state": "PA",
 			"zip": "00000",
 			"country": "US",
-			"phone": "(555) 010-0100"
+			"phone": "(555) 555-0100"
 		},
 		"example-shelter": {
 			"venue": "Example Animal Shelter",
@@ -76,14 +76,14 @@
 			"state": "PA",
 			"zip": "00000",
 			"country": "US",
-			"phone": "(555) 010-0200"
+			"phone": "(555) 555-0101"
 		}
 	},
 
 	"organizers": {
 		"example-animal-shelter": {
 			"organizer": "Example Animal Shelter",
-			"phone": "(555) 010-0200",
+			"phone": "(555) 555-0101",
 			"website": "https://example.org",
 			"email": "info@example.org"
 		}

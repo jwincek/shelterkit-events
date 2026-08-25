@@ -11,6 +11,8 @@
 	     a bare `phpcs` lints that copy as well and reports every finding twice,
 	     as duplicate-class-name warnings CI never sees. -->
 	<exclude-pattern>/build/*</exclude-pattern>
+	<!-- Dev-only tooling, not shipped (see .distignore). -->
+	<exclude-pattern>/bin/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>
@@ -22,6 +24,52 @@
 	<rule ref="WordPress">
 		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
 		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+	</rule>
+
+	<!--
+		Test files follow PHPUnit's conventions, not WordPress's, and the two
+		genuinely conflict: PHPUnit wants FooTest.php and unprefixed classes,
+		WPCS wants class-foo.php and a plugin prefix on everything global.
+
+		Only the naming, prefixing and docblock rules are lifted, and only
+		under /tests/. Every other sniff — the security ones especially — still
+		applies there, because test code that escapes badly teaches the habit.
+
+		Test method names are the documentation (test_a_drafted_sample_is_not_
+		re_created), so requiring a docblock on each one adds noise rather than
+		meaning; the ones that need explaining have one.
+	-->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<!--
+		Reference the individual docblock sniffs, NOT the whole
+		Squiz.Commenting / Generic.Commenting categories. A <rule ref> to a
+		category ADDS every sniff in it rather than merely scoping what is
+		already there, which quietly switched on LongConditionClosingComment
+		and PostStatementComment across the plugin and had phpcbf rewrite
+		production files with "//end foreach" comments.
+	-->
+	<rule ref="Squiz.Commenting.FunctionComment">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.FunctionCommentThrowTag">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.VariableComment">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.ClassComment">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Commenting.DocComment">
+		<exclude-pattern>/tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.Arrays.MultipleStatementAlignment">
+		<exclude-pattern>/tests/*</exclude-pattern>
 	</rule>
 
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">

@@ -33,6 +33,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
+- A test suite: 70 tests covering generation dates and blackouts, the sample
+  import's idempotency, ability registration, REST authorisation, activation
+  side effects, and a guard that the bundled sample data stays fictional. CI
+  runs both suites on PHP 8.1 and 8.3, and the release gate runs them too.
+
+### Fixed
+
+- The sample import's duplicate check only looked at published programs, so a
+  sample the user had drafted was invisible to it and re-importing added a
+  duplicate alongside. Harmless while the import ran once on activation; not
+  harmless now that it is a button.
 
 ## [2.2.0] - 2026-07-05
 

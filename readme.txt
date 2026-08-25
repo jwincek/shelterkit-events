@@ -85,7 +85,8 @@ By default your programs, generated events, and settings are all preserved. If y
 * Renamed to ShelterKit Events, alongside ShelterKit Pets and ShelterKit Donations. Existing programs, events, settings and placed blocks are unaffected — no stored data changes name.
 * Changed: activation no longer creates any content. The bundled sample programs are imported only when you ask for them, from Events → Generate Events.
 * Changed: the bundled sample programs are now generic examples rather than one specific shelter's real venues and contact details.
-* Added: build, packaging and version-consistency tooling for WordPress.org releases.
+* Added: build, packaging and version-consistency tooling for WordPress.org releases, and a test suite run on every change.
+* Fixed: importing the samples a second time could add a duplicate of a sample you had saved as a draft.
 * Added: a translation template (.pot) for translators.
 
 

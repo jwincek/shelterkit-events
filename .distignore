@@ -24,5 +24,9 @@
 /package-lock.json
 /phpcs.xml
 /phpcs.xml.dist
+/phpunit.xml.dist
+/phpunit-integration.xml.dist
+/.phpunit.result.cache
+/tests
 /.wp-env.json
 /CHANGELOG.md

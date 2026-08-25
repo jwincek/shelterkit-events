@@ -6,3 +6,4 @@ node_modules/
 build/
 languages/*.mo
 screenshots-draft/
+.phpunit.result.cache
