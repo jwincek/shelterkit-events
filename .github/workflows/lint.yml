@@ -11,7 +11,7 @@ jobs:
     name: PHP Coding Standards
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -29,7 +29,7 @@ jobs:
     name: JS & CSS Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -73,7 +73,7 @@ jobs:
           --health-retries=5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -100,8 +100,14 @@ jobs:
   plugin-check:
     name: Plugin Check
     runs-on: ubuntu-latest
+    # The action summarises its findings as a pull-request comment, which needs
+    # write access to issues; without it the job still passes but logs a
+    # "Resource not accessible by integration" annotation on every run.
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Check the BUILT output, not the repo. The repo carries dev files users
       # never receive, so checking it reports errors that do not ship while
@@ -127,7 +133,7 @@ jobs:
     name: Version consistency
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # WordPress.org serves whatever `Stable tag` points at, so a header/readme
       # disagreement ships the wrong version with no error anywhere.
