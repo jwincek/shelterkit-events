@@ -147,6 +147,56 @@ abstract class TecTestCase extends EventsTestCase {
 	}
 
 	/**
+	 * Assert an event's UTC times are its local times read in a zone.
+	 *
+	 * @param int    $event Event post ID.
+	 * @param string $zone  Time zone the local times are in.
+	 */
+	protected function assertUtcFromZone( int $event, string $zone ): void {
+		$this->assertSame( $zone, get_post_meta( $event, '_EventTimezone', true ) );
+		foreach ( array( 'Start', 'End' ) as $edge ) {
+			$local = new \DateTimeImmutable( (string) get_post_meta( $event, "_Event{$edge}Date", true ), new \DateTimeZone( $zone ) );
+			$this->assertSame(
+				$local->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d H:i:s' ),
+				get_post_meta( $event, "_Event{$edge}DateUTC", true ),
+				"event $event's _Event{$edge}DateUTC"
+			);
+		}
+	}
+
+	/**
+	 * Weeks of Mondays that reach past a zone's next clock change.
+	 *
+	 * Skips a change less than eight days away, so the first Monday always
+	 * falls before the change and the last one after it.
+	 *
+	 * @param string $zone Time zone.
+	 * @return int Weeks ahead.
+	 */
+	protected function weeks_across_clock_change( string $zone ): int {
+		$today = new \DateTimeImmutable( 'today', new \DateTimeZone( $zone ) );
+		foreach ( ( new \DateTimeZone( $zone ) )->getTransitions( $today->getTimestamp(), $today->getTimestamp() + 400 * DAY_IN_SECONDS ) as $i => $change ) {
+			$days = ( $change['ts'] - $today->getTimestamp() ) / DAY_IN_SECONDS;
+			if ( $i > 0 && $days >= 8 ) {
+				return (int) ceil( $days / 7 ) + 1;
+			}
+		}
+		$this->fail( "$zone has no clock change in the next 400 days" );
+	}
+
+	/**
+	 * Hours between an event's local and UTC start.
+	 *
+	 * @param int $event Event post ID.
+	 * @return float
+	 */
+	protected function utc_offset_hours( int $event ): float {
+		$local = strtotime( get_post_meta( $event, '_EventStartDate', true ) . ' UTC' );
+		$utc   = strtotime( get_post_meta( $event, '_EventStartDateUTC', true ) . ' UTC' );
+		return ( $local - $utc ) / HOUR_IN_SECONDS;
+	}
+
+	/**
 	 * Save a program through its edit screen, as an editor.
 	 *
 	 * @param int                  $program Program post ID.

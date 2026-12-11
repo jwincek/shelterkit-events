@@ -25,6 +25,7 @@ final class ListsTest extends TecTestCase {
 
 		$html = do_blocks( '<!-- wp:shelter-events/event-list {"program":"test-program","count":20} /-->' );
 
+		$this->assertNotEmpty( $this->upcoming( $program ) );
 		$this->assertSame( count( $this->upcoming( $program ) ), substr_count( $html, '<article class="shelter-event-item' ) );
 		$this->assertStringNotContainsString( 'Other Program', $html );
 		$this->assertStringContainsString( 'Test Hall', $html );
@@ -41,6 +42,7 @@ final class ListsTest extends TecTestCase {
 		$request->set_param( 'per_page', 20 );
 		$data = rest_do_request( $request )->get_data();
 
+		$this->assertNotEmpty( $data );
 		$this->assertSame( $this->upcoming( $program ), wp_list_pluck( $data, 'id' ) );
 		$this->assertSame( 'Test Hall', $data[0]['venue'] );
 		$this->assertStringContainsString( '5', (string) $data[0]['cost'] );

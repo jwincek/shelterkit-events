@@ -85,9 +85,77 @@ final class GenerationTest extends TecTestCase {
 
 		$this->generate( $program );
 
-		foreach ( $this->events_of( $program ) as $event ) {
+		$events = $this->events_of( $program );
+		$this->assertCount( count( $this->expected_dates( array( 'monday', 'thursday' ) ) ), $events );
+		foreach ( $events as $event ) {
 			$this->assertEqualsCanonicalizing( array( 'bingo', 'fundraiser' ), wp_get_post_terms( $event, 'post_tag', array( 'fields' => 'names' ) ) );
 			$this->assertSame( array( 'Fundraiser Nights' ), wp_get_post_terms( $event, 'tribe_events_cat', array( 'fields' => 'names' ) ) );
+		}
+	}
+
+	public function test_events_use_the_programs_time_zone(): void {
+		$program = $this->make_full_program( array( 'timezone' => 'America/Los_Angeles' ) );
+
+		$this->generate( $program );
+
+		$events = $this->events_of( $program );
+		$this->assertCount( count( $this->expected_dates( array( 'monday', 'thursday' ), 2, 'America/Los_Angeles' ) ), $events );
+		foreach ( $events as $event ) {
+			$this->assertStringEndsWith( ' 18:00:00', get_post_meta( $event, '_EventStartDate', true ) );
+			$this->assertUtcFromZone( $event, 'America/Los_Angeles' );
+			$this->assertTecAgrees( $event );
+		}
+	}
+
+	public function test_a_blank_time_zone_means_the_sites(): void {
+		update_option( 'timezone_string', 'America/Chicago' );
+		$program = $this->make_full_program( array( 'timezone' => '' ) );
+
+		$this->generate( $program );
+
+		$events = $this->events_of( $program );
+		$this->assertCount( count( $this->expected_dates( array( 'monday', 'thursday' ), 2, 'America/Chicago' ) ), $events );
+		foreach ( $events as $event ) {
+			$this->assertUtcFromZone( $event, 'America/Chicago' );
+			$this->assertTecAgrees( $event );
+		}
+	}
+
+	public function test_a_program_past_midnight_ends_the_next_day(): void {
+		$program = $this->make_full_program(
+			array(
+				'start_time' => '22:00',
+				'end_time'   => '01:00',
+			)
+		);
+
+		$this->generate( $program );
+
+		$events = $this->events_of( $program );
+		$this->assertCount( count( $this->expected_dates( array( 'monday', 'thursday' ) ) ), $events );
+		foreach ( $events as $event ) {
+			$start = substr( (string) get_post_meta( $event, '_EventStartDate', true ), 0, 10 );
+			$next  = gmdate( 'Y-m-d', strtotime( $start . ' +1 day' ) );
+			$this->assertSame( $next . ' 01:00:00', get_post_meta( $event, '_EventEndDate', true ) );
+			$this->assertSame( '10800', (string) get_post_meta( $event, '_EventDuration', true ) );
+			$this->assertTecAgrees( $event );
+		}
+	}
+
+	public function test_times_follow_the_clock_change(): void {
+		$program = $this->make_full_program( array( 'recurrence_days' => array( 'monday' ) ) );
+
+		$weeks = $this->weeks_across_clock_change( 'America/New_York' );
+
+		$this->generate( $program, $weeks );
+
+		$events = $this->events_of( $program );
+		$this->assertCount( count( $this->expected_dates( array( 'monday' ), $weeks ) ), $events );
+		$this->assertNotEquals( $this->utc_offset_hours( $events[0] ), $this->utc_offset_hours( end( $events ) ), 'the window crosses a clock change' );
+		foreach ( $events as $event ) {
+			$this->assertStringEndsWith( ' 18:00:00', get_post_meta( $event, '_EventStartDate', true ) );
+			$this->assertUtcFromZone( $event, 'America/New_York' );
+			$this->assertTecAgrees( $event );
 		}
 	}
 

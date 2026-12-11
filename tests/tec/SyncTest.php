@@ -27,8 +27,79 @@ final class SyncTest extends TecTestCase {
 		);
 		$this->commit_tec();
 
-		foreach ( $this->events_of( $program ) as $event ) {
+		$events = $this->events_of( $program );
+		$this->assertNotEmpty( $events );
+		foreach ( $events as $event ) {
 			$this->assertStringEndsWith( ' 17:00:00', get_post_meta( $event, '_EventStartDate', true ) );
+			$this->assertTecAgrees( $event );
+		}
+	}
+
+	/**
+	 * Sync once wrote UTC from the site's zone and left out the duration, so
+	 * TEC kept the old times in its tables (#17).
+	 */
+	public function test_moving_a_program_to_another_zone_moves_its_events(): void {
+		$program = $this->make_full_program();
+		$this->generate( $program );
+
+		$this->save_program( $program, array( 'timezone' => 'America/Chicago' ) );
+		$this->commit_tec();
+
+		$events = $this->events_of( $program );
+		$this->assertNotEmpty( $events );
+		foreach ( $events as $event ) {
+			$this->assertStringEndsWith( ' 18:00:00', get_post_meta( $event, '_EventStartDate', true ) );
+			$this->assertUtcFromZone( $event, 'America/Chicago' );
+			$this->assertTecAgrees( $event );
+		}
+	}
+
+	/**
+	 * A different length too, so TEC sees a new duration as well as new dates.
+	 */
+	public function test_a_change_to_past_midnight_ends_the_next_day(): void {
+		$program = $this->make_full_program();
+		$this->generate( $program );
+
+		$this->save_program(
+			$program,
+			array(
+				'start_time' => '22:00',
+				'end_time'   => '00:30',
+			)
+		);
+		$this->commit_tec();
+
+		$events = $this->events_of( $program );
+		$this->assertNotEmpty( $events );
+		foreach ( $events as $event ) {
+			$start = substr( (string) get_post_meta( $event, '_EventStartDate', true ), 0, 10 );
+			$next  = gmdate( 'Y-m-d', strtotime( $start . ' +1 day' ) );
+			$this->assertSame( $next . ' 00:30:00', get_post_meta( $event, '_EventEndDate', true ) );
+			$this->assertTecAgrees( $event );
+		}
+	}
+
+	public function test_a_new_time_across_the_clock_change_reaches_tecs_tables(): void {
+		$program = $this->make_full_program( array( 'recurrence_days' => array( 'monday' ) ) );
+		$this->generate( $program, $this->weeks_across_clock_change( 'America/New_York' ) );
+
+		$this->save_program(
+			$program,
+			array(
+				'start_time' => '19:00',
+				'end_time'   => '20:30',
+			)
+		);
+		$this->commit_tec();
+
+		$events = $this->events_of( $program );
+		$this->assertNotEmpty( $events );
+		$this->assertNotEquals( $this->utc_offset_hours( $events[0] ), $this->utc_offset_hours( end( $events ) ), 'the window crosses a clock change' );
+		foreach ( $events as $event ) {
+			$this->assertStringEndsWith( ' 19:00:00', get_post_meta( $event, '_EventStartDate', true ) );
+			$this->assertUtcFromZone( $event, 'America/New_York' );
 			$this->assertTecAgrees( $event );
 		}
 	}
