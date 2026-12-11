@@ -6,6 +6,11 @@
  * the dependency list that wp-scripts would otherwise generate. WordPress
  * reads it when registering the block's editorScript from block.json.
  *
+ * Its version is the one WordPress puts on the script URL, ahead of
+ * block.json's. A literal here went stale once (#25): editor.js changed while
+ * this stayed at 2.2.0, so browsers kept the old script. The plugin version
+ * changes with every release, and bin/check-versions.sh fails on a literal.
+ *
  * @package Shelter_Events
  */
 
@@ -20,5 +25,5 @@ return array(
 		'wp-element',
 		'wp-i18n',
 	),
-	'version'      => '2.2.0',
+	'version'      => SHELTER_EVENTS_VERSION,
 );

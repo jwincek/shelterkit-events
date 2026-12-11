@@ -92,8 +92,9 @@ if [ -f "$PACKAGE_JSON" ]; then
   fi
 fi
 
-# block.json IS shipped and its version is what WordPress uses to cache-bust the
-# editor script, so a stale value serves users an outdated editor bundle.
+# block.json IS shipped. Its version is what WordPress puts on the block's
+# stylesheet URL, and on a script URL only when the script has no .asset.php
+# beside it. A stale value serves users an outdated stylesheet.
 if [ -f "$BLOCK_JSON" ]; then
   block_version=$(grep -m1 -E '"version"' "$BLOCK_JSON" \
     | sed -E 's/.*"version"[[:space:]]*:[[:space:]]*"([^"]+)".*/\1/')
@@ -103,6 +104,17 @@ if [ -f "$BLOCK_JSON" ]; then
     err "block.json version ($block_version) != plugin header ($header_version)"
   fi
 fi
+
+# A script's .asset.php version wins over block.json's. A literal there is
+# never bumped: editor.asset.php sat at 2.2.0 while editor.js changed (#25).
+asset_files=$(find assets blocks -name '*.asset.php' 2>/dev/null | sort)
+for asset in $asset_files; do
+  if grep -qE "'version'[[:space:]]*=>[[:space:]]*SHELTER_EVENTS_VERSION" "$asset"; then
+    ok "$asset takes SHELTER_EVENTS_VERSION"
+  else
+    err "$asset does not set 'version' => SHELTER_EVENTS_VERSION, so its script URL won't change on release"
+  fi
+done
 
 # The .pot is regenerated per release; a stale one ships stale strings.
 if [ -f "$POT" ]; then
