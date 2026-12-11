@@ -39,9 +39,12 @@ final class Shelter_Events_Details {
 	 * TEC renders an event with blocks in its content through a different
 	 * template from one without, so both need a hook. Generated events have
 	 * no blocks; a replacement saved in the block editor does.
+	 *
+	 * Priority 5 puts the details straight after the description, ahead of
+	 * the "Add to calendar" links TEC prints on the same hook at 10.
 	 */
 	public static function init(): void {
-		add_action( 'tribe_events_single_event_after_the_content', array( __CLASS__, 'print_for_current_event' ) );
+		add_action( 'tribe_events_single_event_after_the_content', array( __CLASS__, 'print_for_current_event' ), 5 );
 		add_action( 'tribe_template_after_include:events/single-event/content', array( __CLASS__, 'print_for_current_event' ) );
 	}
 
