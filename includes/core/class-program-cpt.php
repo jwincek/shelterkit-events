@@ -950,6 +950,7 @@ final class Program_CPT {
 				'title'           => $post->post_title,
 				'description'     => $post->post_content,
 				'category'        => '', // Will be set from taxonomy term if assigned.
+				'categories'      => array(),
 				'recurrence'      => array(
 					'days'       => (array) $meta['recurrence_days'],
 					'start_time' => $meta['start_time'],
@@ -985,14 +986,41 @@ final class Program_CPT {
 				),
 			);
 
-			// Attach taxonomy term as category.
-			$terms = wp_get_object_terms( $post->ID, 'shelter_program_cat', array( 'fields' => 'slugs' ) );
-			if ( ! is_wp_error( $terms ) && ! empty( $terms ) ) {
-				$programs[ $post->ID ]['category']  = $terms[0];
-				$programs[ $post->ID ]['event_cat'] = wp_get_object_terms( $post->ID, 'shelter_program_cat', array( 'fields' => 'names' ) );
+			// Attach taxonomy terms as categories.
+			$categories = self::get_category_terms( $post->ID );
+			if ( $categories ) {
+				$programs[ $post->ID ]['category']   = $categories[0]['slug'];
+				$programs[ $post->ID ]['categories'] = $categories;
 			}
 		}
 
 		return $programs;
+	}
+
+	/**
+	 * A program's categories, for copying onto its events.
+	 *
+	 * Events get the same Program Categories and an Events Calendar category
+	 * of the same name (see Event_Generator::assign_terms()).
+	 *
+	 * @param int $post_id Program post ID.
+	 * @return array<int, array{term_id: int, name: string, slug: string}> In the
+	 *               order WordPress returns them; empty if none or on error.
+	 */
+	public static function get_category_terms( int $post_id ): array {
+		$terms = wp_get_object_terms( $post_id, 'shelter_program_cat' );
+		if ( is_wp_error( $terms ) ) {
+			return array();
+		}
+
+		$categories = array();
+		foreach ( $terms as $term ) {
+			$categories[] = array(
+				'term_id' => (int) $term->term_id,
+				'name'    => $term->name,
+				'slug'    => $term->slug,
+			);
+		}
+		return $categories;
 	}
 }

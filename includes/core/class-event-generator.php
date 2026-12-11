@@ -142,16 +142,11 @@ final class Event_Generator {
 			'cost'            => $program['cost'] ?? '',
 			'currency_symbol' => $program['currency_symbol'] ?? '$',
 			'featured'        => $program['featured'] ?? false,
-			'tag'             => $program['tags'] ?? array(),
 		);
 
 		// Map the program's website URL to TEC's native Event Website field (_EventURL).
 		if ( ! empty( $program['website_url'] ) ) {
 			$args['url'] = $program['website_url'];
-		}
-
-		if ( ! empty( $program['event_cat'] ) ) {
-			$args['category'] = $program['event_cat'];
 		}
 
 		if ( $venue_id ) {
@@ -194,10 +189,8 @@ final class Event_Generator {
 			update_post_meta( $event->ID, '_shelter_facebook_url', $program['facebook_url'] );
 		}
 
-		// Assign shelter_program_cat taxonomy.
-		if ( ! empty( $program['category'] ) && taxonomy_exists( 'shelter_program_cat' ) ) {
-			wp_set_object_terms( $event->ID, $program['category'], 'shelter_program_cat' );
-		}
+		// Tags and categories. Not passed to create(): see assign_terms().
+		self::assign_terms( $event->ID, $program );
 
 		do_action( 'shelter_events_event_created', $event->ID, $program['slug'], $program, $date->format( 'Y-m-d' ) );
 
@@ -224,6 +217,87 @@ final class Event_Generator {
 	 */
 	private static function resolve_organizer( array $org_data ): ?int {
 		return self::resolve_organizer_public( $org_data );
+	}
+
+	/**
+	 * Give an event its program's tags and categories.
+	 *
+	 * Set here rather than passed to TEC's create(). TEC hands taxonomy
+	 * arguments to wp_insert_post() as tax_input, which WordPress applies
+	 * only when the current user may assign terms, so the daily cron (no
+	 * user) dropped them all. For a hierarchical taxonomy such as
+	 * tribe_events_cat it also takes term IDs only, so category names never
+	 * worked. wp_set_object_terms() has neither restriction.
+	 *
+	 * A program with no tags or no categories leaves the event's own alone.
+	 * Public so Event_Syncer can reuse it.
+	 *
+	 * @param int   $event_id Event post ID.
+	 * @param array $program  Program data: 'tags' (names) and 'categories'
+	 *                        (from Program_CPT::get_category_terms()).
+	 */
+	public static function assign_terms( int $event_id, array $program ): void {
+		$tags = array_values( array_filter( array_map( 'strval', (array) ( $program['tags'] ?? array() ) ) ) );
+		if ( $tags ) {
+			wp_set_object_terms( $event_id, $tags, 'post_tag' );
+		}
+
+		$categories = (array) ( $program['categories'] ?? array() );
+		if ( ! $categories ) {
+			return;
+		}
+
+		if ( taxonomy_exists( 'shelter_program_cat' ) ) {
+			wp_set_object_terms( $event_id, array_map( 'intval', array_column( $categories, 'term_id' ) ), 'shelter_program_cat' );
+		}
+
+		$event_cat_ids = self::resolve_event_categories( $categories );
+		if ( $event_cat_ids ) {
+			wp_set_object_terms( $event_id, $event_cat_ids, 'tribe_events_cat' );
+		}
+	}
+
+	/**
+	 * Find or create the Events Calendar category for each program category.
+	 *
+	 * Matches by slug, then by name, so a category staff already made in the
+	 * Events Calendar is reused. One that is missing is created with the
+	 * program category's name and slug.
+	 *
+	 * @param array $categories From Program_CPT::get_category_terms().
+	 * @return int[] tribe_events_cat term IDs; empty if TEC is not loaded.
+	 */
+	private static function resolve_event_categories( array $categories ): array {
+		if ( ! taxonomy_exists( 'tribe_events_cat' ) ) {
+			return array();
+		}
+
+		$ids = array();
+		foreach ( $categories as $category ) {
+			$name = (string) ( $category['name'] ?? '' );
+			$slug = (string) ( $category['slug'] ?? '' );
+			if ( '' === $name ) {
+				continue;
+			}
+
+			$term = '' !== $slug ? get_term_by( 'slug', $slug, 'tribe_events_cat' ) : false;
+			if ( ! $term ) {
+				$term = get_term_by( 'name', $name, 'tribe_events_cat' );
+			}
+			if ( $term ) {
+				$ids[] = (int) $term->term_id;
+				continue;
+			}
+
+			$created = wp_insert_term( $name, 'tribe_events_cat', '' !== $slug ? array( 'slug' => $slug ) : array() );
+			if ( ! is_wp_error( $created ) ) {
+				$ids[] = (int) $created['term_id'];
+			} elseif ( 'term_exists' === $created->get_error_code() ) {
+				$ids[] = (int) $created->get_error_data();
+			}
+		}
+
+		return array_values( array_unique( array_filter( $ids ) ) );
 	}
 
 	/**

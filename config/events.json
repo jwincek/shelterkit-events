@@ -22,7 +22,6 @@
 			"website_url": "",
 			"facebook_url": "",
 			"tags": [ "bingo", "fundraiser", "community" ],
-			"event_cat": [ "Fundraiser" ],
 			"meta": {
 				"_shelter_capacity": "",
 				"_shelter_age_restriction": "",
@@ -48,7 +47,6 @@
 			"website_url": "",
 			"facebook_url": "",
 			"tags": [ "spay-neuter", "clinic", "cats", "veterinary" ],
-			"event_cat": [ "Clinic" ],
 			"meta": {
 				"_shelter_capacity": "25",
 				"_shelter_requires_appointment": "yes",
