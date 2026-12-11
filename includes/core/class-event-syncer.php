@@ -65,14 +65,23 @@ final class Event_Syncer {
 		$include_past = ! empty( $_POST['shelter_sync_include_past'] );
 
 		$program_data = self::build_program_data( $post_id, $post );
+		$days         = (array) Program_CPT::get_all_meta( $post_id )['recurrence_days'];
 
-		$updated = self::sync_events( $post_id, $program_data, $include_past );
+		// Events on a day the program runs on again come back first, so the
+		// sync below brings them up to date (#18).
+		$restored = Event_Trash::restore_rescheduled( $post_id, $days );
+		$updated  = self::sync_events( $post_id, $program_data, $include_past );
+		$trashed  = Event_Trash::trash_off_schedule( $post_id, $days );
 
 		// Store a transient so the admin can see feedback.
-		if ( $updated > 0 ) {
+		if ( $updated > 0 || $trashed > 0 || $restored > 0 ) {
 			set_transient(
 				'shelter_events_sync_result_' . $post_id,
-				$updated,
+				array(
+					'updated'  => $updated,
+					'trashed'  => $trashed,
+					'restored' => $restored,
+				),
 				60
 			);
 		}
@@ -267,16 +276,21 @@ final class Event_Syncer {
 			delete_post_meta( $event_id, '_tribe_featured' );
 		}
 
-		// Resolve and update venue.
+		// Resolve and update venue. A program with no venue clears the
+		// event's (#18); one whose venue cannot be resolved leaves it alone.
 		$venue_id = Event_Generator::resolve_venue_public( $program['venue'] ?? array() );
 		if ( $venue_id ) {
 			update_post_meta( $event_id, '_EventVenueID', $venue_id );
+		} elseif ( empty( $program['venue']['venue'] ) ) {
+			delete_post_meta( $event_id, '_EventVenueID' );
 		}
 
-		// Resolve and update organizer.
+		// Resolve and update organizer, the same way.
 		$organizer_id = Event_Generator::resolve_organizer_public( $program['organizer'] ?? array() );
 		if ( $organizer_id ) {
 			update_post_meta( $event_id, '_EventOrganizerID', $organizer_id );
+		} elseif ( empty( $program['organizer']['organizer'] ) ) {
+			delete_post_meta( $event_id, '_EventOrganizerID' );
 		}
 
 		// Tags and categories.

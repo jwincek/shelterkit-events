@@ -138,6 +138,10 @@ function shelter_events_init(): void {
 	// 3a. Event Syncer — propagates program changes to existing TEC events on save.
 	\Shelter_Events\Core\Event_Syncer::init();
 
+	// 3b. A trashed or deleted program takes its future events with it, and
+	// restoring it brings them back (#11).
+	\Shelter_Events\Core\Event_Trash::init();
+
 	// 4. Register Abilities (WP 6.9+).
 	if ( function_exists( 'wp_register_ability_category' ) ) {
 		add_action(

@@ -34,9 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 202 tests covering generation dates and blackouts, the sample
+- A test suite: 217 tests covering generation dates and blackouts, the sample
   import's idempotency, event tags and categories, replacement events,
-  cancelled events, event times and time zones, ability registration, REST authorisation, program
+  cancelled events, trashing and restoring a program's events, event times and time zones, ability registration, REST authorisation, program
   field sanitising and visibility, the program details shown to visitors,
   activation side effects, and a guard that the bundled sample data stays
   fictional. CI runs the unit and integration suites on WordPress 6.9, 7.1 and
@@ -123,6 +123,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   converted once on upgrade: they get TEC's status and reason, lose the title
   prefix, and the old `_shelter_cancelled` and `_shelter_cancel_reason` meta is
   removed.
+- **Changing a program's days left its events on the old days** (#18), so
+  the program showed on both until each old event passed. On save, upcoming
+  events on days the program no longer runs are moved to the trash, and the
+  save notice says how many. Events staff moved to another day, and replaced
+  events, are left alone; past events always are. Generation skips any date
+  that already has an event, trashed ones included, so adding a day back
+  would have left those dates empty: the events trashed for being off
+  schedule (`_shelter_trashed_by` = `schedule`) are restored instead, then
+  updated by the same save.
+- **Clearing a program's venue, organizer, tags or category did nothing to
+  its events** (#18). Each now clears on the events too. A venue, organizer
+  or category that is set but cannot be resolved still leaves the event's
+  alone.
+- **Trashing a program left its events on the calendar** (#11), with nothing
+  left that could update them. Its upcoming events now go to the trash with
+  it (`_shelter_trashed_by` = `program`), and restoring the program restores
+  them, each to the status it had rather than core's default of draft. A
+  program deleted without passing through the trash has its upcoming events
+  trashed too. Past events, events staff had already trashed, and
+  replacement events are left alone.
 - **The block editor could keep an old copy of its script after an update**
   (#25). WordPress versions a block script's URL from its `.asset.php`, ahead
   of `block.json`, and `editor.asset.php` held the literal `2.2.0` while

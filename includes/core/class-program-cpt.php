@@ -412,26 +412,57 @@ final class Program_CPT {
 
 		$meta = self::get_all_meta( $post->ID );
 
-		// Show sync feedback if events were just updated.
-		$sync_count = get_transient( 'shelter_events_sync_result_' . $post->ID );
-		if ( $sync_count ) {
+		// Show sync feedback if events were just updated, trashed or restored.
+		$sync_result = get_transient( 'shelter_events_sync_result_' . $post->ID );
+		if ( $sync_result ) {
 			delete_transient( 'shelter_events_sync_result_' . $post->ID );
-			$sync_count = (int) $sync_count;
-			printf(
-				'<div class="notice notice-success inline" style="margin:0 0 12px;"><p>%s</p></div>',
-				esc_html(
-					sprintf(
-						/* translators: %d = number of events updated */
-						_n(
-							'%d existing event was updated to match this program.',
-							'%d existing events were updated to match this program.',
-							$sync_count,
-							'shelterkit-events'
-						),
-						$sync_count
-					)
-				)
-			);
+			$sync_result = is_array( $sync_result ) ? $sync_result : array( 'updated' => (int) $sync_result );
+			$updated     = (int) ( $sync_result['updated'] ?? 0 );
+			$trashed     = (int) ( $sync_result['trashed'] ?? 0 );
+			$restored    = (int) ( $sync_result['restored'] ?? 0 );
+			$lines       = array();
+			if ( $updated > 0 ) {
+				$lines[] = sprintf(
+					/* translators: %d = number of events updated */
+					_n(
+						'%d existing event was updated to match this program.',
+						'%d existing events were updated to match this program.',
+						$updated,
+						'shelterkit-events'
+					),
+					$updated
+				);
+			}
+			if ( $trashed > 0 ) {
+				$lines[] = sprintf(
+					/* translators: %d = number of events moved to the trash */
+					_n(
+						'%d upcoming event on a day this program no longer runs was moved to the trash.',
+						'%d upcoming events on days this program no longer runs were moved to the trash.',
+						$trashed,
+						'shelterkit-events'
+					),
+					$trashed
+				);
+			}
+			if ( $restored > 0 ) {
+				$lines[] = sprintf(
+					/* translators: %d = number of events restored from the trash */
+					_n(
+						'%d upcoming event on a day this program runs again was restored from the trash.',
+						'%d upcoming events on days this program runs again were restored from the trash.',
+						$restored,
+						'shelterkit-events'
+					),
+					$restored
+				);
+			}
+			foreach ( $lines as $line ) {
+				printf(
+					'<div class="notice notice-success inline" style="margin:0 0 12px;"><p>%s</p></div>',
+					esc_html( $line )
+				);
+			}
 		}
 
 		$days_of_week = array(
