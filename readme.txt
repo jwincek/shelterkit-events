@@ -86,7 +86,10 @@ By default your programs, generated events, and settings are all preserved. If y
 * Renamed to ShelterKit Events, alongside ShelterKit Pets and ShelterKit Donations. Existing programs, events, settings and placed blocks are unaffected — no stored data changes name.
 * Changed: activation no longer creates any content. The bundled sample programs are imported only when you ask for them, from Events → Generate Events.
 * Changed: the bundled sample programs are now generic examples rather than one specific shelter's real venues and contact details.
+* Changed: cancelling an event now sets The Events Calendar's own "Canceled" status and reason, so search engines, the event page, calendar views and subscribed calendars all show it as cancelled, and the Shelter Event List block shows the reason. Titles no longer get "[CANCELLED]" in front, and cancelling twice changes nothing. Events cancelled by an earlier version are converted when you update.
+* Changed: trashing a program moves its upcoming events to the trash with it, and restoring the program restores them as they were. Deleting a program permanently also trashes them.
 * Added: build, packaging and version-consistency tooling for WordPress.org releases, and a test suite run on every change.
+* Added: a translation template (.pot) for translators.
 * Fixed: importing the samples a second time could add a duplicate of a sample you had saved as a draft.
 * Fixed: a program created with the same name as a trashed one got no events, and editing it did not update the events shown for it.
 * Fixed: a program's "Requires appointment", age restriction, capacity and contact email were saved but never shown. They now appear in the Shelter Event List block (Display Options → Show Program Details), on each event's page, and in the REST API and list-programs ability.
@@ -98,15 +101,12 @@ By default your programs, generated events, and settings are all preserved. If y
 * Fixed: events created by the daily generation run had no tags, and no event was given an Events Calendar category. Each program category now becomes an Events Calendar category of the same name, created if needed. Save a program to add them to its existing future events.
 * Fixed: a program in a different time zone from the site got event times that The Events Calendar ignored, so its events could drop off upcoming lists early. A program that runs past midnight now ends each event the next day, and the Replace link no longer disappears hours before an event. New programs use the site's time zone by default.
 * Fixed: replacing an event made its date disappear from event lists while the replacement was still a draft, and lists filtered to one program never showed the replacement. The original now stays listed, marked cancelled, until the replacement is published, and the replacement's edit screen says what it replaces.
-* Changed: cancelling an event now sets The Events Calendar's own "Canceled" status and reason, so search engines, the event page, calendar views and subscribed calendars all show it as cancelled, and the Shelter Event List block shows the reason. Titles no longer get "[CANCELLED]" in front, and cancelling twice changes nothing. Events cancelled by an earlier version are converted when you update.
 * Fixed: changing a program's days left its events on the old days, so the program appeared on both. Upcoming events on days it no longer runs are now moved to the trash, and restored if the day is added back.
 * Fixed: clearing a program's venue, organizer, tags or category left the old ones on its events.
-* Changed: trashing a program moves its upcoming events to the trash with it, and restoring the program restores them as they were. Deleting a program permanently also trashes them.
 * Fixed: a generated event you deleted permanently came back on the next generation run. Its date is now added to the program's blackout dates, with a notice, so it stays gone until you remove the date.
 * Fixed: after updating, the block editor could keep using an older copy of the Shelter Event List block's editor script, without the Show Program Details option.
 * Fixed: in the Shelter Event List block's Card Grid layout, the date at the top of each card no longer runs past the card's edge.
 * Fixed: blackout dates saved for a program by anything other than the program screen (an importer, WP-CLI, another plugin) could stop event generation. Program fields are now checked on every save, and are available in the REST API to users who can edit programs.
-* Added: a translation template (.pot) for translators.
 
 
 = 2.2.0 =
@@ -136,7 +136,7 @@ By default your programs, generated events, and settings are all preserved. If y
 == Upgrade Notice ==
 
 = 2.3.0 =
-The plugin is now called ShelterKit Events. Your programs, events, settings and placed blocks carry over untouched. Activation no longer creates sample programs automatically — import them on demand from Events → Generate Events.
+Now called ShelterKit Events; your programs, events, settings and blocks carry over. Activation no longer creates sample programs — import them from Events → Generate Events. Save each program once to give its upcoming events their tags and categories.
 
 = 2.2.0 =
 First release prepared for the WordPress.org plugin directory. Adds event replacement, blackout dates, variable pricing, and uninstall cleanup options.
