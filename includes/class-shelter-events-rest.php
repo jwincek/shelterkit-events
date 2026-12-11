@@ -66,7 +66,7 @@ class Shelter_Events_REST {
 						'type'    => 'integer',
 						'default' => 8,
 						'minimum' => 1,
-						'maximum' => 52,
+						'maximum' => \Shelter_Events\Core\Event_Generator::MAX_WEEKS,
 					),
 					'dry_run' => array(
 						'type'    => 'boolean',

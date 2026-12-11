@@ -30,6 +30,14 @@ class Shelter_Events_Admin {
 	public const DELETE_DATA_OPTION = 'shelter_events_delete_data_on_uninstall';
 
 	/**
+	 * Transient prefix for a user's last Generate Now result; the user ID
+	 * follows, so one admin never sees another's.
+	 *
+	 * @var string
+	 */
+	public const LAST_GENERATION = 'shelter_events_last_generation_';
+
+	/**
 	 * Hook the admin page, form handlers, assets, and row action.
 	 */
 	public function __construct() {
@@ -77,8 +85,10 @@ class Shelter_Events_Admin {
 			wp_die( esc_html__( 'Insufficient permissions.', 'shelterkit-events' ) );
 		}
 
+		// Weeks via intval, not absint: -5 must not become 5. The generator
+		// caps the range.
 		$program_slug = sanitize_text_field( wp_unslash( $_POST['program'] ?? '' ) );
-		$weeks        = isset( $_POST['weeks'] ) ? absint( wp_unslash( $_POST['weeks'] ) ) : 8;
+		$weeks        = isset( $_POST['weeks'] ) ? intval( wp_unslash( $_POST['weeks'] ) ) : 8;
 		$dry_run      = ! empty( $_POST['dry_run'] );
 
 		$args = array(
@@ -89,7 +99,7 @@ class Shelter_Events_Admin {
 
 		$results = \Shelter_Events\Abilities\Provider::handle_shelter_generate_events( $args );
 
-		set_transient( 'shelter_events_last_generation', $results, 300 );
+		set_transient( self::LAST_GENERATION . get_current_user_id(), $results, 300 );
 
 		wp_safe_redirect(
 			add_query_arg(
@@ -362,7 +372,7 @@ class Shelter_Events_Admin {
 	public function render_page(): void {
 		$programs  = \Shelter_Events\Core\Program_CPT::get_active_programs();
 		$gen       = \Shelter_Events\Core\Config::get_item( 'events', 'generation', array() );
-		$results   = get_transient( 'shelter_events_last_generation' );
+		$results   = get_transient( self::LAST_GENERATION . get_current_user_id() );
 		$next_cron = wp_next_scheduled( 'shelter_events_generate_recurring' );
 		?>
 		<div class="wrap shelter-events-admin">
@@ -519,6 +529,7 @@ class Shelter_Events_Admin {
 			<?php
 			if ( function_exists( 'tribe_events' ) && current_user_can( 'edit_others_posts' ) ) :
 				$global_blackout_set = array_flip( self::get_global_blackout_dates() );
+				$program_blackouts   = array();
 				$upcoming            = get_posts(
 					array(
 						'post_type'   => 'tribe_events',
@@ -573,7 +584,11 @@ class Shelter_Events_Admin {
 									$replaced_by = $replacement ? $replaced_by : 0;
 									$is_live     = $replaced_by && \Shelter_Events\Core\Replacements::published_replacement( $event->ID );
 									$event_ymd   = $start_dt->format( 'Y-m-d' );
-									$on_blackout = isset( $global_blackout_set[ $event_ymd ] );
+									$program_id  = (int) get_post_meta( $event->ID, '_shelter_program_post_id', true );
+									if ( $program_id > 0 && ! isset( $program_blackouts[ $program_id ] ) ) {
+										$program_blackouts[ $program_id ] = array_flip( \Shelter_Events\Core\Program_CPT::get_blackout_dates( $program_id ) );
+									}
+									$on_blackout = isset( $global_blackout_set[ $event_ymd ] ) || isset( $program_blackouts[ $program_id ][ $event_ymd ] );
 									?>
 									<tr>
 										<td><strong><?php echo esc_html( $event->post_title ); ?></strong></td>
@@ -665,7 +680,7 @@ class Shelter_Events_Admin {
 						<tr>
 							<th><label for="weeks"><?php esc_html_e( 'Weeks ahead', 'shelterkit-events' ); ?></label></th>
 							<td>
-								<input type="number" name="weeks" id="weeks" min="1" max="52"
+								<input type="number" name="weeks" id="weeks" min="1" max="<?php echo esc_attr( (string) \Shelter_Events\Core\Event_Generator::MAX_WEEKS ); ?>"
 									value="<?php echo esc_attr( (string) ( $gen['lookahead_weeks'] ?? 8 ) ); ?>"
 									class="small-text" />
 							</td>

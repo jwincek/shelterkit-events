@@ -81,6 +81,68 @@ final class EventGenerationTest extends EventsTestCase {
 		}
 	}
 
+	public function test_the_window_is_capped_at_52_weeks(): void {
+		$id     = $this->make_program( array( 'recurrence_days' => array( 'monday' ) ) );
+		$config = $this->program_config( $id );
+
+		$capped = $this->dates( Event_Generator::generate_for_program( $config, Event_Generator::MAX_WEEKS, true ) );
+		$this->assertGreaterThan( 26, count( $capped ) );
+		$this->assertSame( $capped, $this->dates( Event_Generator::generate_for_program( $config, 520, true ) ) );
+		$this->assertSame(
+			$this->dates( Event_Generator::generate_for_program( $config, 1, true ) ),
+			$this->dates( Event_Generator::generate_for_program( $config, -5, true ) ),
+			'Fewer than one week means one week.'
+		);
+	}
+
+	/**
+	 * A fixed-offset zone where it is now between noon and 1 pm, so today's
+	 * 1 am occurrence is over and its 10 pm one is not, whenever this runs.
+	 */
+	private function zone_near_noon(): string {
+		$offset = 12 - (int) gmdate( 'G' );
+		if ( 0 === $offset ) {
+			return 'UTC';
+		}
+		// Etc/GMT signs are inverted: Etc/GMT-5 is UTC+5.
+		return $offset > 0 ? 'Etc/GMT-' . $offset : 'Etc/GMT+' . abs( $offset );
+	}
+
+	/**
+	 * Today's dates generated for a program that runs today, at these times,
+	 * in a zone where it is about noon.
+	 *
+	 * @return string[]
+	 */
+	private function today_generated( string $start, string $end ): array {
+		$zone  = $this->zone_near_noon();
+		$today = new \DateTimeImmutable( 'now', new \DateTimeZone( $zone ) );
+		$id    = $this->make_program(
+			array(
+				'recurrence_days' => array( strtolower( $today->format( 'l' ) ) ),
+				'start_time'      => $start,
+				'end_time'        => $end,
+			)
+		);
+
+		$config                           = $this->program_config( $id );
+		$config['recurrence']['timezone'] = $zone;
+
+		return array_values( array_intersect( $this->dates( Event_Generator::generate_for_program( $config, 1, true ) ), array( $today->format( 'Y-m-d' ) ) ) );
+	}
+
+	public function test_an_occurrence_already_over_today_is_skipped(): void {
+		$this->assertSame( array(), $this->today_generated( '01:00', '02:00' ) );
+	}
+
+	public function test_an_occurrence_later_today_is_generated(): void {
+		$this->assertCount( 1, $this->today_generated( '22:00', '23:00' ) );
+	}
+
+	public function test_an_occurrence_still_running_is_generated(): void {
+		$this->assertCount( 1, $this->today_generated( '06:00', '18:00' ) );
+	}
+
 	public function test_global_blackout_dates_are_skipped(): void {
 		$id = $this->make_program( array( 'recurrence_days' => array( 'monday' ) ) );
 
