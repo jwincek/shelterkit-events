@@ -1,11 +1,13 @@
 name: Release
 
-# Publishing is driven entirely by pushing a version tag:
+# Publishing is driven entirely by pushing a version tag. Tag the release
+# PR's merge commit by its ID, not whatever a local checkout has:
 #
-#   git tag v2.3.0 && git push origin v2.3.0
+#   git fetch origin && git tag v2.3.0 <merge commit> && git push origin v2.3.0
 #
-# The tag must match the version in the plugin header — the validate job
-# enforces that before anything is published.
+# The tag must match the version in the plugin header, and CHANGELOG.md must
+# have a section for it — the validate job enforces both before anything is
+# published.
 on:
   push:
     tags:
@@ -43,6 +45,12 @@ jobs:
       # ships the wrong version with no error anywhere.
       - name: Check version consistency
         run: bin/check-versions.sh "${GITHUB_REF_NAME}"
+
+      # The release notes are this version's CHANGELOG.md section. Without
+      # one the script fails, so the release stops here, not after the zip
+      # has been published with empty notes.
+      - name: Release notes for this version
+        run: bin/release-notes.sh "${GITHUB_REF_NAME}" > /dev/null
 
       # Pinned to the `Requires PHP` floor, not a newer PHP. Syntax that is
       # merely a type error on a newer runtime can be a *parse* error on the
@@ -135,16 +143,25 @@ jobs:
           VERSION: ${{ steps.ver.outputs.version }}
 
       # Attach the installable zip to the GitHub Release. The auto-generated
-      # "Source code" archive is the whole repo and is not installable, so this
-      # gives anyone installing from GitHub a working package.
+      # "Source code" archives are the whole repo and are not meant to be
+      # installed, so the notes say which download to use, how to install it,
+      # what it requires, and what changed (bin/release-notes.sh).
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PLUGIN_VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
-            --title "${PLUGIN_VERSION}" \
-            --notes "See CHANGELOG.md for details." \
-            "build/shelterkit-events-${PLUGIN_VERSION}.zip" \
-            || gh release upload "${GITHUB_REF_NAME}" \
-                 "build/shelterkit-events-${PLUGIN_VERSION}.zip" --clobber
+          NOTES="${RUNNER_TEMP}/release-notes.md"
+          ZIP="build/shelterkit-events-${PLUGIN_VERSION}.zip"
+          bin/release-notes.sh "${GITHUB_REF_NAME}" > "$NOTES"
+          # A re-run finds the release already published: refresh its zip
+          # and notes rather than failing.
+          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" "$ZIP" --clobber
+            gh release edit "${GITHUB_REF_NAME}" --notes-file "$NOTES"
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              --title "${PLUGIN_VERSION}" \
+              --notes-file "$NOTES" \
+              "$ZIP"
+          fi
