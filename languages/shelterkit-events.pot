@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T03:59:49+00:00\n"
+"POT-Creation-Date: 2026-12-11T04:02:42+00:00\n"
 "Project-Id-Version: ShelterKit Events 2.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shelterkit-events\n"
 "X-Domain: shelterkit-events\n"
@@ -345,24 +345,24 @@ msgstr ""
 msgid "No upcoming events scheduled."
 msgstr ""
 
-#: includes/class-shelter-events-details.php:109
+#: includes/class-shelter-events-details.php:112
 msgid "Appointment required"
 msgstr ""
 
 #. translators: %s: the program's age restriction as staff entered it, e.g. "18+".
-#: includes/class-shelter-events-details.php:116
+#: includes/class-shelter-events-details.php:119
 #, php-format
 msgid "Age restriction: %s"
 msgstr ""
 
 #. translators: %s: the program's capacity as staff entered it, e.g. "120".
-#: includes/class-shelter-events-details.php:126
+#: includes/class-shelter-events-details.php:129
 #, php-format
 msgid "Capacity: %s"
 msgstr ""
 
 #. translators: %s: an email link.
-#: includes/class-shelter-events-details.php:135
+#: includes/class-shelter-events-details.php:138
 #, php-format
 msgid "Contact: %s"
 msgstr ""
