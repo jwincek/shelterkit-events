@@ -56,7 +56,7 @@ final class Event_Generator {
 		$gen_config = Config::get_item( 'events', 'generation', array() );
 		$hash_key   = $gen_config['duplicate_check_meta_key'] ?? '_shelter_generated_hash';
 		$recurrence = $program['recurrence'];
-		$tz         = new DateTimeZone( $recurrence['timezone'] ?? wp_timezone_string() );
+		$tz         = self::timezone_for( (string) ( $recurrence['timezone'] ?? '' ) );
 
 		$start  = new DateTime( 'today', $tz );
 		$end    = ( clone $start )->add( new DateInterval( "P{$weeks}W" ) );
@@ -124,10 +124,10 @@ final class Event_Generator {
 	private static function create_event( array $program, DateTime $date, string $hash ): int|false {
 		$gen_config = Config::get_item( 'events', 'generation', array() );
 		$hash_key   = $gen_config['duplicate_check_meta_key'] ?? '_shelter_generated_hash';
-		$rec        = $program['recurrence'];
-
-		$start_date = $date->format( 'Y-m-d' ) . ' ' . $rec['start_time'] . ':00';
-		$end_date   = $date->format( 'Y-m-d' ) . ' ' . $rec['end_time'] . ':00';
+		$times      = self::occurrence_times( $date->format( 'Y-m-d' ), $program['recurrence'] );
+		if ( ! $times ) {
+			return false;
+		}
 
 		$venue_id     = self::resolve_venue( $program['venue'] ?? array() );
 		$organizer_id = self::resolve_organizer( $program['organizer'] ?? array() );
@@ -135,9 +135,9 @@ final class Event_Generator {
 		$args = array(
 			'title'           => $program['title'] . ' — ' . $date->format( 'l, F j, Y' ),
 			'status'          => 'publish',
-			'start_date'      => $start_date,
-			'end_date'        => $end_date,
-			'timezone'        => $rec['timezone'] ?? wp_timezone_string(),
+			'start_date'      => $times['start'],
+			'end_date'        => $times['end'],
+			'timezone'        => $times['timezone'],
 			'description'     => $program['description'] ?? '',
 			'cost'            => $program['cost'] ?? '',
 			'currency_symbol' => $program['currency_symbol'] ?? '$',
@@ -393,10 +393,80 @@ final class Event_Generator {
 	// ── Helpers ───────────────────────────────────────────────────────────────
 
 	/**
+	 * One occurrence's start and end, as local time and as UTC.
+	 *
+	 * Built in the program's own time zone, so the UTC times agree with it
+	 * even when it isn't the site's. An end time that isn't after the start
+	 * time means the program runs past midnight: the event ends the next day.
+	 *
+	 * @param string $ymd Date the occurrence starts on, Y-m-d.
+	 * @param array  $rec Recurrence: start_time and end_time (H:i), timezone.
+	 * @return array{start: string, end: string, start_utc: string, end_utc: string, timezone: string, duration: int}|null
+	 *         Datetimes as Y-m-d H:i:s, duration in seconds; null when a date
+	 *         or time is invalid.
+	 */
+	public static function occurrence_times( string $ymd, array $rec ): ?array {
+		$tz    = self::timezone_for( (string) ( $rec['timezone'] ?? '' ) );
+		$start = self::local_datetime( $ymd, (string) ( $rec['start_time'] ?? '' ), $tz );
+		$end   = self::local_datetime( $ymd, (string) ( $rec['end_time'] ?? '' ), $tz );
+		if ( ! $start || ! $end ) {
+			return null;
+		}
+		if ( $end <= $start ) {
+			$end = $end->modify( '+1 day' );
+		}
+
+		$utc = new DateTimeZone( 'UTC' );
+		return array(
+			'start'     => $start->format( 'Y-m-d H:i:s' ),
+			'end'       => $end->format( 'Y-m-d H:i:s' ),
+			'start_utc' => $start->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'end_utc'   => $end->setTimezone( $utc )->format( 'Y-m-d H:i:s' ),
+			'timezone'  => $tz->getName(),
+			'duration'  => $end->getTimestamp() - $start->getTimestamp(),
+		);
+	}
+
+	/**
+	 * A program's or event's time zone; empty or unknown means the site's.
+	 *
+	 * @param string $name Time zone identifier, or ''.
+	 * @return DateTimeZone
+	 */
+	public static function timezone_for( string $name ): DateTimeZone {
+		if ( '' !== $name ) {
+			try {
+				return new DateTimeZone( $name );
+			} catch ( \Exception $e ) {
+				// Fall through to the site's time zone.
+				unset( $e );
+			}
+		}
+		return wp_timezone();
+	}
+
+	/**
+	 * A wall-clock time on a date, in a time zone.
+	 *
+	 * @param string       $ymd Y-m-d.
+	 * @param string       $hm  H:i, optionally with :s (which is ignored).
+	 * @param DateTimeZone $tz  Time zone.
+	 * @return \DateTimeImmutable|null Null when either part is invalid.
+	 */
+	private static function local_datetime( string $ymd, string $hm, DateTimeZone $tz ): ?\DateTimeImmutable {
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $ymd ) || ! preg_match( '/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/', $hm ) ) {
+			return null;
+		}
+		$datetime = \DateTimeImmutable::createFromFormat( '!Y-m-d H:i', $ymd . ' ' . substr( $hm, 0, 5 ), $tz );
+		return $datetime ? $datetime : null;
+	}
+
+	/**
 	 * Read an event's start datetime from TEC meta.
 	 *
 	 * Returns null when the meta is missing or malformed, so callers can
 	 * skip the event instead of fataling on a bad DateTime construction.
+	 * The result is in the event's time zone (`_EventTimezone`).
 	 * All TEC datetime-meta reads should go through these two helpers.
 	 *
 	 * @param int $event_id Event post ID.
@@ -430,8 +500,11 @@ final class Event_Generator {
 			return null;
 		}
 
+		// In the event's own time zone: formatting shows the stored wall-clock
+		// time, and comparing with the current time is right (#17).
+		$tz = self::timezone_for( (string) get_post_meta( $event_id, '_EventTimezone', true ) );
 		try {
-			return new DateTime( $value );
+			return new DateTime( $value, $tz );
 		} catch ( \Exception $e ) {
 			return null;
 		}

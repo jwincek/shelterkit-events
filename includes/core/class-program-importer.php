@@ -103,7 +103,7 @@ final class Program_Importer {
 				'recurrence_days' => $rec['days'] ?? array(),
 				'start_time'      => $rec['start_time'] ?? '18:00',
 				'end_time'        => $rec['end_time'] ?? '21:00',
-				'timezone'        => $rec['timezone'] ?? 'America/New_York',
+				'timezone'        => $rec['timezone'] ?? '', // Empty: the site's time zone.
 				'cost'            => $program['cost'] ?? '0',
 				'currency_symbol' => $program['currency_symbol'] ?? '$',
 				'featured'        => ! empty( $program['featured'] ) ? 'yes' : 'no',
