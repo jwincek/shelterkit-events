@@ -12,7 +12,12 @@ namespace Shelter_Events\Tests\Tec;
 final class ListsTest extends TecTestCase {
 
 	public function test_the_block_lists_a_programs_upcoming_events_with_details(): void {
-		$program = $this->make_full_program( array( 'requires_appointment' => 'yes' ) );
+		$program = $this->make_full_program(
+			array(
+				'requires_appointment' => 'yes',
+				'facebook_url'         => 'https://www.facebook.com/ExampleClinic',
+			)
+		);
 		$this->generate( $program );
 		$other = $this->make_full_program(
 			array(),
@@ -31,10 +36,11 @@ final class ListsTest extends TecTestCase {
 		$this->assertStringContainsString( 'Test Hall', $html );
 		$this->assertStringContainsString( 'Appointment required', $html );
 		$this->assertStringContainsString( 'mailto:clinic@example.org', $html );
+		$this->assertStringContainsString( '<a href="https://www.facebook.com/ExampleClinic">Facebook page</a>', $html );
 	}
 
 	public function test_upcoming_returns_a_programs_events_with_venue_and_cost(): void {
-		$program = $this->make_full_program();
+		$program = $this->make_full_program( array( 'facebook_url' => 'https://www.facebook.com/ExampleClinic' ) );
 		$this->generate( $program );
 
 		$request = new \WP_REST_Request( 'GET', '/shelter-events/v1/upcoming' );
@@ -47,6 +53,7 @@ final class ListsTest extends TecTestCase {
 		$this->assertSame( 'Test Hall', $data[0]['venue'] );
 		$this->assertStringContainsString( '5', (string) $data[0]['cost'] );
 		$this->assertSame( 'clinic@example.org', $data[0]['contact_email'] );
+		$this->assertSame( 'https://www.facebook.com/ExampleClinic', $data[0]['facebook_url'] );
 	}
 
 	/**

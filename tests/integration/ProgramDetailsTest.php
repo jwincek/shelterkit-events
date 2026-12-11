@@ -25,6 +25,7 @@ final class ProgramDetailsTest extends EventsTestCase {
 		'_shelter_age_restriction'      => '18+',
 		'_shelter_capacity'             => '25',
 		'_shelter_contact_email'        => 'clinic@example.org',
+		'_shelter_facebook_url'         => 'https://www.facebook.com/ExampleClinic',
 	);
 
 	public function tear_down(): void {
@@ -38,13 +39,14 @@ final class ProgramDetailsTest extends EventsTestCase {
 
 	// ── Reading ──────────────────────────────────────────────────────────────
 
-	public function test_all_four_are_read_from_meta(): void {
+	public function test_all_five_are_read_from_meta(): void {
 		$this->assertSame(
 			array(
 				'requires_appointment' => true,
 				'age_restriction'      => '18+',
 				'capacity'             => '25',
 				'contact_email'        => 'clinic@example.org',
+				'facebook_url'         => 'https://www.facebook.com/ExampleClinic',
 			),
 			Shelter_Events_Details::from_meta( self::ALL_SET )
 		);
@@ -60,6 +62,7 @@ final class ProgramDetailsTest extends EventsTestCase {
 			'age_restriction'      => '',
 			'capacity'             => '',
 			'contact_email'        => '',
+			'facebook_url'         => '',
 		);
 
 		$this->assertSame( $expected, Shelter_Events_Details::from_meta( array() ) );
@@ -71,6 +74,7 @@ final class ProgramDetailsTest extends EventsTestCase {
 					'_shelter_age_restriction'      => '   ',
 					'_shelter_capacity'             => '',
 					'_shelter_contact_email'        => '',
+					'_shelter_facebook_url'         => '',
 				)
 			)
 		);
@@ -80,6 +84,13 @@ final class ProgramDetailsTest extends EventsTestCase {
 		$details = Shelter_Events_Details::from_meta( array( '_shelter_contact_email' => 'call the front desk' ) );
 
 		$this->assertSame( '', $details['contact_email'] );
+	}
+
+	public function test_a_facebook_url_that_is_not_a_web_address_is_not_set(): void {
+		foreach ( array( 'javascript:alert(1)', 'mailto:clinic@example.org', 'ftp://example.org/page', 'https://' ) as $value ) {
+			$details = Shelter_Events_Details::from_meta( array( '_shelter_facebook_url' => $value ) );
+			$this->assertSame( '', $details['facebook_url'], $value );
+		}
 	}
 
 	public function test_a_value_of_the_wrong_type_is_not_set(): void {
@@ -103,11 +114,12 @@ final class ProgramDetailsTest extends EventsTestCase {
 		$this->assertSame( '', Shelter_Events_Details::render( Shelter_Events_Details::from_meta( array() ) ) );
 	}
 
-	public function test_all_four_render_as_a_list_with_an_email_link(): void {
+	public function test_all_five_render_as_a_list_with_email_and_facebook_links(): void {
 		$html = Shelter_Events_Details::render( Shelter_Events_Details::from_meta( self::ALL_SET ) );
 
 		$this->assertStringStartsWith( '<ul class="shelter-event-details">', $html );
-		$this->assertSame( 4, substr_count( $html, '<li ' ) );
+		$this->assertSame( 5, substr_count( $html, '<li ' ) );
+		$this->assertStringContainsString( '<li class="shelter-event-details__facebook"><a href="https://www.facebook.com/ExampleClinic">Facebook page</a></li>', $html );
 		$this->assertStringContainsString( '>Appointment required</li>', $html );
 		$this->assertStringContainsString( '>Age restriction: 18+</li>', $html );
 		$this->assertStringContainsString( '>Capacity: 25</li>', $html );
@@ -186,6 +198,7 @@ final class ProgramDetailsTest extends EventsTestCase {
 		foreach ( $this->single_event_output() as $hook => $html ) {
 			$this->assertStringContainsString( 'shelter-event-details--single', $html, $hook );
 			$this->assertStringContainsString( 'mailto:clinic@example.org', $html, $hook );
+			$this->assertStringContainsString( 'href="https://www.facebook.com/ExampleClinic"', $html, $hook );
 		}
 	}
 
@@ -238,6 +251,7 @@ final class ProgramDetailsTest extends EventsTestCase {
 				'age_restriction'      => '18+',
 				'capacity'             => '25',
 				'contact_email'        => 'clinic@example.org',
+				'facebook_url'         => 'https://www.facebook.com/ExampleClinic',
 			),
 			array(
 				'post_title' => 'Clinic',
@@ -251,6 +265,7 @@ final class ProgramDetailsTest extends EventsTestCase {
 		'age_restriction'      => '18+',
 		'capacity'             => '25',
 		'contact_email'        => 'clinic@example.org',
+		'facebook_url'         => 'https://www.facebook.com/ExampleClinic',
 	);
 
 	public function test_rest_programs_includes_the_details(): void {
@@ -278,8 +293,8 @@ final class ProgramDetailsTest extends EventsTestCase {
 	}
 
 	/**
-	 * get_active_programs() is where the four values are copied from the
-	 * program fields into the event meta keys the details are read from.
+	 * get_active_programs() is where the values are copied from the program
+	 * fields into the config the details are read from.
 	 */
 	public function test_the_program_config_carries_the_keys_events_are_read_by(): void {
 		$id = $this->clinic();

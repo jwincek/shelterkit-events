@@ -1,7 +1,7 @@
 <?php
 /**
- * Visitor-facing program details: appointment, age restriction, capacity and
- * contact email.
+ * Visitor-facing program details: appointment, age restriction, capacity,
+ * contact email and Facebook page.
  *
  * Staff set these on the program. Generation and sync copy them onto every
  * event as `_shelter_*` meta, and this class is the one place that reads them
@@ -16,7 +16,7 @@ declare( strict_types=1 );
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reads, normalises and renders the four program details.
+ * Reads, normalises and renders the five program details.
  */
 final class Shelter_Events_Details {
 
@@ -31,6 +31,7 @@ final class Shelter_Events_Details {
 		'age_restriction'      => '_shelter_age_restriction',
 		'capacity'             => '_shelter_capacity',
 		'contact_email'        => '_shelter_contact_email',
+		'facebook_url'         => '_shelter_facebook_url',
 	);
 
 	/**
@@ -52,7 +53,7 @@ final class Shelter_Events_Details {
 	 * The details stored on an event.
 	 *
 	 * @param int $event_id Event post ID.
-	 * @return array{requires_appointment: bool, age_restriction: string, capacity: string, contact_email: string}
+	 * @return array{requires_appointment: bool, age_restriction: string, capacity: string, contact_email: string, facebook_url: string}
 	 */
 	public static function for_event( int $event_id ): array {
 		$meta = array();
@@ -66,11 +67,16 @@ final class Shelter_Events_Details {
 	 * The details of a program, from a config built by
 	 * Program_CPT::get_active_programs().
 	 *
+	 * The config keeps the Facebook URL at the top level, where generation
+	 * and the sample import read it, rather than in `meta`.
+	 *
 	 * @param array $program Program config.
-	 * @return array{requires_appointment: bool, age_restriction: string, capacity: string, contact_email: string}
+	 * @return array{requires_appointment: bool, age_restriction: string, capacity: string, contact_email: string, facebook_url: string}
 	 */
 	public static function for_program( array $program ): array {
-		return self::from_meta( (array) ( $program['meta'] ?? array() ) );
+		return self::from_meta(
+			array( self::META_KEYS['facebook_url'] => $program['facebook_url'] ?? '' ) + (array) ( $program['meta'] ?? array() )
+		);
 	}
 
 	/**
@@ -78,10 +84,11 @@ final class Shelter_Events_Details {
 	 *
 	 * Sync writes an empty string when staff clear a field, where generation
 	 * writes nothing, so '' and a missing key both mean "not set". An address
-	 * that is not a valid email is treated as not set rather than linked.
+	 * that is not a valid email, or a Facebook URL that is not an http(s)
+	 * address, is treated as not set rather than linked.
 	 *
 	 * @param array $meta Raw values keyed by meta key.
-	 * @return array{requires_appointment: bool, age_restriction: string, capacity: string, contact_email: string}
+	 * @return array{requires_appointment: bool, age_restriction: string, capacity: string, contact_email: string, facebook_url: string}
 	 */
 	public static function from_meta( array $meta ): array {
 		$text = static function ( $value ): string {
@@ -89,12 +96,15 @@ final class Shelter_Events_Details {
 		};
 
 		$email = sanitize_email( $text( $meta[ self::META_KEYS['contact_email'] ] ?? '' ) );
+		$url   = $text( $meta[ self::META_KEYS['facebook_url'] ] ?? '' );
+		$url   = '' !== $url ? esc_url_raw( $url, array( 'http', 'https' ) ) : '';
 
 		return array(
 			'requires_appointment' => 'yes' === ( $meta[ self::META_KEYS['requires_appointment'] ] ?? '' ),
 			'age_restriction'      => $text( $meta[ self::META_KEYS['age_restriction'] ] ?? '' ),
 			'capacity'             => $text( $meta[ self::META_KEYS['capacity'] ] ?? '' ),
 			'contact_email'        => is_email( $email ) ? $email : '',
+			'facebook_url'         => '' !== $url && wp_parse_url( $url, PHP_URL_HOST ) ? $url : '',
 		);
 	}
 
@@ -141,6 +151,14 @@ final class Shelter_Events_Details {
 					esc_url( 'mailto:' . $details['contact_email'] ),
 					esc_html( $details['contact_email'] )
 				)
+			);
+		}
+
+		if ( '' !== ( $details['facebook_url'] ?? '' ) ) {
+			$items['facebook'] = sprintf(
+				'<a href="%1$s">%2$s</a>',
+				esc_url( $details['facebook_url'] ),
+				esc_html__( 'Facebook page', 'shelterkit-events' )
 			);
 		}
 

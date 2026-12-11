@@ -36,9 +36,10 @@ themselves:
 - **The schedule of every active, published program** through
   `GET /wp-json/shelter-events/v1/programs`: its slug, title, description,
   days, times, cost and category, and the details visitors need before they
-  come: whether it requires an appointment, its age restriction, its capacity
-  and its contact email. A shelter publishes a program in order to advertise
-  it, and these four also appear on every event the program generates. The
+  come: whether it requires an appointment, its age restriction, its capacity,
+  its contact email and its Facebook page. A shelter publishes a program in
+  order to advertise it, and these five also appear on every event the
+  program generates. The
   `shelter-events/list-programs` ability returns the same fields to any
   logged-in user.
 
