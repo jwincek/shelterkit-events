@@ -34,8 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 140 tests covering generation dates and blackouts, the sample
-  import's idempotency, event tags and categories, ability registration, REST authorisation, program
+- A test suite: 150 tests covering generation dates and blackouts, the sample
+  import's idempotency, event tags and categories, replacement events, ability registration, REST authorisation, program
   field sanitising and visibility, the program details shown to visitors,
   activation side effects, and a guard that the bundled sample data stays
   fictional. CI runs both suites on WordPress 6.9, 7.1 and 7.2 under PHP 8.1,
@@ -76,6 +76,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   first. Events that already exist get their tags and categories the next
   time their program is saved. The unused `event_cat` entries are gone from
   the sample config.
+- **A replaced date disappeared from event lists** (#22). Replace creates the
+  special event as a draft, but the event-list block and `GET /upcoming` hid
+  the original as soon as it had a replacement, so the date vanished while
+  the replacement was unpublished. A list filtered to one program never showed
+  the replacement at all, since it isn't linked to the program. Now the
+  original stays listed, marked cancelled, until the replacement is published,
+  and then the replacement takes its place, in program lists too
+  (`Replacements::apply_to_list()`). The replacement's edit screen says what it
+  replaces, and the Generate Events overview shows "Replacement not published"
+  for a draft. Replace also creates the replacement before cancelling the
+  original: if creating it failed, the original was left cancelled and could
+  not be replaced again.
 - **The block editor could keep an old copy of its script after an update**
   (#25). WordPress versions a block script's URL from its `.asset.php`, ahead
   of `block.json`, and `editor.asset.php` held the literal `2.2.0` while

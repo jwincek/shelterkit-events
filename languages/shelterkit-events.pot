@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T04:02:42+00:00\n"
+"POT-Creation-Date: 2026-12-11T05:32:44+00:00\n"
 "Project-Id-Version: ShelterKit Events 2.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shelterkit-events\n"
 "X-Domain: shelterkit-events\n"
@@ -57,283 +57,287 @@ msgstr ""
 msgid "Event is already cancelled."
 msgstr ""
 
-#: includes/abilities/class-provider.php:205
-msgid "Replaced by a special event."
-msgstr ""
-
-#: includes/abilities/class-provider.php:240
+#: includes/abilities/class-provider.php:229
 msgid "Failed to create replacement event."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:52
-#: includes/class-shelter-events-admin.php:53
-#: includes/class-shelter-events-admin.php:593
+#: includes/abilities/class-provider.php:236
+msgid "Replaced by a special event."
+msgstr ""
+
+#: includes/class-shelter-events-admin.php:54
+#: includes/class-shelter-events-admin.php:55
+#: includes/class-shelter-events-admin.php:643
 msgid "Generate Events"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:71
-#: includes/class-shelter-events-admin.php:116
-#: includes/class-shelter-events-admin.php:151
-#: includes/class-shelter-events-admin.php:185
-#: includes/class-shelter-events-admin.php:272
+#: includes/class-shelter-events-admin.php:73
+#: includes/class-shelter-events-admin.php:118
+#: includes/class-shelter-events-admin.php:153
+#: includes/class-shelter-events-admin.php:187
+#: includes/class-shelter-events-admin.php:315
 msgid "Security check failed."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:75
-#: includes/class-shelter-events-admin.php:120
-#: includes/class-shelter-events-admin.php:155
-#: includes/class-shelter-events-admin.php:189
-#: includes/class-shelter-events-admin.php:276
+#: includes/class-shelter-events-admin.php:77
+#: includes/class-shelter-events-admin.php:122
+#: includes/class-shelter-events-admin.php:157
+#: includes/class-shelter-events-admin.php:191
+#: includes/class-shelter-events-admin.php:319
 msgid "Insufficient permissions."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:256
-#: includes/class-shelter-events-admin.php:576
+#: includes/class-shelter-events-admin.php:299
+#: includes/class-shelter-events-admin.php:626
 msgid "Replace"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:286
+#: includes/class-shelter-events-admin.php:329
 msgid "Replace failed."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:327
+#: includes/class-shelter-events-admin.php:370
 msgid "Generate Shelter Events"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:330
+#: includes/class-shelter-events-admin.php:373
 #: includes/class-shelter-events-help.php:34
 msgid "Staff Guide & Help"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:342
+#: includes/class-shelter-events-admin.php:385
 msgid "Dry run complete — no events were created."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:343
+#: includes/class-shelter-events-admin.php:386
 msgid "Events generated successfully!"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:352
+#: includes/class-shelter-events-admin.php:395
 msgid "Global blackout dates saved."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:358
+#: includes/class-shelter-events-admin.php:401
 msgid "Settings saved."
 msgstr ""
 
 #. translators: %d: number of sample programs created.
-#: includes/class-shelter-events-admin.php:370
+#: includes/class-shelter-events-admin.php:413
 #, php-format
 msgid "%d sample program created. Edit or delete it once you have added your own."
 msgid_plural "%d sample programs created. Edit or delete them once you have added your own."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-shelter-events-admin.php:375
+#: includes/class-shelter-events-admin.php:418
 msgid "No sample programs were created — they already exist."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:385
+#: includes/class-shelter-events-admin.php:428
 msgid "Active Programs"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:388
+#: includes/class-shelter-events-admin.php:431
 #: includes/class-shelter-events-help.php:83
 msgid "Manage Programs"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:392
+#: includes/class-shelter-events-admin.php:435
 msgid "Add New"
 msgstr ""
 
 #. translators: %s = URL to add new program
-#: includes/class-shelter-events-admin.php:402
+#: includes/class-shelter-events-admin.php:445
 #, php-format
 msgid "No active programs found. <a href=\"%s\">Create one</a> to get started."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:417
+#: includes/class-shelter-events-admin.php:460
 msgid "Prefer to start from an example? Two sample programs — a weekly fundraiser and a recurring clinic — can be created for you to edit or delete."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:420
+#: includes/class-shelter-events-admin.php:463
 msgid "The samples have been imported on this site before; any you deleted will be recreated."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:423
+#: includes/class-shelter-events-admin.php:466
 msgid "Import sample programs"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:429
-#: includes/class-shelter-events-admin.php:518
-#: includes/class-shelter-events-admin.php:611
+#: includes/class-shelter-events-admin.php:472
+#: includes/class-shelter-events-admin.php:561
+#: includes/class-shelter-events-admin.php:661
 #: includes/core/class-program-cpt.php:217
 #: assets/js/editor.js:58
 msgid "Program"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:430
+#: includes/class-shelter-events-admin.php:473
 #: includes/core/class-program-cpt.php:801
 msgid "Days"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:431
+#: includes/class-shelter-events-admin.php:474
 #: includes/core/class-program-cpt.php:802
 msgid "Time"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:432
+#: includes/class-shelter-events-admin.php:475
 #: includes/core/class-program-cpt.php:594
 #: includes/core/class-program-cpt.php:803
 msgid "Cost"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:433
+#: includes/class-shelter-events-admin.php:476
 #: includes/core/class-program-cpt.php:524
 msgid "Venue"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:459
-#: includes/class-shelter-events-blocks.php:169
-#: includes/class-shelter-events-rest.php:186
+#: includes/class-shelter-events-admin.php:502
+#: includes/class-shelter-events-blocks.php:164
+#: includes/class-shelter-events-rest.php:182
 #: includes/core/class-program-cpt.php:841
 #: shelterkit-events.php:178
 msgid "Varies"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:464
+#: includes/class-shelter-events-admin.php:507
 #: includes/core/class-program-cpt.php:846
 msgid "Free"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:473
-#: includes/class-shelter-events-admin.php:579
-#: includes/class-shelter-events-admin.php:731
+#: includes/class-shelter-events-admin.php:516
+#: includes/class-shelter-events-admin.php:629
+#: includes/class-shelter-events-admin.php:781
 msgid "Edit"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:513
+#: includes/class-shelter-events-admin.php:556
 msgid "Upcoming Generated Events"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:517
+#: includes/class-shelter-events-admin.php:560
 msgid "Event"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:519
+#: includes/class-shelter-events-admin.php:562
 msgid "Date"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:520
+#: includes/class-shelter-events-admin.php:563
 msgid "Status"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:521
+#: includes/class-shelter-events-admin.php:564
 msgid "Actions"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:547
+#: includes/class-shelter-events-admin.php:593
 msgid "Replaced"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:551
-#: includes/class-shelter-events-blocks.php:189
+#: includes/class-shelter-events-admin.php:597
+msgid "Replacement not published"
+msgstr ""
+
+#: includes/class-shelter-events-admin.php:601
+#: includes/class-shelter-events-blocks.php:184
 msgid "Cancelled"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:555
+#: includes/class-shelter-events-admin.php:605
 msgid "Blackout"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:559
+#: includes/class-shelter-events-admin.php:609
 #: includes/core/class-program-cpt.php:449
 #: includes/core/class-program-cpt.php:804
 #: includes/core/class-program-cpt.php:854
 msgid "Active"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:566
+#: includes/class-shelter-events-admin.php:616
 msgid "Edit Replacement"
 msgstr ""
 
 #. translators: %s = formatted date and time of the next scheduled generation
-#: includes/class-shelter-events-admin.php:599
+#: includes/class-shelter-events-admin.php:649
 #, php-format
 msgid "Next automatic generation: %s"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:614
+#: includes/class-shelter-events-admin.php:664
 msgid "— All Active Programs —"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:624
+#: includes/class-shelter-events-admin.php:674
 msgid "Weeks ahead"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:632
+#: includes/class-shelter-events-admin.php:682
 msgid "Options"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:636
+#: includes/class-shelter-events-admin.php:686
 msgid "Dry run (preview only)"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:642
+#: includes/class-shelter-events-admin.php:692
 msgid "Generate Now"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:648
+#: includes/class-shelter-events-admin.php:698
 msgid "Global Blackout Dates"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:650
+#: includes/class-shelter-events-admin.php:700
 msgid "Events will not be generated on these dates for any program. Individual programs can also have their own blackout dates in their settings."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:664
+#: includes/class-shelter-events-admin.php:714
 msgid ""
 "2026-12-25\n"
 "2026-11-26\n"
 "2026-01-01"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:667
+#: includes/class-shelter-events-admin.php:717
 msgid "YYYY-MM-DD format, one date per line."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:673
+#: includes/class-shelter-events-admin.php:723
 msgid "Current blackout dates:"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:692
+#: includes/class-shelter-events-admin.php:742
 msgid "Save Blackout Dates"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:698
+#: includes/class-shelter-events-admin.php:748
 msgid "Uninstall Options"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:706
+#: includes/class-shelter-events-admin.php:756
 msgid "Delete all data when this plugin is deleted"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:709
+#: includes/class-shelter-events-admin.php:759
 msgid "When enabled, deleting the plugin removes all programs, generated events, blackout dates, and settings. When disabled (default), your data is preserved."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:712
+#: includes/class-shelter-events-admin.php:762
 msgid "Save Settings"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:719
+#: includes/class-shelter-events-admin.php:769
 msgid "Last Generation Results"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:723
+#: includes/class-shelter-events-admin.php:773
 msgid "No new events needed (all dates already exist)."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:734
+#: includes/class-shelter-events-admin.php:784
 msgid "(dry run)"
 msgstr ""
 
@@ -341,7 +345,7 @@ msgstr ""
 msgid "The Events Calendar is required."
 msgstr ""
 
-#: includes/class-shelter-events-blocks.php:110
+#: includes/class-shelter-events-blocks.php:105
 msgid "No upcoming events scheduled."
 msgstr ""
 
@@ -647,6 +651,12 @@ msgstr ""
 
 #: includes/core/class-program-cpt.php:855
 msgid "Paused"
+msgstr ""
+
+#. translators: %s: title of the event this one replaces.
+#: includes/core/class-replacements.php:108
+#, php-format
+msgid "This event replaces “%s”, which is now cancelled. Event lists keep showing that event, marked cancelled, until you publish this one."
 msgstr ""
 
 #: shelterkit-events.php:111
