@@ -11,8 +11,7 @@
 			"recurrence": {
 				"days": [ "tuesday", "saturday" ],
 				"start_time": "17:00",
-				"end_time": "21:00",
-				"timezone": "America/New_York"
+				"end_time": "21:00"
 			},
 			"venue_slug": "community-hall",
 			"organizer_slug": "example-animal-shelter",
@@ -36,8 +35,7 @@
 			"recurrence": {
 				"days": [ "tuesday" ],
 				"start_time": "08:00",
-				"end_time": "17:00",
-				"timezone": "America/New_York"
+				"end_time": "17:00"
 			},
 			"venue_slug": "example-shelter",
 			"organizer_slug": "example-animal-shelter",

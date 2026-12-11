@@ -209,8 +209,10 @@ final class Event_Syncer {
 		}
 
 		$event_date = substr( $existing_start, 0, 10 ); // Y-m-d.
-		$new_start  = $event_date . ' ' . $rec['start_time'] . ':00';
-		$new_end    = $event_date . ' ' . $rec['end_time'] . ':00';
+		$times      = Event_Generator::occurrence_times( $event_date, $rec );
+		if ( ! $times ) {
+			return false;
+		}
 
 		// Rebuild the event title with the program's current name.
 		$date_obj  = \DateTime::createFromFormat( 'Y-m-d', $event_date );
@@ -232,11 +234,16 @@ final class Event_Syncer {
 		// Update TEC event meta via direct meta writes. Using the ORM's save()
 		// for existing events requires the full event repository, which is
 		// heavier than needed here.
-		update_post_meta( $event_id, '_EventStartDate', $new_start );
-		update_post_meta( $event_id, '_EventEndDate', $new_end );
-		update_post_meta( $event_id, '_EventStartDateUTC', get_gmt_from_date( $new_start ) );
-		update_post_meta( $event_id, '_EventEndDateUTC', get_gmt_from_date( $new_end ) );
-		update_post_meta( $event_id, '_EventTimezone', $rec['timezone'] ?? wp_timezone_string() );
+		// UTC comes from the program's own time zone, and the duration is
+		// rewritten with the times. The Events Calendar quietly ignores dates
+		// that disagree with each other, leaving its own tables, which its
+		// lists read, on the old times (#17).
+		update_post_meta( $event_id, '_EventStartDate', $times['start'] );
+		update_post_meta( $event_id, '_EventEndDate', $times['end'] );
+		update_post_meta( $event_id, '_EventStartDateUTC', $times['start_utc'] );
+		update_post_meta( $event_id, '_EventEndDateUTC', $times['end_utc'] );
+		update_post_meta( $event_id, '_EventTimezone', $times['timezone'] );
+		update_post_meta( $event_id, '_EventDuration', $times['duration'] );
 		update_post_meta( $event_id, '_EventCost', $program['cost'] ?? '' );
 		update_post_meta( $event_id, '_EventCurrencySymbol', $program['currency_symbol'] ?? '$' );
 
