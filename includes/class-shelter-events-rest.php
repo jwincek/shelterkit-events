@@ -161,13 +161,9 @@ class Shelter_Events_REST {
 			$events = $query->all();
 		}
 
-		// Hide cancelled events that have been replaced.
-		$events = array_filter(
-			$events,
-			function ( $event ) {
-				return ! get_post_meta( $event->ID, '_shelter_replaced_by', true );
-			}
-		);
+		// A published replacement takes its original's place; an unpublished
+		// one leaves the original showing as cancelled.
+		$events = \Shelter_Events\Core\Replacements::apply_to_list( $events );
 
 		$output = array();
 
