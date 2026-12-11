@@ -11,7 +11,7 @@ jobs:
     name: PHP Coding Standards
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -29,10 +29,10 @@ jobs:
     name: JS & CSS Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: 'npm'
@@ -46,32 +46,96 @@ jobs:
       - name: Lint CSS
         run: npm run lint:css
 
+  tests:
+    name: PHPUnit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+
+    # 8.1 is the `Requires PHP` floor and is the version that matters: syntax
+    # that is merely a type error on a newer runtime can be a PARSE error on
+    # the floor, which kills the plugin at include time. 8.3 catches
+    # deprecations coming the other way.
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '8.1', '8.3' ]
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mysqli
+          coverage: none
+          tools: composer
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      # The test library comes from the wordpress-develop repo, where `latest`
+      # is not a tag and returns a 404 — the version has to be explicit.
+      - name: Install the WordPress test library
+        run: bin/install-wp-tests.sh wordpress_test root root 127.0.0.1:3306 7.1
+
+      - name: Unit suite
+        run: composer test:unit
+
+      - name: Integration suite
+        run: composer test:integration
+
   plugin-check:
     name: Plugin Check
     runs-on: ubuntu-latest
+    # The action summarises its findings as a pull-request comment, which needs
+    # write access to issues; without it the job still passes but logs a
+    # "Resource not accessible by integration" annotation on every run.
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      # Run Plugin Check against a distribution copy with dev tooling removed,
-      # mirroring .distignore so the check sees only what ships. README.md is
-      # kept — the in-dashboard Help page renders it.
+      # Check the BUILT output, not the repo. The repo carries dev files users
+      # never receive, so checking it reports errors that do not ship while
+      # missing whatever packaging actually produced. bin/build-dist.sh reads
+      # .distignore, so this is byte-for-byte what the WordPress.org deploy
+      # publishes.
       - name: Build distribution copy
-        run: |
-          mkdir -p build/shelter-events-wrapper
-          rsync -a \
-            --exclude='.git' --exclude='.github' --exclude='.gitignore' \
-            --exclude='.distignore' --exclude='node_modules' --exclude='vendor' \
-            --exclude='composer.json' --exclude='composer.lock' \
-            --exclude='package.json' --exclude='package-lock.json' \
-            --exclude='phpcs.xml.dist' --exclude='.wp-env.json' \
-            --exclude='CHANGELOG.md' --exclude='build' \
-            ./ build/shelter-events-wrapper/
+        run: bin/build-dist.sh
 
+      # --slug matters: Plugin Check derives the expected text domain from the
+      # directory name, and CI clones into a folder named after the repository.
       - name: Run Plugin Check
         uses: WordPress/plugin-check-action@v1
         with:
-          build-dir: ./build/shelter-events-wrapper
+          build-dir: ./build/shelterkit-events
+          slug: shelterkit-events
           # Direct queries are confined to venue/organizer title lookups and
           # uninstall cleanup, all prepared and annotated; those surface as
           # warnings. Fail the job only on errors.
           ignore-warnings: true
+
+  versions:
+    name: Version consistency
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # WordPress.org serves whatever `Stable tag` points at, so a header/readme
+      # disagreement ships the wrong version with no error anywhere.
+      - name: Check version metadata
+        run: bin/check-versions.sh

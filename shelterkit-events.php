@@ -1,17 +1,17 @@
 <?php
 /**
- * Plugin Name: Shelter Events Wrapper
- * Plugin URI: https://github.com/jwincek/vcpahumane-shelter-events-wrapper
+ * Plugin Name: ShelterKit Events
+ * Plugin URI: https://github.com/jwincek/shelterkit-events
  * Description: Manages recurring shelter events (BINGO, clinics, etc.) as a custom post type with a staff-friendly UI, generating The Events Calendar events automatically via WP-Cron.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Requires at least: 6.9
  * Requires PHP: 8.1
  * Requires Plugins: the-events-calendar
- * Author: VCPA Humane Society
- * Author URI: https://vcpahumane.org
+ * Author: Jerome Wincek
+ * Author URI: https://github.com/jwincek
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: shelter-events-wrapper
+ * Text Domain: shelterkit-events
  *
  * @package Shelter_Events
  */
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // ── Plugin constants ──────────────────────────────────────────────────────────
-define( 'SHELTER_EVENTS_VERSION', '2.2.0' );
+define( 'SHELTER_EVENTS_VERSION', '2.3.0' );
 define( 'SHELTER_EVENTS_FILE', __FILE__ );
 define( 'SHELTER_EVENTS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SHELTER_EVENTS_URL', plugin_dir_url( __FILE__ ) );
@@ -58,20 +58,21 @@ spl_autoload_register(
 register_activation_hook(
 	__FILE__,
 	function (): void {
-		// Load config for schema defaults and seed data.
+		// Load config for schema defaults and generation settings.
 		\Shelter_Events\Core\Config::init( SHELTER_EVENTS_DIR . 'config/' );
 
 		// Register the CPT early so rewrite rules flush correctly.
 		\Shelter_Events\Core\Program_CPT::register_post_type();
 		\Shelter_Events\Core\Taxonomy_Registry::register_taxonomies();
 
-		// Seed programs and schedule generation only when The Events Calendar is
-		// active. The `Requires Plugins` header enforces this on WP 6.5+; this
-		// guard covers manual installs. The import flag is only set once the
-		// import actually runs, so it happens on the next activation with TEC.
+		// Schedule generation only when The Events Calendar is active. The
+		// `Requires Plugins` header enforces this on WP 6.5+; this guard covers
+		// manual installs.
+		//
+		// Activation deliberately creates no content. The sample programs in
+		// config/events.json are imported only when an administrator asks for
+		// them, from Events → Generate Events.
 		if ( class_exists( 'Tribe__Events__Main' ) ) {
-			\Shelter_Events\Core\Program_Importer::import_from_config();
-
 			if ( ! wp_next_scheduled( 'shelter_events_generate_recurring' ) ) {
 				wp_schedule_event( time(), 'daily', 'shelter_events_generate_recurring' );
 			}
@@ -107,14 +108,14 @@ function shelter_events_init(): void {
 			function (): void {
 				printf(
 					'<div class="notice notice-error"><p>%s</p></div>',
-					esc_html__( 'Shelter Events Wrapper requires The Events Calendar plugin to be installed and activated.', 'shelter-events-wrapper' )
+					esc_html__( 'ShelterKit Events requires The Events Calendar plugin to be installed and activated.', 'shelterkit-events' )
 				);
 			}
 		);
 		return;
 	}
 
-	// 1. Load JSON config (for schema defaults, generation settings, seed data reference).
+	// 1. Load JSON config (schema defaults, generation settings, sample programs).
 	\Shelter_Events\Core\Config::init( SHELTER_EVENTS_DIR . 'config/' );
 
 	// 2. Register the shelter_program CPT and its metabox.
@@ -134,8 +135,8 @@ function shelter_events_init(): void {
 				wp_register_ability_category(
 					'shelter-events',
 					array(
-						'label'       => __( 'Shelter Events', 'shelter-events-wrapper' ),
-						'description' => __( 'Animal shelter event management operations.', 'shelter-events-wrapper' ),
+						'label'       => __( 'ShelterKit Events', 'shelterkit-events' ),
+						'description' => __( 'Animal shelter event management operations.', 'shelterkit-events' ),
 					)
 				);
 			}
@@ -166,7 +167,7 @@ function shelter_events_init(): void {
 				return $cost;
 			}
 			$variable = get_post_meta( $post_id, '_shelter_variable_pricing', true );
-			return ( 'yes' === $variable ) ? __( 'Varies', 'shelter-events-wrapper' ) : $cost;
+			return ( 'yes' === $variable ) ? __( 'Varies', 'shelterkit-events' ) : $cost;
 		},
 		10,
 		2

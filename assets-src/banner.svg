@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 772 250" width="772" height="250" role="img" aria-label="ShelterKit Events">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#17A398"/>
+      <stop offset="55%" stop-color="#0E7E76"/>
+      <stop offset="100%" stop-color="#095B55"/>
+    </linearGradient>
+    <linearGradient id="badge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBBF3C"/>
+      <stop offset="100%" stop-color="#EE9613"/>
+    </linearGradient>
+
+    <!-- Plain silhouette for the background texture. The masked calendar used
+         for the mark cannot be reused here: its holes would let the gradient
+         through at full strength and the shape would vanish at 5% opacity. -->
+    <g id="calsolid">
+      <rect x="40" y="66" width="124" height="116" rx="15"/>
+      <rect x="68" y="48" width="13" height="32" rx="6.5"/>
+      <rect x="123" y="48" width="13" height="32" rx="6.5"/>
+    </g>
+
+    <mask id="calmask">
+      <rect x="0" y="0" width="256" height="256" fill="black"/>
+      <rect x="40" y="66" width="124" height="116" rx="15" fill="white"/>
+      <rect x="68" y="48" width="13" height="32" rx="6.5" fill="white"/>
+      <rect x="123" y="48" width="13" height="32" rx="6.5" fill="white"/>
+      <rect x="40" y="100" width="124" height="9" fill="black"/>
+      <g fill="black">
+        <rect x="56" y="120" width="20" height="20" rx="4"/>
+        <rect x="92" y="120" width="20" height="20" rx="4"/>
+        <rect x="128" y="120" width="20" height="20" rx="4"/>
+        <rect x="56" y="150" width="20" height="20" rx="4"/>
+        <rect x="92" y="150" width="20" height="20" rx="4"/>
+        <rect x="128" y="150" width="20" height="20" rx="4"/>
+      </g>
+    </mask>
+
+    <mask id="clockmask">
+      <circle cx="192" cy="192" r="27" fill="white"/>
+      <g stroke="black" stroke-width="9" stroke-linecap="round">
+        <line x1="192" y1="192" x2="192" y2="174"/>
+        <line x1="192" y1="192" x2="207" y2="199"/>
+      </g>
+    </mask>
+  </defs>
+
+  <rect width="772" height="250" fill="url(#bg)"/>
+
+  <!-- Oversized calendars as background texture, faint and clipped by the
+       edge — the same device Pets uses with its paw and Donations with hearts. -->
+  <g fill="#FFFFFF" opacity="0.055">
+    <use href="#calsolid" transform="translate(596,-30) scale(1.5)"/>
+    <use href="#calsolid" transform="translate(452,98) scale(0.85)"/>
+  </g>
+
+  <!-- Icon mark, same placement and scale as the Pets and Donations banners. -->
+  <g transform="translate(46,44) scale(0.72)">
+    <g mask="url(#calmask)">
+      <rect x="0" y="0" width="256" height="256" fill="#FFFFFF"/>
+    </g>
+    <circle cx="192" cy="192" r="56" fill="#0B6E67"/>
+    <circle cx="192" cy="192" r="46" fill="url(#badge)"/>
+    <g mask="url(#clockmask)">
+      <rect x="136" y="136" width="112" height="112" fill="#FFFFFF"/>
+    </g>
+  </g>
+
+  <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+    <!-- 56px: "ShelterKit Events" sits between Pets (15 chars at 58) and
+         Donations (20 at 50). Baselines and the pill row match both exactly,
+         so the three banners line up when stacked. -->
+    <text x="248" y="116" fill="#FFFFFF" font-size="56" font-weight="700" letter-spacing="-0.8">ShelterKit Events</text>
+    <text x="250" y="156" fill="#BFF0EA" font-size="19" font-weight="400">One program in, every event out — on schedule</text>
+    <g font-size="16" font-weight="600" fill="#0B5F59">
+      <rect x="250" y="176" width="157" height="30" rx="15" fill="#BFF0EA" opacity="0.95"/>
+      <text x="328" y="196" text-anchor="middle">Recurring events</text>
+      <rect x="417" y="176" width="137" height="30" rx="15" fill="#BFF0EA" opacity="0.95"/>
+      <text x="485" y="196" text-anchor="middle">Blackout dates</text>
+      <rect x="564" y="176" width="147" height="30" rx="15" fill="#BFF0EA" opacity="0.95"/>
+      <text x="637" y="196" text-anchor="middle">Dry-run preview</text>
+    </g>
+  </g>
+</svg>

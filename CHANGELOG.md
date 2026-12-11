@@ -5,6 +5,46 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-08-24
+
+### Changed
+
+- **Renamed to ShelterKit Events.** The plugin joins ShelterKit Pets and
+  ShelterKit Donations under a shared name; the slug and text domain are now
+  `shelterkit-events`. "Wrapper" described the implementation rather than what
+  the plugin does. Stored data is untouched: the `shelter_program` post type,
+  its taxonomy and meta, the plugin's options, cron hook and transients, the
+  `shelter-events/event-list` block, the `shelter-events/v1` REST namespace and
+  the `shelter-events/*` abilities all keep their existing names, so upgrading
+  is a no-op for existing content.
+- **Sample programs are no longer imported on activation.** Activation now
+  creates no content at all. The bundled examples are offered on the Generate
+  Events screen and imported only when an administrator clicks "Import sample
+  programs". Sites that already imported them are unaffected.
+- The bundled sample data is now clearly fictional. Previous releases shipped a
+  real organisation's addresses, phone numbers, contact email and booking URL,
+  which were written into every install that activated the plugin.
+
+### Added
+
+- `bin/build-dist.sh` — builds the runtime-only package from `.distignore` and
+  fails if a development file leaks into it or a runtime file goes missing.
+- `bin/check-versions.sh` — verifies the plugin header, readme, changelog,
+  `package.json`, `block.json` and the `.pot` all agree on the version.
+- `languages/shelterkit-events.pot` for translators.
+- A release workflow that publishes to WordPress.org on a version tag.
+- A test suite: 70 tests covering generation dates and blackouts, the sample
+  import's idempotency, ability registration, REST authorisation, activation
+  side effects, and a guard that the bundled sample data stays fictional. CI
+  runs both suites on PHP 8.1 and 8.3, and the release gate runs them too.
+
+### Fixed
+
+- The sample import's duplicate check only looked at published programs, so a
+  sample the user had drafted was invisible to it and re-importing added a
+  duplicate alongside. Harmless while the import ran once on activation; not
+  harmless now that it is a button.
+
 ## [2.2.0] - 2026-07-05
 
 ### Added
@@ -29,7 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Public identity renamed to `shelter-events-wrapper` (plugin folder, main
+- Public identity renamed to `shelterkit-events` (plugin folder, main
   file, and text domain now match, as required by WordPress.org). Internal
   identifiers (`Shelter_Events` namespace, `shelter_events_*` prefixes, REST
   namespace, block name) are unchanged.
