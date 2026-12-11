@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 138 tests covering generation dates and blackouts, the sample
+- A test suite: 140 tests covering generation dates and blackouts, the sample
   import's idempotency, event tags and categories, ability registration, REST authorisation, program
   field sanitising and visibility, the program details shown to visitors,
   activation side effects, and a guard that the bundled sample data stays
@@ -76,6 +76,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   first. Events that already exist get their tags and categories the next
   time their program is saved. The unused `event_cat` entries are gone from
   the sample config.
+- **The block editor could keep an old copy of its script after an update**
+  (#25). WordPress versions a block script's URL from its `.asset.php`, ahead
+  of `block.json`, and `editor.asset.php` held the literal `2.2.0` while
+  `editor.js` changed. A browser or CDN with the old file cached kept serving
+  it, without the "Show Program Details" toggle. The asset file now takes
+  `SHELTER_EVENTS_VERSION`, and `bin/check-versions.sh` fails on any
+  `.asset.php` that doesn't.
 - In the Shelter Event List block's Card Grid layout, the date strip at the
   top of each card was wider than the card and ran past its right edge on
   themes that leave `box-sizing` at the browser default (#15).
