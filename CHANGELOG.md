@@ -34,13 +34,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 161 tests covering generation dates and blackouts, the sample
+- A test suite: 181 tests covering generation dates and blackouts, the sample
   import's idempotency, event tags and categories, replacement events, event
   times and time zones, ability registration, REST authorisation, program
   field sanitising and visibility, the program details shown to visitors,
   activation side effects, and a guard that the bundled sample data stays
-  fictional. CI runs both suites on WordPress 6.9, 7.1 and 7.2 under PHP 8.1,
-  and on 7.2 under PHP 8.3; the release gate runs them too.
+  fictional. CI runs the unit and integration suites on WordPress 6.9, 7.1 and
+  7.2 under PHP 8.1, and on 7.2 under PHP 8.3. A third suite runs generation,
+  program saves, event replacement, the event-list block and `GET /upcoming`
+  against a real copy of The Events Calendar, including programs in other time
+  zones, past midnight and across a clock change. The release gate runs all
+  three.
   `bin/check-versions.sh` fails if the lowest and highest WordPress versions
   CI tests stop matching the readme's "Requires at least" and "Tested up to".
 

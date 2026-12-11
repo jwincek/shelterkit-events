@@ -21,7 +21,8 @@
 			"@test:integration"
 		],
 		"test:unit": "phpunit",
-		"test:integration": "phpunit -c phpunit-integration.xml.dist"
+		"test:integration": "phpunit -c phpunit-integration.xml.dist",
+		"test:tec": "phpunit -c phpunit-tec.xml.dist"
 	},
 	"config": {
 		"allow-plugins": {

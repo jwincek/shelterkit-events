@@ -69,6 +69,19 @@ jobs:
       - name: PHPUnit
         run: composer test
 
+      # The same pinned copy CI uses, read from ci.yml so there is one pin.
+      - name: Download The Events Calendar
+        run: |
+          TEC_VERSION=$(sed -nE "s/^ +TEC_VERSION: '([0-9.]+)'$/\1/p" .github/workflows/ci.yml)
+          test -n "$TEC_VERSION" || { echo "::error::TEC_VERSION not found in ci.yml"; exit 1; }
+          curl -fsSL "https://downloads.wordpress.org/plugin/the-events-calendar.${TEC_VERSION}.zip" -o /tmp/tec.zip
+          unzip -q /tmp/tec.zip -d /tmp/tec
+
+      - name: PHPUnit with The Events Calendar
+        env:
+          TEC_DIR: /tmp/tec/the-events-calendar
+        run: composer test:tec
+
       - name: Screenshot captions match the screenshot files
         run: bin/check-screenshots.sh
 

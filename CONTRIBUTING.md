@@ -53,6 +53,7 @@ already there, and `phpcbf` will then rewrite production files to match.
 ```sh
 composer test:unit         # pure functions, no WordPress
 composer test:integration  # needs the WordPress test library
+composer test:tec          # also needs The Events Calendar (see below)
 ```
 
 Install the test library with an explicit WordPress version.
@@ -62,11 +63,25 @@ Install the test library with an explicit WordPress version.
 bin/install-wp-tests.sh wordpress_test root root 127.0.0.1:3306 7.2
 ```
 
-The Events Calendar is **not** installed in the test environment.
+The integration suite does **not** load The Events Calendar.
 `tests/integration/bootstrap.php` defines an empty `Tribe__Events__Main` so the
 plugin boots, and generation is tested through dry runs. The empty stub is
 deliberate: a test that strays into a real The Events Calendar call dies
-loudly instead of passing against a fake. Coverage of those paths is #4.
+loudly instead of passing against a fake.
+
+Those paths are covered by the third suite, in `tests/tec/`, which loads a
+real copy of The Events Calendar: generating events, saving a program,
+replacing an event, the event-list block and `GET /upcoming`. Point `TEC_DIR`
+at an unpacked `the-events-calendar` plugin, such as a local site's:
+
+```sh
+TEC_DIR=/path/to/wp-content/plugins/the-events-calendar composer test:tec
+```
+
+CI downloads the version pinned in `.github/workflows/ci.yml`. The Events
+Calendar keeps each event in its own tables as well as post meta, and its
+queries read the tables, so a test that changes an event's dates should check
+both with `assertTecAgrees()`.
 
 A post type, taxonomy or meta the plugin registers stays registered for the
 whole test run. `WP_UnitTestCase` resets them only for WordPress core's own
