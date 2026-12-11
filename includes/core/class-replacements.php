@@ -100,13 +100,10 @@ final class Replacements {
 			return '';
 		}
 
-		// The original's title carries the cancellation prefix; name the event.
-		$title = (string) preg_replace( '/^\[CANCELLED\]\s*/', '', $original->post_title );
-
 		return sprintf(
 			/* translators: %s: title of the event this one replaces. */
 			__( 'This event replaces “%s”, which is now cancelled. Event lists keep showing that event, marked cancelled, until you publish this one.', 'shelterkit-events' ),
-			$title
+			$original->post_title
 		);
 	}
 }

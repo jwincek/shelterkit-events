@@ -132,20 +132,15 @@ final class Provider {
 			);
 		}
 
-		update_post_meta( $event_id, '_shelter_cancelled', '1' );
-		update_post_meta( $event_id, '_shelter_cancel_reason', sanitize_text_field( $args['reason'] ?? '' ) );
-
-		wp_update_post(
-			array(
-				'ID'         => $event_id,
-				'post_title' => '[CANCELLED] ' . $post->post_title,
-			)
-		);
+		// Cancelling twice changes nothing, the first reason included.
+		$cancelled = \Shelter_Events\Core\Cancellation::cancel( $event_id, (string) ( $args['reason'] ?? '' ) );
 
 		return array(
 			'success'  => true,
 			'event_id' => $event_id,
-			'message'  => __( 'Event marked as cancelled.', 'shelterkit-events' ),
+			'message'  => $cancelled
+				? __( 'Event marked as cancelled.', 'shelterkit-events' )
+				: __( 'Event was already cancelled.', 'shelterkit-events' ),
 		);
 	}
 
@@ -177,7 +172,7 @@ final class Provider {
 			);
 		}
 
-		if ( get_post_meta( $event_id, '_shelter_cancelled', true ) ) {
+		if ( \Shelter_Events\Core\Cancellation::is_cancelled( $event_id ) ) {
 			return array(
 				'success' => false,
 				'error'   => __( 'Event is already cancelled.', 'shelterkit-events' ),
@@ -232,16 +227,7 @@ final class Provider {
 
 		// Cancel the original. It stays in event lists, shown as cancelled,
 		// until the replacement is published (Replacements::apply_to_list()).
-		update_post_meta( $event_id, '_shelter_cancelled', '1' );
-		update_post_meta( $event_id, '_shelter_cancel_reason', __( 'Replaced by a special event.', 'shelterkit-events' ) );
-		if ( strpos( $original_title, '[CANCELLED]' ) !== 0 ) {
-			wp_update_post(
-				array(
-					'ID'         => $event_id,
-					'post_title' => '[CANCELLED] ' . $original_title,
-				)
-			);
-		}
+		\Shelter_Events\Core\Cancellation::cancel( $event_id, __( 'Replaced by a special event.', 'shelterkit-events' ) );
 
 		// Cross-reference the pair.
 		update_post_meta( $event_id, \Shelter_Events\Core\Replacements::REPLACED_BY, $replacement->ID );

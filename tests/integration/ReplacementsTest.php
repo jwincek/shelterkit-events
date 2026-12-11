@@ -94,14 +94,13 @@ final class ReplacementsTest extends EventsTestCase {
 
 	// ── The notice on the replacement's edit screen ──────────────────────────
 
-	public function test_the_notice_names_the_original_without_its_prefix(): void {
-		$original    = $this->make_event( '2027-01-05', 'publish', '[CANCELLED] BINGO — Tuesday, January 5, 2027' );
+	public function test_the_notice_names_the_original(): void {
+		$original    = $this->make_event( '2027-01-05', 'publish', 'BINGO — Tuesday, January 5, 2027' );
 		$replacement = $this->make_event( '2027-01-05', 'draft' );
 		$this->pair( $original, $replacement );
 
 		$text = Replacements::editor_notice( get_post( $replacement ) );
 		$this->assertStringContainsString( '“BINGO — Tuesday, January 5, 2027”', $text );
-		$this->assertStringNotContainsString( '[CANCELLED]', $text );
 	}
 
 	public function test_there_is_no_notice_once_published_or_for_other_events(): void {
@@ -170,7 +169,7 @@ final class ReplacementsTest extends EventsTestCase {
 	 * @param int $replacement Replacement event ID.
 	 */
 	private function pair( int $original, int $replacement ): void {
-		update_post_meta( $original, '_shelter_cancelled', '1' );
+		\Shelter_Events\Core\Cancellation::cancel( $original, 'Replaced by a special event.' );
 		update_post_meta( $original, Replacements::REPLACED_BY, $replacement );
 		update_post_meta( $replacement, Replacements::REPLACES, $original );
 	}

@@ -141,6 +141,11 @@
 	color: #fff;
 }
 
+.shelter-event-item__cancel-reason {
+	margin: 0.35rem 0 0;
+	font-size: 0.875em;
+}
+
 /* ── Program details (appointment, age, capacity, contact) ────────────── */
 
 .shelter-event-details {

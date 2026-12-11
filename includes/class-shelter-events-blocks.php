@@ -122,7 +122,8 @@ class Shelter_Events_Blocks {
 					continue;
 				}
 
-				$cancelled    = (bool) get_post_meta( $event_id, '_shelter_cancelled', true );
+				$cancelled    = \Shelter_Events\Core\Cancellation::is_cancelled( $event_id );
+				$cancel_note  = $cancelled ? \Shelter_Events\Core\Cancellation::reason( $event_id ) : '';
 				$program_slug = get_post_meta( $event_id, '_shelter_program_slug', true );
 				?>
 				<article class="shelter-event-item<?php echo $cancelled ? ' shelter-event-item--cancelled' : ''; ?>"
@@ -183,6 +184,9 @@ class Shelter_Events_Blocks {
 							<span class="shelter-event-item__badge shelter-event-item__badge--cancelled">
 								<?php esc_html_e( 'Cancelled', 'shelterkit-events' ); ?>
 							</span>
+							<?php if ( '' !== $cancel_note ) : ?>
+								<p class="shelter-event-item__cancel-reason"><?php echo esc_html( $cancel_note ); ?></p>
+							<?php endif; ?>
 						<?php endif; ?>
 					</div>
 				</article>

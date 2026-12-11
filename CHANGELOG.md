@@ -34,9 +34,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 181 tests covering generation dates and blackouts, the sample
-  import's idempotency, event tags and categories, replacement events, event
-  times and time zones, ability registration, REST authorisation, program
+- A test suite: 202 tests covering generation dates and blackouts, the sample
+  import's idempotency, event tags and categories, replacement events,
+  cancelled events, event times and time zones, ability registration, REST authorisation, program
   field sanitising and visibility, the program details shown to visitors,
   activation side effects, and a guard that the bundled sample data stays
   fictional. CI runs the unit and integration suites on WordPress 6.9, 7.1 and
@@ -109,6 +109,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for a draft. Replace also creates the replacement before cancelling the
   original: if creating it failed, the original was left cancelled and could
   not be replaced again.
+- **Cancelling an event now uses The Events Calendar's event status** (#21).
+  Cancel and Replace set TEC's own status, "canceled", and its reason, the
+  same fields TEC's Event Status box writes. TEC then tells search engines the
+  event is cancelled (schema.org `eventStatus`) and shows the status and
+  reason on the event page and in its calendar views; the plugin adds
+  `STATUS:CANCELLED` to TEC's iCal feed, so subscribed calendars see it too.
+  The reason is shown in the event-list block and returned by
+  `GET /upcoming` as `cancel_reason`; before, it was stored and read nowhere.
+  "[CANCELLED] " is no longer put in front of the title, where it could not be
+  translated and could be added twice. Cancelling an event that is already
+  cancelled changes nothing. Events cancelled by an earlier version are
+  converted once on upgrade: they get TEC's status and reason, lose the title
+  prefix, and the old `_shelter_cancelled` and `_shelter_cancel_reason` meta is
+  removed.
 - **The block editor could keep an old copy of its script after an update**
   (#25). WordPress versions a block script's URL from its `.asset.php`, ahead
   of `block.json`, and `editor.asset.php` held the literal `2.2.0` while
