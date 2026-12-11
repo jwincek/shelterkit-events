@@ -102,11 +102,9 @@ final class EventGenerationTest extends EventsTestCase {
 		$before = $this->dates( Event_Generator::generate_for_program( $this->program_config( $id ), 6, true ) );
 		$victim = $before[0];
 
-		// Stored the way a real save stores it: a newline-joined string, not an
-		// array. get_active_programs() passes this straight into
-		// parse_blackout_dates(), which is typed `string` -- an array here is a
-		// TypeError on the cron generation path, and the meta is unregistered
-		// so nothing coerces it.
+		// Stored the way a real save stores it: a newline-joined string.
+		// ProgramMetaTest covers the array shape, which the registered
+		// sanitizer joins into this one.
 		update_post_meta( $id, self::META_PREFIX . 'blackout_dates', $victim );
 
 		$after = $this->dates( Event_Generator::generate_for_program( $this->program_config( $id ), 6, true ) );
