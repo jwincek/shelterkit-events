@@ -764,13 +764,12 @@ final class Program_CPT {
 
 		$ids = get_posts(
 			array(
-				'post_type'        => self::POST_TYPE,
-				'name'             => $slug,
-				'post_status'      => 'any',
-				'numberposts'      => 1,
-				'fields'           => 'ids',
-				'no_found_rows'    => true,
-				'suppress_filters' => true,
+				'post_type'     => self::POST_TYPE,
+				'name'          => $slug,
+				'post_status'   => 'any',
+				'numberposts'   => 1,
+				'fields'        => 'ids',
+				'no_found_rows' => true,
 			)
 		);
 
