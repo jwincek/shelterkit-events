@@ -26,6 +26,7 @@
 /phpcs.xml.dist
 /phpunit.xml.dist
 /phpunit-integration.xml.dist
+/phpunit-tec.xml.dist
 /.phpunit.result.cache
 /tests
 /.wp-env.json
