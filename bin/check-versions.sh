@@ -128,6 +128,36 @@ else
   err "'Requires PHP': header ($header_php) != readme ($readme_php)"
 fi
 
+# --- CI's WordPress matrix covers the claimed range ----------------------------
+# "Requires at least" and "Tested up to" are claims, and the test matrix is
+# what makes them true. Without this they drift: the ceiling falls behind
+# releases, and the floor gets asserted without anything ever running on it.
+CI_WORKFLOW=".github/workflows/ci.yml"
+readme_tested=$(grep -m1 -E '^Tested up to:' "$README" \
+  | sed -E 's/.*Tested up to:[[:space:]]*//' | tr -d '[:space:]')
+if [ -f "$CI_WORKFLOW" ]; then
+  ci_wp_versions=$(grep -oE "wp: '[0-9]+\.[0-9]+'" "$CI_WORKFLOW" \
+    | sed -E "s/wp: '([^']+)'/\1/" | sort -t. -k1,1n -k2,2n -u)
+  ci_wp_min=$(printf '%s\n' "$ci_wp_versions" | head -1)
+  ci_wp_max=$(printf '%s\n' "$ci_wp_versions" | tail -1)
+  if [ -z "$ci_wp_versions" ]; then
+    err "could not read the WordPress versions from $CI_WORKFLOW"
+  else
+    if [ "$ci_wp_min" = "$readme_requires" ]; then
+      ok "CI tests the 'Requires at least' floor ($readme_requires)"
+    else
+      err "CI's lowest WordPress ($ci_wp_min) != readme 'Requires at least' ($readme_requires)"
+    fi
+    if [ "$ci_wp_max" = "$readme_tested" ]; then
+      ok "CI tests the 'Tested up to' ceiling ($readme_tested)"
+    else
+      err "CI's highest WordPress ($ci_wp_max) != readme 'Tested up to' ($readme_tested)"
+    fi
+  fi
+else
+  err "$CI_WORKFLOW not found"
+fi
+
 # --- optional: release tag ---------------------------------------------------
 if [ "$#" -ge 1 ] && [ -n "${1:-}" ]; then
   tag_version="${1#v}"

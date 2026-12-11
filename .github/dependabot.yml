@@ -1,0 +1,29 @@
+version: 2
+updates:
+  # GitHub Actions only, as in the other ShelterKit plugins.
+  #
+  # Deliberately no composer or npm entry: composer.json's `require` is just
+  # `php: >=8.1` and the plugin autoloads its own classes, and package.json
+  # holds only lint tooling, so nothing composer or npm installs ever reaches
+  # the zip (.distignore drops vendor/ and node_modules/ wholesale, and the
+  # build's leak guard fails if they get through). Updates there would be
+  # dev-tooling churn on a solo-maintained plugin, and PHPCS/WPCS bumps in
+  # particular tend to bring new sniffs that fail CI with no change to shipped
+  # code.
+  #
+  # Action versions do matter: they drift silently and surface only as runner
+  # deprecation warnings.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      # One PR for the routine bumps; majors arrive separately so a breaking
+      # action change is reviewed on its own rather than buried in a batch.
+      actions-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+    labels:
+      - dependencies

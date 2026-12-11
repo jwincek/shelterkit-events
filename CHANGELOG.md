@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The bundled sample data is now clearly fictional. Previous releases shipped a
   real organisation's addresses, phone numbers, contact email and booking URL,
   which were written into every install that activated the plugin.
+- Tested up to WordPress 7.2.
 
 ### Added
 
@@ -36,7 +37,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A test suite: 70 tests covering generation dates and blackouts, the sample
   import's idempotency, ability registration, REST authorisation, activation
   side effects, and a guard that the bundled sample data stays fictional. CI
-  runs both suites on PHP 8.1 and 8.3, and the release gate runs them too.
+  runs both suites on WordPress 6.9, 7.1 and 7.2 under PHP 8.1, and on 7.2
+  under PHP 8.3; the release gate runs them too. `bin/check-versions.sh` fails
+  if the lowest and highest WordPress versions CI tests stop matching the
+  readme's "Requires at least" and "Tested up to".
 
 ### Fixed
 

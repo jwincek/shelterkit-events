@@ -2,7 +2,7 @@
 Contributors: jeromewincek
 Tags: events, recurring-events, animal-shelter, nonprofit, calendar
 Requires at least: 6.9
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 2.3.0
 Requires PHP: 8.1
 License: GPLv2 or later
