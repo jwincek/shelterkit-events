@@ -1,5 +1,7 @@
-vendor/
-node_modules/
+# No trailing slash: a dir-only pattern does not match a symlink, so a
+# symlinked vendor or node_modules would otherwise get committed.
+/vendor
+/node_modules
 .wp-env/
 *.log
 .DS_Store

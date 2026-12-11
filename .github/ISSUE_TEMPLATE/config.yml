@@ -1,0 +1,20 @@
+# Routes the traffic that arrives once the plugin is listed on WordPress.org.
+#
+# Public GitHub Issues become a de facto support channel for a listed plugin
+# whether or not that is the intent, so the expectation is set here before the
+# first user arrives rather than after. Support belongs on the WordPress.org
+# forum: it is the official channel, it is searchable by the next person with
+# the same problem, and it is where the plugin's rating and support stats are
+# tracked. Issues stay open for bugs and feature requests.
+#
+# Note: the support URL 404s until the plugin is approved and listed. That is
+# expected — nobody can reach this repo from a plugin listing before then.
+blank_issues_enabled: true
+contact_links:
+  - name: Support & how-to questions
+    url: https://wordpress.org/support/plugin/shelterkit-events/
+    about: Installation help, setting up programs, schedules and blackout dates, or "how do I …" — the WordPress.org forum is the fastest channel and other users can find the answer later.
+
+  - name: The Events Calendar itself
+    url: https://wordpress.org/support/plugin/the-events-calendar/
+    about: This plugin creates ordinary The Events Calendar events. How the calendar, the event pages, venues and organizers look and behave is The Events Calendar's, and its own forum is the place for those questions.

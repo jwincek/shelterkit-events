@@ -84,7 +84,7 @@ for f in .git .github bin vendor node_modules composer.json composer.lock \
          .wordpress-org assets-src build tests phpunit.xml.dist \
          .git-blame-ignore-revs \
          phpunit-integration.xml.dist .phpunit.result.cache \
-         CHANGELOG.md; do
+         CHANGELOG.md CONTRIBUTING.md SECURITY.md; do
 	[[ -e "$DEST/$f" ]] && LEAKED+=("$f")
 done
 if (( ${#LEAKED[@]} )); then

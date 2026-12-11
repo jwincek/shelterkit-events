@@ -30,3 +30,5 @@
 /tests
 /.wp-env.json
 /CHANGELOG.md
+/CONTRIBUTING.md
+/SECURITY.md
