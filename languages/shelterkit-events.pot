@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T19:37:24+00:00\n"
+"POT-Creation-Date: 2026-12-11T19:57:17+00:00\n"
 "Project-Id-Version: ShelterKit Events 2.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shelterkit-events\n"
 "X-Domain: shelterkit-events\n"
@@ -71,7 +71,7 @@ msgstr ""
 
 #: includes/class-shelter-events-admin.php:54
 #: includes/class-shelter-events-admin.php:55
-#: includes/class-shelter-events-admin.php:643
+#: includes/class-shelter-events-admin.php:635
 msgid "Generate Events"
 msgstr ""
 
@@ -92,7 +92,7 @@ msgid "Insufficient permissions."
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:299
-#: includes/class-shelter-events-admin.php:626
+#: includes/class-shelter-events-admin.php:618
 msgid "Replace"
 msgstr ""
 
@@ -169,8 +169,8 @@ msgid "Import sample programs"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:472
-#: includes/class-shelter-events-admin.php:561
-#: includes/class-shelter-events-admin.php:661
+#: includes/class-shelter-events-admin.php:553
+#: includes/class-shelter-events-admin.php:653
 #: includes/core/class-program-cpt.php:217
 #: assets/js/editor.js:58
 msgid "Program"
@@ -197,151 +197,151 @@ msgstr ""
 msgid "Venue"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:502
-#: includes/class-shelter-events-blocks.php:165
+#: includes/class-shelter-events-admin.php:494
+#: includes/class-shelter-events-blocks.php:168
 #: includes/class-shelter-events-rest.php:183
-#: includes/core/class-program-cpt.php:906
+#: includes/core/class-program-cpt.php:895
 #: shelterkit-events.php:188
 msgid "Varies"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:507
-#: includes/core/class-program-cpt.php:911
+#: includes/class-shelter-events-admin.php:499
+#: includes/core/class-program-cpt.php:900
 msgid "Free"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:516
-#: includes/class-shelter-events-admin.php:629
-#: includes/class-shelter-events-admin.php:781
+#: includes/class-shelter-events-admin.php:508
+#: includes/class-shelter-events-admin.php:621
+#: includes/class-shelter-events-admin.php:773
 msgid "Edit"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:556
+#: includes/class-shelter-events-admin.php:548
 msgid "Upcoming Generated Events"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:560
+#: includes/class-shelter-events-admin.php:552
 msgid "Event"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:562
+#: includes/class-shelter-events-admin.php:554
 msgid "Date"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:563
+#: includes/class-shelter-events-admin.php:555
 msgid "Status"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:564
+#: includes/class-shelter-events-admin.php:556
 msgid "Actions"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:593
+#: includes/class-shelter-events-admin.php:585
 msgid "Replaced"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:597
+#: includes/class-shelter-events-admin.php:589
 msgid "Replacement not published"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:601
-#: includes/class-shelter-events-blocks.php:185
+#: includes/class-shelter-events-admin.php:593
+#: includes/class-shelter-events-blocks.php:188
 msgid "Cancelled"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:605
+#: includes/class-shelter-events-admin.php:597
 msgid "Blackout"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:609
+#: includes/class-shelter-events-admin.php:601
 #: includes/core/class-program-cpt.php:486
 #: includes/core/class-program-cpt.php:869
-#: includes/core/class-program-cpt.php:919
+#: includes/core/class-program-cpt.php:908
 msgid "Active"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:616
+#: includes/class-shelter-events-admin.php:608
 msgid "Edit Replacement"
 msgstr ""
 
 #. translators: %s = formatted date and time of the next scheduled generation
-#: includes/class-shelter-events-admin.php:649
+#: includes/class-shelter-events-admin.php:641
 #, php-format
 msgid "Next automatic generation: %s"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:664
+#: includes/class-shelter-events-admin.php:656
 msgid "— All Active Programs —"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:674
+#: includes/class-shelter-events-admin.php:666
 msgid "Weeks ahead"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:682
+#: includes/class-shelter-events-admin.php:674
 msgid "Options"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:686
+#: includes/class-shelter-events-admin.php:678
 msgid "Dry run (preview only)"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:692
+#: includes/class-shelter-events-admin.php:684
 msgid "Generate Now"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:698
+#: includes/class-shelter-events-admin.php:690
 msgid "Global Blackout Dates"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:700
+#: includes/class-shelter-events-admin.php:692
 msgid "Events will not be generated on these dates for any program. Individual programs can also have their own blackout dates in their settings."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:714
+#: includes/class-shelter-events-admin.php:706
 msgid ""
 "2026-12-25\n"
 "2026-11-26\n"
 "2026-01-01"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:717
+#: includes/class-shelter-events-admin.php:709
 msgid "YYYY-MM-DD format, one date per line."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:723
+#: includes/class-shelter-events-admin.php:715
 msgid "Current blackout dates:"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:742
+#: includes/class-shelter-events-admin.php:734
 msgid "Save Blackout Dates"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:748
+#: includes/class-shelter-events-admin.php:740
 msgid "Uninstall Options"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:756
+#: includes/class-shelter-events-admin.php:748
 msgid "Delete all data when this plugin is deleted"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:759
+#: includes/class-shelter-events-admin.php:751
 msgid "When enabled, deleting the plugin removes all programs, generated events, blackout dates, and settings. When disabled (default), your data is preserved."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:762
+#: includes/class-shelter-events-admin.php:754
 msgid "Save Settings"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:769
+#: includes/class-shelter-events-admin.php:761
 msgid "Last Generation Results"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:773
+#: includes/class-shelter-events-admin.php:765
 msgid "No new events needed (all dates already exist)."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:784
+#: includes/class-shelter-events-admin.php:776
 msgid "(dry run)"
 msgstr ""
 
@@ -351,6 +351,12 @@ msgstr ""
 
 #: includes/class-shelter-events-blocks.php:105
 msgid "No upcoming events scheduled."
+msgstr ""
+
+#. translators: PHP date format for the short month and day on an event's date badge, e.g. "Jan 5". See https://www.php.net/manual/datetime.format.php
+#: includes/class-shelter-events-blocks.php:137
+msgctxt "event list date badge"
+msgid "M j"
 msgstr ""
 
 #: includes/class-shelter-events-details.php:122
@@ -402,6 +408,18 @@ msgstr ""
 
 #: includes/class-shelter-events-help.php:81
 msgid "Changelog"
+msgstr ""
+
+#. translators: PHP date format for a date with its weekday, used in generated event titles, e.g. "Monday, January 5, 2027". See https://www.php.net/manual/datetime.format.php
+#: includes/core/class-dates.php:54
+msgctxt "date with weekday"
+msgid "l, F j, Y"
+msgstr ""
+
+#. translators: 1: a date, 2: a time, both in the site's formats.
+#: includes/core/class-dates.php:132
+#, php-format
+msgid "%1$s at %2$s"
 msgstr ""
 
 #. translators: 1: date, 2: program title.
@@ -693,7 +711,7 @@ msgstr ""
 msgid "Mark generated events as Featured"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:920
+#: includes/core/class-program-cpt.php:909
 msgid "Paused"
 msgstr ""
 

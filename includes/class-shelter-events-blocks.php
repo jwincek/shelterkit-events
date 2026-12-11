@@ -130,9 +130,12 @@ class Shelter_Events_Blocks {
 					data-program="<?php echo esc_attr( $program_slug ); ?>">
 
 					<div class="shelter-event-item__date">
-						<span class="shelter-event-item__day"><?php echo esc_html( $start_dt->format( 'D' ) ); ?></span>
+						<span class="shelter-event-item__day"><?php echo esc_html( \Shelter_Events\Core\Dates::format( 'D', $start_dt ) ); ?></span>
 						<span class="shelter-event-item__month-day">
-							<?php echo esc_html( $start_dt->format( 'M j' ) ); ?>
+							<?php
+							/* translators: PHP date format for the short month and day on an event's date badge, e.g. "Jan 5". See https://www.php.net/manual/datetime.format.php */
+							echo esc_html( \Shelter_Events\Core\Dates::format( _x( 'M j', 'event list date badge', 'shelterkit-events' ), $start_dt ) );
+							?>
 						</span>
 					</div>
 
@@ -147,7 +150,7 @@ class Shelter_Events_Blocks {
 							<span class="shelter-event-item__time">
 								<?php
 								echo esc_html(
-									$start_dt->format( 'g:i A' ) . ' – ' . $end_dt->format( 'g:i A' )
+									\Shelter_Events\Core\Dates::time( $start_dt ) . ' – ' . \Shelter_Events\Core\Dates::time( $end_dt )
 								);
 								?>
 							</span>

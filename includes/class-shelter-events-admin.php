@@ -483,18 +483,10 @@ class Shelter_Events_Admin {
 									<td><strong><?php echo esc_html( $prog['title'] ); ?></strong></td>
 									<td>
 										<?php
-										echo esc_html(
-											implode(
-												', ',
-												array_map(
-													fn( $d ) => ucfirst( substr( $d, 0, 3 ) ),
-													$prog['recurrence']['days']
-												)
-											)
-										);
+										echo esc_html( \Shelter_Events\Core\Dates::weekdays( (array) $prog['recurrence']['days'] ) );
 										?>
 									</td>
-									<td><?php echo esc_html( $prog['recurrence']['start_time'] . ' – ' . $prog['recurrence']['end_time'] ); ?></td>
+									<td><?php echo esc_html( \Shelter_Events\Core\Dates::clock_range( (string) $prog['recurrence']['start_time'], (string) $prog['recurrence']['end_time'] ) ); ?></td>
 									<td>
 										<?php
 										$is_variable = ( $prog['meta']['_shelter_variable_pricing'] ?? 'no' ) === 'yes';
@@ -586,7 +578,7 @@ class Shelter_Events_Admin {
 									<tr>
 										<td><strong><?php echo esc_html( $event->post_title ); ?></strong></td>
 										<td><?php echo esc_html( $programme ); ?></td>
-										<td><?php echo esc_html( $start_dt->format( 'D, M j, Y — g:i A' ) ); ?></td>
+										<td><?php echo esc_html( \Shelter_Events\Core\Dates::date_time( $start_dt ) ); ?></td>
 										<td>
 											<?php if ( $is_live ) : ?>
 												<span class="shelter-status shelter-status--replaced">
@@ -647,7 +639,7 @@ class Shelter_Events_Admin {
 						printf(
 							/* translators: %s = formatted date and time of the next scheduled generation */
 							esc_html__( 'Next automatic generation: %s', 'shelterkit-events' ),
-							esc_html( wp_date( 'F j, Y \a\t g:i A', $next_cron ) )
+							esc_html( \Shelter_Events\Core\Dates::date_time( ( new \DateTimeImmutable( '@' . $next_cron ) )->setTimezone( wp_timezone() ) ) )
 						);
 						?>
 					</p>
@@ -724,12 +716,12 @@ class Shelter_Events_Admin {
 								<ul class="shelter-blackout-list">
 									<?php
 									foreach ( $global_dates as $d ) :
-										$dt = \DateTime::createFromFormat( 'Y-m-d', $d );
+										$dt = \DateTimeImmutable::createFromFormat( '!Y-m-d', $d, wp_timezone() );
 										?>
 										<li>
 											<?php
 											echo $dt
-												? esc_html( $dt->format( 'l, F j, Y' ) )
+												? esc_html( \Shelter_Events\Core\Dates::long( $dt ) )
 												: esc_html( $d );
 											?>
 										</li>

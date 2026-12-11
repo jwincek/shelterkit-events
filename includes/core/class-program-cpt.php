@@ -883,22 +883,11 @@ final class Program_CPT {
 
 		switch ( $column ) {
 			case 'shelter_days':
-				$days = (array) $meta['recurrence_days'];
-				echo esc_html(
-					implode(
-						', ',
-						array_map(
-							function ( $d ) {
-								return ucfirst( substr( $d, 0, 3 ) );
-							},
-							$days
-						)
-					)
-				);
+				echo esc_html( Dates::weekdays( (array) $meta['recurrence_days'] ) );
 				break;
 
 			case 'shelter_time':
-				echo esc_html( $meta['start_time'] . ' – ' . $meta['end_time'] );
+				echo esc_html( Dates::clock_range( (string) $meta['start_time'], (string) $meta['end_time'] ) );
 				break;
 
 			case 'shelter_cost':
