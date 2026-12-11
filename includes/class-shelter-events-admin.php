@@ -41,6 +41,8 @@ class Shelter_Events_Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_shelter_replace_event', array( $this, 'handle_replace_action' ) );
 		add_filter( 'post_row_actions', array( $this, 'add_replace_row_action' ), 10, 2 );
+		add_action( 'admin_notices', array( $this, 'print_replacement_notice' ) );
+		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_replacement_notice' ) );
 	}
 
 	/**
@@ -210,6 +212,47 @@ class Shelter_Events_Admin {
 	 */
 	public static function get_global_blackout_dates(): array {
 		return get_option( self::BLACKOUT_OPTION, array() );
+	}
+
+	/**
+	 * On the classic editor, say what an unpublished replacement replaces.
+	 *
+	 * Replace sends staff straight to the new draft. Until it is published
+	 * the original stays in event lists, marked cancelled, and a draft left
+	 * behind is easy to forget.
+	 */
+	public function print_replacement_notice(): void {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'post' !== $screen->base || $screen->is_block_editor() ) {
+			return;
+		}
+
+		$post = get_post();
+		$text = $post ? \Shelter_Events\Core\Replacements::editor_notice( $post ) : '';
+		if ( '' === $text ) {
+			return;
+		}
+
+		printf( '<div class="notice notice-warning"><p>%s</p></div>', esc_html( $text ) );
+	}
+
+	/**
+	 * The same notice in the block editor, which doesn't show admin_notices.
+	 */
+	public function enqueue_replacement_notice(): void {
+		$post = get_post();
+		$text = $post ? \Shelter_Events\Core\Replacements::editor_notice( $post ) : '';
+		if ( '' === $text ) {
+			return;
+		}
+
+		wp_add_inline_script(
+			'wp-notices',
+			sprintf(
+				'wp.data.dispatch( "core/notices" ).createNotice( "warning", %s, { id: "shelter-events-replacement", isDismissible: false } );',
+				wp_json_encode( $text )
+			)
+		);
 	}
 
 	/**
@@ -534,6 +577,9 @@ class Shelter_Events_Admin {
 									$programme   = get_post_meta( $event->ID, '_shelter_program_slug', true );
 									$cancelled   = (bool) get_post_meta( $event->ID, '_shelter_cancelled', true );
 									$replaced_by = (int) get_post_meta( $event->ID, '_shelter_replaced_by', true );
+									$replacement = $replaced_by ? get_post( $replaced_by ) : null;
+									$replaced_by = $replacement ? $replaced_by : 0;
+									$is_live     = $replaced_by && \Shelter_Events\Core\Replacements::published_replacement( $event->ID );
 									$event_ymd   = $start_dt->format( 'Y-m-d' );
 									$on_blackout = isset( $global_blackout_set[ $event_ymd ] );
 									?>
@@ -542,9 +588,13 @@ class Shelter_Events_Admin {
 										<td><?php echo esc_html( $programme ); ?></td>
 										<td><?php echo esc_html( $start_dt->format( 'D, M j, Y — g:i A' ) ); ?></td>
 										<td>
-											<?php if ( $replaced_by ) : ?>
+											<?php if ( $is_live ) : ?>
 												<span class="shelter-status shelter-status--replaced">
 													<?php esc_html_e( 'Replaced', 'shelterkit-events' ); ?>
+												</span>
+											<?php elseif ( $replaced_by ) : ?>
+												<span class="shelter-status shelter-status--cancelled">
+													<?php esc_html_e( 'Replacement not published', 'shelterkit-events' ); ?>
 												</span>
 											<?php elseif ( $cancelled ) : ?>
 												<span class="shelter-status shelter-status--cancelled">

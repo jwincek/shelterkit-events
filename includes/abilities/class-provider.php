@@ -200,21 +200,10 @@ final class Provider {
 			$currency_symbol = '$';
 		}
 
-		// Cancel the original event.
-		update_post_meta( $event_id, '_shelter_cancelled', '1' );
-		update_post_meta( $event_id, '_shelter_cancel_reason', __( 'Replaced by a special event.', 'shelterkit-events' ) );
-
 		$original_title = $post->post_title;
-		if ( strpos( $original_title, '[CANCELLED]' ) !== 0 ) {
-			wp_update_post(
-				array(
-					'ID'         => $event_id,
-					'post_title' => '[CANCELLED] ' . $original_title,
-				)
-			);
-		}
 
-		// Create the replacement event as a draft via TEC ORM.
+		// Create the replacement first, as a draft via TEC ORM. If that fails
+		// the original is untouched, so staff can simply try again.
 		$replacement_args = array(
 			'title'           => $original_title,
 			'status'          => 'draft',
@@ -241,9 +230,22 @@ final class Provider {
 			);
 		}
 
+		// Cancel the original. It stays in event lists, shown as cancelled,
+		// until the replacement is published (Replacements::apply_to_list()).
+		update_post_meta( $event_id, '_shelter_cancelled', '1' );
+		update_post_meta( $event_id, '_shelter_cancel_reason', __( 'Replaced by a special event.', 'shelterkit-events' ) );
+		if ( strpos( $original_title, '[CANCELLED]' ) !== 0 ) {
+			wp_update_post(
+				array(
+					'ID'         => $event_id,
+					'post_title' => '[CANCELLED] ' . $original_title,
+				)
+			);
+		}
+
 		// Cross-reference the pair.
-		update_post_meta( $event_id, '_shelter_replaced_by', $replacement->ID );
-		update_post_meta( $replacement->ID, '_shelter_replaces_event', $event_id );
+		update_post_meta( $event_id, \Shelter_Events\Core\Replacements::REPLACED_BY, $replacement->ID );
+		update_post_meta( $replacement->ID, \Shelter_Events\Core\Replacements::REPLACES, $event_id );
 
 		return array(
 			'success'              => true,
