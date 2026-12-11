@@ -118,7 +118,9 @@ final class Event_Syncer {
 			'website_url'     => $meta['website_url'],
 			'facebook_url'    => $meta['facebook_url'],
 			'meta'            => array(
-				'_shelter_program'              => $post->post_name,
+				// Keeps the displayed slug current. The link itself is
+				// _shelter_program_post_id, which sync_events() matches on.
+				'_shelter_program_slug'         => $post->post_name,
 				'_shelter_capacity'             => $meta['capacity'],
 				'_shelter_contact_email'        => $meta['contact_email'],
 				'_shelter_requires_appointment' => $meta['requires_appointment'],

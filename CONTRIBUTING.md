@@ -112,10 +112,15 @@ them breaks existing sites:
 
 - The `shelter_program` post type and the `shelter_program_cat` taxonomy
 - Every `_shelter_*` meta key, including `_shelter_prog_*` on programs and
-  `_shelter_generated_hash`, which generation uses to avoid duplicate events
+  `_shelter_generated_hash`, which generation uses to avoid duplicate events.
+  So is how that hash is built (`Event_Generator::make_hash()`): change it and
+  every existing event stops matching, unless a migration like
+  `Hash_Migration` rewrites them first.
+- An event belongs to the program in `_shelter_program_post_id`. Link and
+  filter by that, never by `_shelter_program_slug`, which is only for display
 - The options `shelter_events_blackout_dates`,
-  `shelter_events_delete_data_on_uninstall` and
-  `shelter_events_programs_imported`
+  `shelter_events_delete_data_on_uninstall`,
+  `shelter_events_programs_imported` and `shelter_events_hash_version`
 - The cron hook `shelter_events_generate_recurring`
 - The transients `shelter_events_last_generation` and
   `shelter_events_sync_result_*`

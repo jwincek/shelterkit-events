@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T02:50:06+00:00\n"
+"POT-Creation-Date: 2026-12-11T03:03:05+00:00\n"
 "Project-Id-Version: ShelterKit Events 2.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shelterkit-events\n"
 "X-Domain: shelterkit-events\n"
@@ -16,7 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: shelterkit-events.php:3
-#: shelterkit-events.php:138
+#: shelterkit-events.php:143
 msgid "ShelterKit Events"
 msgstr ""
 
@@ -194,10 +194,10 @@ msgid "Venue"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:459
-#: includes/class-shelter-events-blocks.php:158
-#: includes/class-shelter-events-rest.php:179
+#: includes/class-shelter-events-blocks.php:165
+#: includes/class-shelter-events-rest.php:186
 #: includes/core/class-program-cpt.php:705
-#: shelterkit-events.php:170
+#: shelterkit-events.php:175
 msgid "Varies"
 msgstr ""
 
@@ -237,7 +237,7 @@ msgid "Replaced"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:551
-#: includes/class-shelter-events-blocks.php:169
+#: includes/class-shelter-events-blocks.php:176
 msgid "Cancelled"
 msgstr ""
 
@@ -341,7 +341,7 @@ msgstr ""
 msgid "The Events Calendar is required."
 msgstr ""
 
-#: includes/class-shelter-events-blocks.php:99
+#: includes/class-shelter-events-blocks.php:106
 msgid "No upcoming events scheduled."
 msgstr ""
 
@@ -631,7 +631,7 @@ msgstr ""
 msgid "ShelterKit Events requires The Events Calendar plugin to be installed and activated."
 msgstr ""
 
-#: shelterkit-events.php:139
+#: shelterkit-events.php:144
 msgid "Animal shelter event management operations."
 msgstr ""
 

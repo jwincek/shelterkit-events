@@ -130,7 +130,7 @@ final class EventGenerationTest extends EventsTestCase {
 				'post_status' => 'publish',
 			)
 		);
-		update_post_meta( $event, '_shelter_generated_hash', Event_Generator::make_hash( 'test-program', $taken ) );
+		update_post_meta( $event, '_shelter_generated_hash', Event_Generator::make_hash( $id, $taken ) );
 
 		$after = $this->dates( Event_Generator::generate_for_program( $this->program_config( $id ), 6, true ) );
 
@@ -158,7 +158,7 @@ final class EventGenerationTest extends EventsTestCase {
 		$this->assertArrayHasKey( 'hash', $row );
 		$this->assertArrayHasKey( 'title', $row );
 		$this->assertStringStartsWith( 'BINGO Night — ', $row['title'] );
-		$this->assertSame( Event_Generator::make_hash( 'test-program', $row['date'] ), $row['hash'] );
+		$this->assertSame( Event_Generator::make_hash( $id, $row['date'] ), $row['hash'] );
 	}
 
 	/**

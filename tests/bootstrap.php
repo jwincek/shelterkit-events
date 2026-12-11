@@ -27,3 +27,4 @@ if ( ! defined( 'SHELTER_EVENTS_DIR' ) ) {
 
 require_once dirname( __DIR__ ) . '/includes/core/class-program-cpt.php';
 require_once dirname( __DIR__ ) . '/includes/core/class-event-generator.php';
+require_once dirname( __DIR__ ) . '/includes/core/class-hash-migration.php';

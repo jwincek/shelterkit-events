@@ -167,13 +167,13 @@ Business logic lives in **abilities**, the **Event Generator**, and the **Event 
 
 ### How Event Generation Works
 
-The generator queries all published, active `shelter_program` posts via `Program_CPT::get_active_programs()`, walks each program's recurrence days over the lookahead period, and calls `tribe_events()->set_args()->create()` for each date. Duplicate prevention uses a deterministic SHA-256 hash (`program-slug + date`) stored as `_shelter_generated_hash` post meta. Dates that appear in either the global blackout list (`shelter_events_blackout_dates` option) or the program's own `blackout_dates` field are skipped silently.
+The generator queries all published, active `shelter_program` posts via `Program_CPT::get_active_programs()`, walks each program's recurrence days over the lookahead period, and calls `tribe_events()->set_args()->create()` for each date. Duplicate prevention uses a deterministic SHA-256 hash of the program's post ID and the date, stored as `_shelter_generated_hash` post meta. It is keyed to the post ID, not the slug, because a slug passes to a new program when the old one is trashed. Dates that appear in either the global blackout list (`shelter_events_blackout_dates` option) or the program's own `blackout_dates` field are skipped silently.
 
 Each generated event receives:
 - A title like "BINGO Night — Tuesday, April 15, 2025"
 - TEC event meta: start/end times, timezone, cost, currency, Event Website URL (`_EventURL`)
 - Linked TEC Venue and Organizer posts (found by exact title match or created with `publish` status)
-- Custom meta: `_shelter_program_slug`, `_shelter_program_post_id`, `_shelter_facebook_url`, capacity, contact info
+- Custom meta: `_shelter_program_post_id` (the program the event belongs to), `_shelter_program_slug` (for display; the syncer keeps it current), `_shelter_facebook_url`, capacity, contact info
 - Taxonomy term from `shelter_program_cat`
 - Tags and featured status
 
