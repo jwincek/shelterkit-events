@@ -115,6 +115,7 @@ final class Event_Syncer {
 			'currency_symbol' => $meta['currency_symbol'],
 			'featured'        => 'yes' === $meta['featured'],
 			'tags'            => array_filter( array_map( 'trim', explode( ',', $meta['tags'] ) ) ),
+			'categories'      => Program_CPT::get_category_terms( $post_id ),
 			'website_url'     => $meta['website_url'],
 			'facebook_url'    => $meta['facebook_url'],
 			'meta'            => array(
@@ -272,22 +273,14 @@ final class Event_Syncer {
 			update_post_meta( $event_id, '_EventOrganizerID', $organizer_id );
 		}
 
-		// Tags.
-		if ( ! empty( $program['tags'] ) ) {
-			wp_set_post_tags( $event_id, $program['tags'] );
-		}
+		// Tags and categories.
+		Event_Generator::assign_terms( $event_id, $program );
 
 		// Custom shelter meta.
 		if ( ! empty( $program['meta'] ) ) {
 			foreach ( $program['meta'] as $key => $value ) {
 				update_post_meta( $event_id, $key, $value );
 			}
-		}
-
-		// Taxonomy.
-		$terms = wp_get_object_terms( $program['post_id'], 'shelter_program_cat', array( 'fields' => 'slugs' ) );
-		if ( ! is_wp_error( $terms ) && ! empty( $terms ) && taxonomy_exists( 'shelter_program_cat' ) ) {
-			wp_set_object_terms( $event_id, $terms[0], 'shelter_program_cat' );
 		}
 
 		/**

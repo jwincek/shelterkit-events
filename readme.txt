@@ -19,7 +19,7 @@ ShelterKit Events adds a staff-friendly recurring-event manager on top of the fr
 * **Programs as a custom post type** — staff define a program's schedule (days of the week, times, timezone), venue, organizer, pricing, capacity, and contact info in a dedicated metabox. No calendar plumbing required.
 * **Automatic event generation** — a daily cron job creates The Events Calendar events for each active program over a configurable lookahead window (8 weeks by default). Duplicate-safe: re-running generation never creates the same event twice.
 * **Manual generation with dry run** — generate on demand from Events → Generate Events, previewing what would be created before committing.
-* **Event sync** — updating a program automatically updates all of its future events (title, description, times, venue, organizer, cost, links, tags). Past events are preserved unless you explicitly opt in per save.
+* **Event sync** — updating a program automatically updates all of its future events (title, description, times, venue, organizer, cost, links, tags, categories). Past events are preserved unless you explicitly opt in per save.
 * **Cancel and replace** — cancel a single event instance, or replace it with a one-off special event: the original is cancelled and a pre-populated draft replacement opens in the block editor.
 * **Blackout dates** — global and per-program date lists on which no events are generated (holidays, closures).
 * **Variable pricing** — display "Varies" instead of a fixed cost for programs with multiple price points.
@@ -89,6 +89,7 @@ By default your programs, generated events, and settings are all preserved. If y
 * Fixed: importing the samples a second time could add a duplicate of a sample you had saved as a draft.
 * Fixed: a program created with the same name as a trashed one got no events, and editing it did not update the events shown for it.
 * Fixed: a program's "Requires appointment", age restriction, capacity and contact email were saved but never shown. They now appear in the Shelter Event List block (Display Options → Show Program Details), on each event's page, and in the REST API and list-programs ability.
+* Fixed: events created by the daily generation run had no tags, and no event was given an Events Calendar category. Each program category now becomes an Events Calendar category of the same name, created if needed. Save a program to add them to its existing future events.
 * Fixed: in the Shelter Event List block's Card Grid layout, the date at the top of each card no longer runs past the card's edge.
 * Fixed: blackout dates saved for a program by anything other than the program screen (an importer, WP-CLI, another plugin) could stop event generation. Program fields are now checked on every save, and are available in the REST API to users who can edit programs.
 * Added: a translation template (.pot) for translators.

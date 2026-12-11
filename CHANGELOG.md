@@ -34,8 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 132 tests covering generation dates and blackouts, the sample
-  import's idempotency, ability registration, REST authorisation, program
+- A test suite: 138 tests covering generation dates and blackouts, the sample
+  import's idempotency, event tags and categories, ability registration, REST authorisation, program
   field sanitising and visibility, the program details shown to visitors,
   activation side effects, and a guard that the bundled sample data stays
   fictional. CI runs both suites on WordPress 6.9, 7.1 and 7.2 under PHP 8.1,
@@ -63,6 +63,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it was later moved to another day, so nothing is generated twice. The
   `_shelter_program` meta, which every event carried and nothing read, is no
   longer written, and the update deletes it.
+- **Events made by the daily run got no tags, and no event got an Events
+  Calendar category** (#19). Generation passed both to The Events Calendar's
+  create API, which hands them to `wp_insert_post()` as `tax_input`.
+  WordPress applies that only when the current user may assign terms, and the
+  daily cron runs with no user; for the hierarchical `tribe_events_cat` it
+  also takes term IDs only, and generation passed names. Tags and categories
+  are now set directly after the event is created, by one helper that
+  generation and sync share. Each program category is matched to an Events
+  Calendar category by slug, then by name, and created if there is none.
+  Events also get all of their program's categories rather than only the
+  first. Events that already exist get their tags and categories the next
+  time their program is saved. The unused `event_cat` entries are gone from
+  the sample config.
 - In the Shelter Event List block's Card Grid layout, the date strip at the
   top of each card was wider than the card and ran past its right edge on
   themes that leave `box-sizing` at the browser default (#15).
