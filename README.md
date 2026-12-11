@@ -33,7 +33,7 @@ This section is written for non-technical shelter staff who manage the event cal
 **Schedule**
 - Click the day-of-week pills to select which days this program runs (e.g. click **Tuesday** and **Saturday** for BINGO).
 - Set the start and end times.
-- Choose the timezone (defaults to America/New_York).
+- Choose the timezone. New programs use the site's time zone (Settings → General) unless you pick another.
 
 **Venue**
 - Enter the venue name, street address, city, state, and ZIP. If a venue with that exact name already exists in The Events Calendar, it will be reused automatically.
@@ -43,7 +43,7 @@ This section is written for non-technical shelter staff who manage the event cal
 
 **Event Links**
 - **Website / Booking URL** — This is written to each generated event's "Event Website" field in The Events Calendar. Visitors see it as a link on the event detail page. Use it for booking pages like SuperSaaS, Eventbrite, or a registration form.
-- **Facebook Page URL** — Stored as metadata on each event. Useful for linking to a Facebook group or event page for the program.
+- **Facebook Page URL** — Shown to visitors as a "Facebook page" link with the program's other details, on each event's page and in the event list block. Use it for the program's Facebook group or event page.
 
 **Pricing & Logistics**
 - Set the cost (enter 0 for free events), capacity, age restriction, contact email, and whether appointments are required. These, and the Facebook Page URL, are shown to visitors with each event (the event list block's **Show Program Details** option, and each event's own page).
