@@ -1,7 +1,8 @@
 <?php
 /**
  * Trashing a program's future events when they no longer belong on the
- * calendar, and restoring them when they do again.
+ * calendar, restoring them when they do again, and keeping a deleted event
+ * from coming back.
  *
  * @package Shelter_Events
  */
@@ -30,6 +31,13 @@ namespace Shelter_Events\Core;
  * the trash. WordPress records each event's previous status when trashing it
  * (`_wp_trash_meta_status`), and restoring uses that status rather than
  * core's default of draft.
+ *
+ * A generated event **deleted permanently** would otherwise come back:
+ * generation skips a date only while an event with that date's hash exists
+ * (#20). So its date is added to the program's blackout dates, where staff
+ * can see it and remove it to undo. Only dates still ahead on a day the
+ * program runs are added, and not for events the plugin trashed itself, which
+ * the trash empties without anyone deciding the date should go.
  */
 final class Event_Trash {
 
@@ -49,12 +57,19 @@ final class Event_Trash {
 	public const BY_SCHEDULE = 'schedule';
 
 	/**
-	 * Register the program trash, restore and delete hooks.
+	 * Transient, per user, listing the blackout dates just added for that
+	 * user's deletions, shown once as an admin notice.
+	 */
+	private const NOTICE_KEY = 'shelter_events_blackout_notice_';
+
+	/**
+	 * Register the trash, restore and delete hooks.
 	 */
 	public static function init(): void {
 		add_action( 'trashed_post', array( __CLASS__, 'on_trashed' ) );
 		add_action( 'untrashed_post', array( __CLASS__, 'on_untrashed' ) );
 		add_action( 'before_delete_post', array( __CLASS__, 'on_before_delete' ), 10, 2 );
+		add_action( 'admin_notices', array( __CLASS__, 'print_blackout_notice' ) );
 	}
 
 	/**
@@ -93,20 +108,136 @@ final class Event_Trash {
 	}
 
 	/**
-	 * A program is being deleted for good. If it skipped the trash, its
-	 * future events are still published: trash them. One deleted from the
-	 * trash has already had them trashed.
+	 * A post is being deleted for good.
+	 *
+	 * A generated event: remember its date (#20). A program that skipped the
+	 * trash: its future events are still published, so trash them; one
+	 * deleted from the trash has already had them trashed.
 	 *
 	 * @param int   $post_id Post being deleted.
 	 * @param mixed $post    The post (WordPress 5.5+).
 	 */
 	public static function on_before_delete( int $post_id, $post = null ): void {
 		$post = $post instanceof \WP_Post ? $post : get_post( $post_id );
-		if ( ! $post || Program_CPT::POST_TYPE !== $post->post_type || 'trash' === $post->post_status ) {
+		if ( ! $post ) {
+			return;
+		}
+
+		if ( 'tribe_events' === $post->post_type ) {
+			$date = self::remember_deleted_date( $post_id );
+			if ( null !== $date ) {
+				self::queue_notice( (int) get_post_meta( $post_id, '_shelter_program_post_id', true ), $date );
+			}
+			return;
+		}
+
+		if ( Program_CPT::POST_TYPE !== $post->post_type || 'trash' === $post->post_status ) {
 			return;
 		}
 
 		self::on_trashed( $post_id );
+	}
+
+	/**
+	 * Add a deleted generated event's date to its program's blackout dates,
+	 * so generation does not recreate it.
+	 *
+	 * The date is the one the event was generated for, which its hash names:
+	 * an event staff moved to another day would be regenerated on its
+	 * original date, not where it was.
+	 *
+	 * @param int $event_id Event being deleted.
+	 * @return string|null The date added, or null if none was.
+	 */
+	public static function remember_deleted_date( int $event_id ): ?string {
+		// The plugin trashed it (#11, #18), and the trash is now emptying.
+		if ( '' !== (string) get_post_meta( $event_id, self::TRASHED_BY, true ) ) {
+			return null;
+		}
+
+		$hash       = (string) get_post_meta( $event_id, '_shelter_generated_hash', true );
+		$program_id = (int) get_post_meta( $event_id, '_shelter_program_post_id', true );
+		if ( '' === $hash || $program_id <= 0 || Program_CPT::POST_TYPE !== get_post_type( $program_id ) || 'trash' === get_post_status( $program_id ) ) {
+			return null;
+		}
+
+		$start = Event_Generator::get_event_start( $event_id );
+		if ( ! $start ) {
+			return null;
+		}
+		$date = Hash_Migration::recover_date( $hash, '', $program_id, $start->format( 'Y-m-d' ) )[1];
+		if ( null === $date ) {
+			return null;
+		}
+
+		$meta  = Program_CPT::get_all_meta( $program_id );
+		$today = ( new \DateTimeImmutable( 'today', Event_Generator::timezone_for( (string) $meta['timezone'] ) ) )->format( 'Y-m-d' );
+		$day   = strtolower( ( new \DateTimeImmutable( $date ) )->format( 'l' ) );
+		if ( $date < $today || ! in_array( $day, (array) $meta['recurrence_days'], true ) ) {
+			return null;
+		}
+		// Generation already skips a global blackout date.
+		if ( in_array( $date, (array) \Shelter_Events_Admin::get_global_blackout_dates(), true ) ) {
+			return null;
+		}
+
+		return Program_CPT::add_blackout_date( $program_id, $date ) ? $date : null;
+	}
+
+	/**
+	 * Remember a blackout date added for the current user's deletion, to say
+	 * so on their next admin screen. The trash emptying on its own (WP-Cron,
+	 * no user) has no one to tell.
+	 *
+	 * @param int    $program_id Program post ID.
+	 * @param string $date       YYYY-MM-DD.
+	 */
+	private static function queue_notice( int $program_id, string $date ): void {
+		$user_id = get_current_user_id();
+		if ( $user_id <= 0 ) {
+			return;
+		}
+		$queued   = get_transient( self::NOTICE_KEY . $user_id );
+		$queued   = is_array( $queued ) ? $queued : array();
+		$queued[] = array(
+			'program' => $program_id,
+			'date'    => $date,
+		);
+		set_transient( self::NOTICE_KEY . $user_id, $queued, DAY_IN_SECONDS );
+	}
+
+	/**
+	 * Tell staff which dates their deletions added to blackout dates, once.
+	 */
+	public static function print_blackout_notice(): void {
+		$user_id = get_current_user_id();
+		$queued  = $user_id > 0 ? get_transient( self::NOTICE_KEY . $user_id ) : false;
+		if ( ! is_array( $queued ) || array() === $queued ) {
+			return;
+		}
+		delete_transient( self::NOTICE_KEY . $user_id );
+
+		foreach ( $queued as $item ) {
+			$program_id = (int) ( $item['program'] ?? 0 );
+			$date       = (string) ( $item['date'] ?? '' );
+			$timestamp  = strtotime( $date . ' 12:00:00 UTC' );
+			if ( $program_id <= 0 || false === $timestamp || ! current_user_can( 'edit_post', $program_id ) ) {
+				continue;
+			}
+			printf(
+				'<div class="notice notice-info is-dismissible"><p>%s <a href="%s">%s</a></p></div>',
+				esc_html(
+					sprintf(
+						/* translators: 1: date, 2: program title. */
+						__( '%1$s was added to the blackout dates of “%2$s”, so the deleted event is not generated again. To bring it back, remove the date from the program.', 'shelterkit-events' ),
+						wp_date( (string) get_option( 'date_format' ), $timestamp, new \DateTimeZone( 'UTC' ) ),
+						get_the_title( $program_id )
+					)
+				),
+				esc_url( (string) get_edit_post_link( $program_id ) ),
+				esc_html__( 'Edit program', 'shelterkit-events' )
+			);
+		}
 	}
 
 	/**

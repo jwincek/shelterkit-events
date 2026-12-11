@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T18:53:30+00:00\n"
+"POT-Creation-Date: 2026-12-11T19:21:27+00:00\n"
 "Project-Id-Version: ShelterKit Events 2.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shelterkit-events\n"
 "X-Domain: shelterkit-events\n"
@@ -177,18 +177,18 @@ msgid "Program"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:473
-#: includes/core/class-program-cpt.php:848
+#: includes/core/class-program-cpt.php:866
 msgid "Days"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:474
-#: includes/core/class-program-cpt.php:849
+#: includes/core/class-program-cpt.php:867
 msgid "Time"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:475
 #: includes/core/class-program-cpt.php:641
-#: includes/core/class-program-cpt.php:850
+#: includes/core/class-program-cpt.php:868
 msgid "Cost"
 msgstr ""
 
@@ -200,13 +200,13 @@ msgstr ""
 #: includes/class-shelter-events-admin.php:502
 #: includes/class-shelter-events-blocks.php:165
 #: includes/class-shelter-events-rest.php:183
-#: includes/core/class-program-cpt.php:888
+#: includes/core/class-program-cpt.php:906
 #: shelterkit-events.php:188
 msgid "Varies"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:507
-#: includes/core/class-program-cpt.php:893
+#: includes/core/class-program-cpt.php:911
 msgid "Free"
 msgstr ""
 
@@ -255,8 +255,8 @@ msgstr ""
 
 #: includes/class-shelter-events-admin.php:609
 #: includes/core/class-program-cpt.php:486
-#: includes/core/class-program-cpt.php:851
-#: includes/core/class-program-cpt.php:901
+#: includes/core/class-program-cpt.php:869
+#: includes/core/class-program-cpt.php:919
 msgid "Active"
 msgstr ""
 
@@ -398,6 +398,16 @@ msgstr ""
 
 #: includes/class-shelter-events-help.php:81
 msgid "Changelog"
+msgstr ""
+
+#. translators: 1: date, 2: program title.
+#: includes/core/class-event-trash.php:232
+#, php-format
+msgid "%1$s was added to the blackout dates of “%2$s”, so the deleted event is not generated again. To bring it back, remove the date from the program."
+msgstr ""
+
+#: includes/core/class-event-trash.php:238
+msgid "Edit program"
 msgstr ""
 
 #: includes/core/class-program-cpt.php:216
@@ -679,7 +689,7 @@ msgstr ""
 msgid "Mark generated events as Featured"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:902
+#: includes/core/class-program-cpt.php:920
 msgid "Paused"
 msgstr ""
 

@@ -802,6 +802,24 @@ final class Program_CPT {
 	}
 
 	/**
+	 * Add a date to a program's blackout dates, unless it is there already.
+	 *
+	 * @param int    $post_id Program post ID.
+	 * @param string $date    YYYY-MM-DD.
+	 * @return bool Whether the date was added.
+	 */
+	public static function add_blackout_date( int $post_id, string $date ): bool {
+		$dates = self::parse_blackout_dates( (string) get_post_meta( $post_id, self::META_PREFIX . 'blackout_dates', true ) );
+		if ( in_array( $date, $dates, true ) || array() === self::parse_blackout_dates( $date ) ) {
+			return false;
+		}
+
+		$dates[] = $date;
+		sort( $dates );
+		return (bool) update_post_meta( $post_id, self::META_PREFIX . 'blackout_dates', implode( "\n", $dates ) );
+	}
+
+	/**
 	 * Parse a newline-separated string of dates into an array of valid Y-m-d strings.
 	 *
 	 * @param string $raw Raw textarea value.

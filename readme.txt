@@ -96,6 +96,7 @@ By default your programs, generated events, and settings are all preserved. If y
 * Fixed: changing a program's days left its events on the old days, so the program appeared on both. Upcoming events on days it no longer runs are now moved to the trash, and restored if the day is added back.
 * Fixed: clearing a program's venue, organizer, tags or category left the old ones on its events.
 * Changed: trashing a program moves its upcoming events to the trash with it, and restoring the program restores them as they were. Deleting a program permanently also trashes them.
+* Fixed: a generated event you deleted permanently came back on the next generation run. Its date is now added to the program's blackout dates, with a notice, so it stays gone until you remove the date.
 * Fixed: after updating, the block editor could keep using an older copy of the Shelter Event List block's editor script, without the Show Program Details option.
 * Fixed: in the Shelter Event List block's Card Grid layout, the date at the top of each card no longer runs past the card's edge.
 * Fixed: blackout dates saved for a program by anything other than the program screen (an importer, WP-CLI, another plugin) could stop event generation. Program fields are now checked on every save, and are available in the REST API to users who can edit programs.

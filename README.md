@@ -139,6 +139,8 @@ Blackout dates prevent events from being generated on specific days (holidays, c
 
 Per-program dates are checked *in addition to* global dates. Both lists are merged during generation.
 
+**Deleting an event permanently adds its date here.** Generation would otherwise recreate a deleted event on its next run, so when a generated event is deleted permanently — by you, or by WordPress emptying the trash after 30 days — its date is added to the program's blackout dates, and a notice says so. Remove the date from the program to get the event back on the next run. Only upcoming dates on days the program runs are added, and events the plugin moved to the trash itself (when a program was trashed or stopped running on a day) add nothing. To take one date off the calendar while keeping a record of it, cancel or trash the event instead.
+
 **Important:** Blackout dates only prevent future generation. If events were already generated before a blackout date was added, they will remain on the calendar. You can cancel or replace them manually. The Upcoming Generated Events table flags these with a purple **Blackout** badge so you can spot them easily.
 
 ### Pausing a Program
