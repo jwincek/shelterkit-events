@@ -247,3 +247,11 @@ jobs:
       # disagreement ships the wrong version with no error anywhere.
       - name: Check version metadata
         run: bin/check-versions.sh
+
+      # A release publishes its version's CHANGELOG.md section as the GitHub
+      # Release notes, and the release workflow refuses a version without
+      # one. Checking here fails a release PR that bumps the version but
+      # forgets the section, before anyone tags it. The notes are printed, so
+      # the log doubles as a preview of what the release will publish.
+      - name: Release notes for the current version
+        run: bin/release-notes.sh
