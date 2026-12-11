@@ -34,20 +34,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 233 tests covering generation dates and blackouts, the sample
+- A test suite: 248 tests covering generation dates and blackouts, the sample
   import's idempotency, event tags and categories, replacement events,
-  cancelled events, trashing and restoring a program's events, deleted
-  events, event times and time zones, ability registration, REST authorisation, program
-  field sanitising and visibility, the program details shown to visitors,
-  activation side effects, and a guard that the bundled sample data stays
-  fictional. CI runs the unit and integration suites on WordPress 6.9, 7.1 and
-  7.2 under PHP 8.1, and on 7.2 under PHP 8.3. A third suite runs generation,
-  program saves, event replacement, the event-list block and `GET /upcoming`
-  against a real copy of The Events Calendar, including programs in other time
-  zones, past midnight and across a clock change. The release gate runs all
-  three.
-  `bin/check-versions.sh` fails if the lowest and highest WordPress versions
-  CI tests stop matching the readme's "Requires at least" and "Tested up to".
+  cancelled events, trashing and restoring a program's events, deleted events,
+  event times and time zones, dates and times in the site's language and
+  formats, ability registration, REST authorisation, program field sanitising
+  and visibility, the program details shown to visitors, activation side
+  effects, and a guard that the bundled sample data stays fictional. CI runs
+  the unit and integration suites on WordPress 6.9, 7.1 and 7.2 under PHP 8.1,
+  and on 7.2 under PHP 8.3. A third suite runs generation, program saves, event
+  replacement, event titles, the event-list block and `GET /upcoming` against a
+  real copy of The Events Calendar, including programs in other time zones,
+  past midnight and across a clock change. The release gate runs all three.
+  `bin/check-versions.sh` fails if the lowest and highest WordPress versions CI
+  tests stop matching the readme's "Requires at least" and "Tested up to".
 
 ### Fixed
 
@@ -181,6 +181,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   single event page, and `facebook_url` from `GET /programs`, `GET /upcoming`
   and the `list-programs` ability. A value that is not an http(s) address is
   left out rather than linked.
+- **Dates and times follow the site's language and settings** (#23). Every
+  date went through `DateTime::format()`, which always writes English names
+  and ignores Settings → General. Event titles, the block's date badge and
+  times, the Generate Events screen and the Programs list now go through
+  `wp_date()`, in each event's own time zone, via one class,
+  `Shelter_Events\Core\Dates`. Times use the site's time format, so a default
+  site now shows "6:00 pm" where the block showed "6:00 PM". The title date
+  format ("l, F j, Y") is translatable, so English titles are unchanged.
+  Titles are stored, so they are built in the site's language even when the
+  admin who saves uses another; existing titles change on the next sync, which
+  saving a program runs.
 - **Program fields are now registered meta** (#3), so every write is
   sanitised, not only the program form's. Before, an array written to a
   program's blackout dates by anything else (an importer, WP-CLI, another

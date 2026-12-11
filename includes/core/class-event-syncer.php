@@ -227,8 +227,8 @@ final class Event_Syncer {
 		// event keeps its status in The Events Calendar's own meta, not in the
 		// title, so rebuilding also drops a "[CANCELLED] " left by an older
 		// version (#21).
-		$date_obj  = \DateTime::createFromFormat( 'Y-m-d', $event_date );
-		$new_title = $program['title'] . ' — ' . $date_obj->format( 'l, F j, Y' );
+		$date_obj  = \DateTimeImmutable::createFromFormat( '!Y-m-d', $event_date, new \DateTimeZone( 'UTC' ) );
+		$new_title = $program['title'] . ' — ' . Dates::title_date( $date_obj );
 
 		// Update the WP post itself (title, description).
 		wp_update_post(

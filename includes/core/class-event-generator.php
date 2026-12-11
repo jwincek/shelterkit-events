@@ -94,7 +94,7 @@ final class Event_Generator {
 				$results[] = array(
 					'date'  => $event_date,
 					'hash'  => $hash,
-					'title' => $program['title'] . ' — ' . $date->format( 'l, F j, Y' ),
+					'title' => $program['title'] . ' — ' . Dates::title_date( $date ),
 				);
 				continue;
 			}
@@ -133,7 +133,7 @@ final class Event_Generator {
 		$organizer_id = self::resolve_organizer( $program['organizer'] ?? array() );
 
 		$args = array(
-			'title'           => $program['title'] . ' — ' . $date->format( 'l, F j, Y' ),
+			'title'           => $program['title'] . ' — ' . Dates::title_date( $date ),
 			'status'          => 'publish',
 			'start_date'      => $times['start'],
 			'end_date'        => $times['end'],
