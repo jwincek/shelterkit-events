@@ -22,13 +22,14 @@ function shelter_events_uninstall_site(): void {
 	wp_clear_scheduled_hook( 'shelter_events_generate_recurring' );
 	delete_transient( 'shelter_events_last_generation' );
 
-	// Sync-result transients are keyed by program post ID — remove by prefix.
+	// Sync-result transients are keyed by program post ID, and blackout
+	// notices by user ID — remove every plugin transient by prefix.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall cleanup of plugin-owned transients; no API for prefix deletion.
 	$wpdb->query(
 		$wpdb->prepare(
 			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-			$wpdb->esc_like( '_transient_shelter_events_sync_result_' ) . '%',
-			$wpdb->esc_like( '_transient_timeout_shelter_events_sync_result_' ) . '%'
+			$wpdb->esc_like( '_transient_shelter_events_' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_shelter_events_' ) . '%'
 		)
 	);
 

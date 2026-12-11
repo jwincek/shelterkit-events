@@ -34,9 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 217 tests covering generation dates and blackouts, the sample
+- A test suite: 232 tests covering generation dates and blackouts, the sample
   import's idempotency, event tags and categories, replacement events,
-  cancelled events, trashing and restoring a program's events, event times and time zones, ability registration, REST authorisation, program
+  cancelled events, trashing and restoring a program's events, deleted
+  events, event times and time zones, ability registration, REST authorisation, program
   field sanitising and visibility, the program details shown to visitors,
   activation side effects, and a guard that the bundled sample data stays
   fictional. CI runs the unit and integration suites on WordPress 6.9, 7.1 and
@@ -143,6 +144,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   program deleted without passing through the trash has its upcoming events
   trashed too. Past events, events staff had already trashed, and
   replacement events are left alone.
+- **A permanently deleted generated event came back** (#20). Generation
+  skips a date only while an event with that date's hash exists, so deleting
+  one, or WordPress emptying the trash after 30 days, let the next run
+  recreate it. Its date is now added to the program's blackout dates, where
+  staff can see it and remove it to undo, and the person who deleted it gets
+  a one-time notice. The date is the one the event was generated for, so a
+  moved event is not recreated on its original day. Only upcoming dates on
+  days the program runs are added, never for an event the plugin trashed
+  itself (#11, #18), and not for a date already blacked out site-wide.
 - **The block editor could keep an old copy of its script after an update**
   (#25). WordPress versions a block script's URL from its `.asset.php`, ahead
   of `block.json`, and `editor.asset.php` held the literal `2.2.0` while
