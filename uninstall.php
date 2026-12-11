@@ -20,10 +20,9 @@ function shelter_events_uninstall_site(): void {
 
 	// ── Ephemeral state — always removed ─────────────────────────────────
 	wp_clear_scheduled_hook( 'shelter_events_generate_recurring' );
-	delete_transient( 'shelter_events_last_generation' );
-
 	// Sync-result transients are keyed by program post ID, and blackout
-	// notices by user ID — remove every plugin transient by prefix.
+	// notices and Generate Now results by user ID — remove every plugin
+	// transient by prefix.
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall cleanup of plugin-owned transients; no API for prefix deletion.
 	$wpdb->query(
 		$wpdb->prepare(
@@ -90,6 +89,9 @@ function shelter_events_uninstall_site(): void {
 		}
 	}
 
+	// WordPress caches a hierarchical taxonomy's parent-child map in an option.
+	delete_option( 'shelter_program_cat_children' );
+
 	// Options (the opt-in flag last).
 	delete_option( 'shelter_events_blackout_dates' );
 	delete_option( 'shelter_events_programs_imported' );
@@ -99,7 +101,13 @@ function shelter_events_uninstall_site(): void {
 }
 
 if ( is_multisite() ) {
-	$shelter_events_site_ids = get_sites( array( 'fields' => 'ids' ) );
+	// 'number' => 0 lifts get_sites()' default limit of 100 sites.
+	$shelter_events_site_ids = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	);
 
 	foreach ( $shelter_events_site_ids as $shelter_events_site_id ) {
 		switch_to_blog( (int) $shelter_events_site_id );

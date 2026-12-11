@@ -24,6 +24,11 @@ use DateTimeZone;
 final class Event_Generator {
 
 	/**
+	 * The most weeks one run looks ahead, whichever way it is started.
+	 */
+	public const MAX_WEEKS = 52;
+
+	/**
 	 * Run the generation for all active programs (WP-Cron entry point).
 	 */
 	public static function run(): void {
@@ -40,7 +45,7 @@ final class Event_Generator {
 	 * Generate event instances for a single program.
 	 *
 	 * @param array $program  Program definition from Program_CPT::get_active_programs().
-	 * @param int   $weeks    Weeks to look ahead.
+	 * @param int   $weeks    Weeks to look ahead, 1 to MAX_WEEKS.
 	 * @param bool  $dry_run  If true, return planned events without creating.
 	 * @return array List of created (or planned) event data.
 	 */
@@ -53,10 +58,12 @@ final class Event_Generator {
 			return array();
 		}
 
+		$weeks      = max( 1, min( self::MAX_WEEKS, $weeks ) );
 		$gen_config = Config::get_item( 'events', 'generation', array() );
 		$hash_key   = $gen_config['duplicate_check_meta_key'] ?? '_shelter_generated_hash';
 		$recurrence = $program['recurrence'];
 		$tz         = self::timezone_for( (string) ( $recurrence['timezone'] ?? '' ) );
+		$now_utc    = gmdate( 'Y-m-d H:i:s' );
 
 		$start  = new DateTime( 'today', $tz );
 		$end    = ( clone $start )->add( new DateInterval( "P{$weeks}W" ) );
@@ -81,6 +88,14 @@ final class Event_Generator {
 
 			// Skip blackout dates.
 			if ( isset( $blackout_set[ $event_date ] ) ) {
+				continue;
+			}
+
+			// The window starts today, so skip an occurrence that is already
+			// over: a program saved at 8 pm gets no event for 9 am that day.
+			// One still running is kept, as The Events Calendar lists it.
+			$times = self::occurrence_times( $event_date, $recurrence );
+			if ( $times && $times['end_utc'] <= $now_utc ) {
 				continue;
 			}
 

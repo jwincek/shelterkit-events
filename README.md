@@ -60,11 +60,11 @@ This section is written for non-technical shelter staff who manage the event cal
 
 ### Generating Events
 
-Events are generated automatically once per day by WP-Cron, covering the next 8 weeks by default. To generate events immediately:
+Events are generated automatically once per day by WP-Cron, covering the next 8 weeks by default. An occurrence that is already over is skipped, so a program saved in the evening gets no event for that morning. To generate events immediately:
 
 1. Go to **Events → Generate Events**.
 2. Select a specific program or leave it on "All Active Programs."
-3. Set how many weeks ahead to generate.
+3. Set how many weeks ahead to generate, from 1 to 52.
 4. Optionally check **Dry run** to preview without creating events.
 5. Click **Generate Now**.
 
