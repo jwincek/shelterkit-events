@@ -195,11 +195,16 @@
 	gap: 0.75rem;
 }
 
+/*
+ * No width here: the card stacks its children in a column, and a column flex
+ * container already stretches each child to the full content width, padding
+ * included. `width: 100%` added the padding on top under the default
+ * content-box sizing, so the strip ran past the card's edge (#15).
+ */
 .shelter-event-list--card .shelter-event-item__date {
 	flex-direction: row;
 	gap: 0.5rem;
 	min-width: unset;
-	width: 100%;
 	justify-content: flex-start;
 	padding: 0.6rem 0.75rem;
 }
