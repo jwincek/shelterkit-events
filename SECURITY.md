@@ -34,9 +34,12 @@ themselves:
   calendar, on their own pages and through `GET /wp-json/shelter-events/v1/upcoming`.
 - **The schedule of every active, published program** through
   `GET /wp-json/shelter-events/v1/programs`: its slug, title, description,
-  days, times, cost and category. A shelter publishes a program in order to
-  advertise it. The `shelter-events/list-programs` ability returns the same
-  fields to any logged-in user.
+  days, times, cost and category, and the details visitors need before they
+  come: whether it requires an appointment, its age restriction, its capacity
+  and its contact email. A shelter publishes a program in order to advertise
+  it, and these four also appear on every event the program generates. The
+  `shelter-events/list-programs` ability returns the same fields to any
+  logged-in user.
 
 What should **not** be reachable, and is worth reporting if you find a way to
 it:

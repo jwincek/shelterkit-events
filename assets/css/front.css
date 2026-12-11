@@ -141,6 +141,47 @@
 	color: #fff;
 }
 
+/* ── Program details (appointment, age, capacity, contact) ────────────── */
+
+.shelter-event-details {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1rem;
+	margin: 0.4rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.85rem;
+	color: var(--shelter-text-muted);
+}
+
+.shelter-event-details li {
+	margin: 0;
+}
+
+.shelter-event-details__appointment {
+	font-weight: 700;
+	color: var(--shelter-text);
+}
+
+/*
+ * On the single event page, a panel of its own after the description. It
+ * sits in the theme's content rather than in the block's own surface, so its
+ * colours derive from the theme's text colour and work on dark themes too.
+ */
+.shelter-event-details--single {
+	flex-direction: column;
+	margin: 1.5rem 0;
+	padding: 0.75rem 1rem;
+	font-size: 1rem;
+	color: inherit;
+	background: color-mix(in srgb, currentcolor 6%, transparent);
+	border-radius: var(--shelter-radius);
+}
+
+.shelter-event-details--single .shelter-event-details__appointment {
+	color: inherit;
+}
+
 /* ── Card grid layout ─────────────────────────────────────────────────── */
 
 .shelter-event-list--card {
@@ -184,7 +225,8 @@
 	margin: 0;
 }
 
-.shelter-event-list--compact .shelter-event-item__meta {
+.shelter-event-list--compact .shelter-event-item__meta,
+.shelter-event-list--compact .shelter-event-details {
 	font-size: 0.8rem;
 }
 

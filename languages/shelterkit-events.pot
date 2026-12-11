@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T03:39:50+00:00\n"
+"POT-Creation-Date: 2026-12-11T04:02:42+00:00\n"
 "Project-Id-Version: ShelterKit Events 2.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/shelterkit-events\n"
 "X-Domain: shelterkit-events\n"
@@ -168,7 +168,7 @@ msgstr ""
 #: includes/class-shelter-events-admin.php:518
 #: includes/class-shelter-events-admin.php:611
 #: includes/core/class-program-cpt.php:217
-#: assets/js/editor.js:57
+#: assets/js/editor.js:58
 msgid "Program"
 msgstr ""
 
@@ -194,10 +194,10 @@ msgid "Venue"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:459
-#: includes/class-shelter-events-blocks.php:165
+#: includes/class-shelter-events-blocks.php:169
 #: includes/class-shelter-events-rest.php:186
 #: includes/core/class-program-cpt.php:841
-#: shelterkit-events.php:175
+#: shelterkit-events.php:178
 msgid "Varies"
 msgstr ""
 
@@ -237,7 +237,7 @@ msgid "Replaced"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:551
-#: includes/class-shelter-events-blocks.php:176
+#: includes/class-shelter-events-blocks.php:189
 msgid "Cancelled"
 msgstr ""
 
@@ -337,12 +337,34 @@ msgstr ""
 msgid "(dry run)"
 msgstr ""
 
-#: includes/class-shelter-events-blocks.php:69
+#: includes/class-shelter-events-blocks.php:73
 msgid "The Events Calendar is required."
 msgstr ""
 
-#: includes/class-shelter-events-blocks.php:106
+#: includes/class-shelter-events-blocks.php:110
 msgid "No upcoming events scheduled."
+msgstr ""
+
+#: includes/class-shelter-events-details.php:112
+msgid "Appointment required"
+msgstr ""
+
+#. translators: %s: the program's age restriction as staff entered it, e.g. "18+".
+#: includes/class-shelter-events-details.php:119
+#, php-format
+msgid "Age restriction: %s"
+msgstr ""
+
+#. translators: %s: the program's capacity as staff entered it, e.g. "120".
+#: includes/class-shelter-events-details.php:129
+#, php-format
+msgid "Capacity: %s"
+msgstr ""
+
+#. translators: %s: an email link.
+#: includes/class-shelter-events-details.php:138
+#, php-format
+msgid "Contact: %s"
 msgstr ""
 
 #: includes/class-shelter-events-help.php:33
@@ -635,59 +657,67 @@ msgstr ""
 msgid "Animal shelter event management operations."
 msgstr ""
 
-#: assets/js/editor.js:43
+#: assets/js/editor.js:44
 msgid "— All Programs —"
 msgstr ""
 
-#: assets/js/editor.js:71
+#: assets/js/editor.js:72
 msgid "Event Settings"
 msgstr ""
 
-#: assets/js/editor.js:74
+#: assets/js/editor.js:75
 msgid "Number of Events"
 msgstr ""
 
-#: assets/js/editor.js:81
+#: assets/js/editor.js:82
 msgid "Layout"
 msgstr ""
 
-#: assets/js/editor.js:85
+#: assets/js/editor.js:86
 msgid "List"
 msgstr ""
 
-#: assets/js/editor.js:89
+#: assets/js/editor.js:90
 msgid "Card Grid"
 msgstr ""
 
-#: assets/js/editor.js:93
+#: assets/js/editor.js:94
 msgid "Compact"
 msgstr ""
 
-#: assets/js/editor.js:103
+#: assets/js/editor.js:104
 msgid "Display Options"
 msgstr ""
 
-#: assets/js/editor.js:107
+#: assets/js/editor.js:108
 msgid "Show Cost"
 msgstr ""
 
-#: assets/js/editor.js:112
+#: assets/js/editor.js:113
 msgid "Show Venue"
 msgstr ""
 
-#: assets/js/editor.js:122
+#: assets/js/editor.js:118
+msgid "Show Program Details"
+msgstr ""
+
+#: assets/js/editor.js:119
+msgid "Appointment, age restriction, capacity and contact email, where the program sets them."
+msgstr ""
+
+#: assets/js/editor.js:132
 msgid "Shelter Event List"
 msgstr ""
 
-#: assets/js/editor.js:124
+#: assets/js/editor.js:134
 msgid "Showing upcoming events for: "
 msgstr ""
 
-#: assets/js/editor.js:128
+#: assets/js/editor.js:138
 msgid "Showing all upcoming shelter events."
 msgstr ""
 
-#: assets/js/editor.js:136
+#: assets/js/editor.js:146
 msgid "This block renders on the front end."
 msgstr ""
 

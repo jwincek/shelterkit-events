@@ -106,7 +106,7 @@ final class Provider {
 				'start_time'  => $program['recurrence']['start_time'] ?? '',
 				'end_time'    => $program['recurrence']['end_time'] ?? '',
 				'cost'        => $program['cost'] ?? '',
-			);
+			) + \Shelter_Events_Details::for_program( $program );
 		}
 
 		return array(

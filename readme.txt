@@ -23,7 +23,7 @@ ShelterKit Events adds a staff-friendly recurring-event manager on top of the fr
 * **Cancel and replace** — cancel a single event instance, or replace it with a one-off special event: the original is cancelled and a pre-populated draft replacement opens in the block editor.
 * **Blackout dates** — global and per-program date lists on which no events are generated (holidays, closures).
 * **Variable pricing** — display "Varies" instead of a fixed cost for programs with multiple price points.
-* **Shelter Event List block** — a server-rendered Gutenberg block listing upcoming events, filterable by program, with three layouts.
+* **Shelter Event List block** — a server-rendered Gutenberg block listing upcoming events, filterable by program, with three layouts. Each event shows whether it needs an appointment, its age restriction, capacity and contact email, where the program sets them; the same details appear on the event's own page.
 * **REST API** — public read endpoints for programs and upcoming events; authenticated endpoints for generate, cancel, and replace.
 * **Abilities API** — on WordPress 6.9+, the generate/list/cancel/replace operations are registered as Abilities.
 
@@ -88,6 +88,7 @@ By default your programs, generated events, and settings are all preserved. If y
 * Added: build, packaging and version-consistency tooling for WordPress.org releases, and a test suite run on every change.
 * Fixed: importing the samples a second time could add a duplicate of a sample you had saved as a draft.
 * Fixed: a program created with the same name as a trashed one got no events, and editing it did not update the events shown for it.
+* Fixed: a program's "Requires appointment", age restriction, capacity and contact email were saved but never shown. They now appear in the Shelter Event List block (Display Options → Show Program Details), on each event's page, and in the REST API and list-programs ability.
 * Fixed: blackout dates saved for a program by anything other than the program screen (an importer, WP-CLI, another plugin) could stop event generation. Program fields are now checked on every save, and are available in the REST API to users who can edit programs.
 * Added: a translation template (.pot) for translators.
 

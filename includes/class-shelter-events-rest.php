@@ -130,7 +130,7 @@ class Shelter_Events_REST {
 				'end_time'    => $prog['recurrence']['end_time'] ?? '',
 				'cost'        => ( $prog['currency_symbol'] ?? '$' ) . ( $prog['cost'] ?? '0' ),
 				'category'    => $prog['category'] ?? '',
-			);
+			) + \Shelter_Events_Details::for_program( $prog );
 		}
 
 		return new \WP_REST_Response( $output, 200 );
@@ -185,7 +185,7 @@ class Shelter_Events_REST {
 				'venue'            => tribe_get_venue( $event->ID ),
 				'cost'             => ( 'yes' === $variable ) ? __( 'Varies', 'shelterkit-events' ) : tribe_get_cost( $event->ID, true ),
 				'variable_pricing' => ( 'yes' === $variable ),
-			);
+			) + \Shelter_Events_Details::for_event( $event->ID );
 		}
 
 		return new \WP_REST_Response( $output, 200 );

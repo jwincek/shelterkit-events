@@ -23,7 +23,8 @@ const { __ } = wp.i18n;
 const apiFetch = wp.apiFetch;
 
 function Edit( { attributes, setAttributes } ) {
-	const { program, count, showCost, showVenue, layout } = attributes;
+	const { program, count, showCost, showVenue, showDetails, layout } =
+		attributes;
 	const blockProps = useBlockProps();
 	const [ programs, setPrograms ] = useState( [] );
 	const [ loading, setLoading ] = useState( true );
@@ -112,6 +113,15 @@ function Edit( { attributes, setAttributes } ) {
 					label: __( 'Show Venue', 'shelterkit-events' ),
 					checked: showVenue,
 					onChange: ( val ) => setAttributes( { showVenue: val } ),
+				} ),
+				el( ToggleControl, {
+					label: __( 'Show Program Details', 'shelterkit-events' ),
+					help: __(
+						'Appointment, age restriction, capacity and contact email, where the program sets them.',
+						'shelterkit-events'
+					),
+					checked: showDetails,
+					onChange: ( val ) => setAttributes( { showDetails: val } ),
 				} )
 			)
 		),

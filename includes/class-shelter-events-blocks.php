@@ -31,23 +31,27 @@ class Shelter_Events_Blocks {
 			array(
 				'render_callback' => array( $this, 'render_event_list' ),
 				'attributes'      => array(
-					'program'   => array(
+					'program'     => array(
 						'type'    => 'string',
 						'default' => '',
 					),
-					'count'     => array(
+					'count'       => array(
 						'type'    => 'number',
 						'default' => 5,
 					),
-					'showCost'  => array(
+					'showCost'    => array(
 						'type'    => 'boolean',
 						'default' => true,
 					),
-					'showVenue' => array(
+					'showVenue'   => array(
 						'type'    => 'boolean',
 						'default' => true,
 					),
-					'layout'    => array(
+					'showDetails' => array(
+						'type'    => 'boolean',
+						'default' => true,
+					),
+					'layout'      => array(
 						'type'    => 'string',
 						'default' => 'list',
 						'enum'    => array( 'list', 'card', 'compact' ),
@@ -170,6 +174,15 @@ class Shelter_Events_Blocks {
 								</span>
 							<?php endif; ?>
 						</div>
+
+						<?php
+						if ( ! empty( $attributes['showDetails'] ) ) {
+							echo wp_kses(
+								Shelter_Events_Details::render( Shelter_Events_Details::for_event( $event_id ) ),
+								Shelter_Events_Details::allowed_html()
+							);
+						}
+						?>
 
 						<?php if ( $cancelled ) : ?>
 							<span class="shelter-event-item__badge shelter-event-item__badge--cancelled">
