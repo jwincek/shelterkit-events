@@ -94,6 +94,7 @@ function shelter_events_uninstall_site(): void {
 	delete_option( 'shelter_events_programs_imported' );
 	delete_option( 'shelter_events_delete_data_on_uninstall' );
 	delete_option( 'shelter_events_hash_version' );
+	delete_option( 'shelter_events_cancel_version' );
 }
 
 if ( is_multisite() ) {

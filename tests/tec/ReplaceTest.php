@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace Shelter_Events\Tests\Tec;
 
 use Shelter_Events\Abilities\Provider;
+use Shelter_Events\Core\Cancellation;
 use Shelter_Events\Core\Replacements;
 
 final class ReplaceTest extends TecTestCase {
@@ -18,6 +19,7 @@ final class ReplaceTest extends TecTestCase {
 		$program = $this->make_full_program();
 		$this->generate( $program );
 		$original = $this->events_of( $program )[0];
+		$title    = get_the_title( $original );
 
 		$result = Provider::handle_shelter_replace_event( array( 'event_id' => $original ) );
 
@@ -27,7 +29,9 @@ final class ReplaceTest extends TecTestCase {
 		foreach ( array( '_EventStartDate', '_EventEndDate', '_EventTimezone', '_EventVenueID', '_EventOrganizerID', '_EventCost' ) as $key ) {
 			$this->assertSame( get_post_meta( $original, $key, true ), get_post_meta( $replacement, $key, true ), $key );
 		}
-		$this->assertSame( '1', get_post_meta( $original, '_shelter_cancelled', true ) );
+		$this->assertTrue( Cancellation::is_cancelled( $original ) );
+		$this->assertSame( 'Replaced by a special event.', Cancellation::reason( $original ) );
+		$this->assertSame( $title, get_the_title( $original ), 'the title carries no prefix' );
 		$this->assertSame( (string) $replacement, get_post_meta( $original, Replacements::REPLACED_BY, true ) );
 		$this->assertSame( (string) $original, get_post_meta( $replacement, Replacements::REPLACES, true ) );
 	}
@@ -43,7 +47,7 @@ final class ReplaceTest extends TecTestCase {
 		remove_filter( 'tribe_repository_events_update_postarr', '__return_empty_array' );
 
 		$this->assertFalse( $failed['success'] );
-		$this->assertSame( '', get_post_meta( $original, '_shelter_cancelled', true ) );
+		$this->assertFalse( Cancellation::is_cancelled( $original ) );
 		$this->assertSame( $title, get_the_title( $original ) );
 
 		$this->assertTrue( Provider::handle_shelter_replace_event( array( 'event_id' => $original ) )['success'] );

@@ -84,7 +84,7 @@ If a specific event instance needs to be cancelled (e.g. BINGO is cancelled for 
 
 There is deliberately no one-click **Cancel** row action yet. Cancellation is available programmatically, via the `shelter-events/cancel-event` ability or `POST /shelter-events/v1/cancel`, but the only staff-facing route today is Replace.
 
-However it is triggered, a cancelled event's title is prefixed with `[CANCELLED]` and a cancellation badge appears in the event list block. Cancelling one event does not affect the program or any other instance of it.
+However it is triggered, cancelling sets The Events Calendar's own event status to "Canceled", with the reason if one was given: the same fields as TEC's **Event Status** box on the event's edit screen, so staff can also cancel or un-cancel an event there. TEC shows the status and reason on the event page and in its calendar views, and tells search engines the event is cancelled; the plugin marks it `STATUS:CANCELLED` in TEC's iCal feed. The event list block shows a Cancelled badge and the reason. The title is left as it is, and cancelling an event twice changes nothing. Cancelling one event does not affect the program or any other instance of it.
 
 ### Replacing an Event with a Special Event
 
@@ -94,11 +94,11 @@ When a regular program event needs to be swapped for a one-off (e.g. regular Sat
 2. **From the Generate page:** Go to **Events → Generate Events**, find the event in the **Upcoming Generated Events** table, and click **Replace**.
 
 Either way, the plugin will:
-- Cancel the original event (marked as `[CANCELLED]`).
+- Cancel the original event, with the reason "Replaced by a special event."
 - Create a new **draft** replacement event pre-populated with the original's date, time, venue, and organizer.
 - Open the replacement in **The Events Calendar's block editor**, where you can customize the title, description, images, pricing, tickets, and anything else.
 
-Once you're happy with the replacement, click **Publish**. The replacement appears on the calendar in the same time slot. The cancelled original is hidden from visitors automatically.
+Once you're happy with the replacement, click **Publish**. The replacement appears on the calendar in the same time slot. In the event list block and `GET /upcoming` it takes the original's place; until it is published they show the original, marked cancelled. The Events Calendar's own views show the cancelled original alongside the replacement.
 
 The **Upcoming Generated Events** table on the Generate page shows the status of each event: Active, Cancelled, Replaced (with a link to edit the replacement), or Blackout.
 

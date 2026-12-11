@@ -31,7 +31,8 @@ Some things are readable by anyone on purpose, and are not vulnerabilities in
 themselves:
 
 - **Published events**, the ones this plugin generates included, on the
-  calendar, on their own pages and through `GET /wp-json/shelter-events/v1/upcoming`.
+  calendar, on their own pages and through `GET /wp-json/shelter-events/v1/upcoming`,
+  including whether an event is cancelled and the reason staff gave.
 - **The schedule of every active, published program** through
   `GET /wp-json/shelter-events/v1/programs`: its slug, title, description,
   days, times, cost and category, and the details visitors need before they

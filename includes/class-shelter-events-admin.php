@@ -278,7 +278,7 @@ class Shelter_Events_Admin {
 
 		// Already replaced or cancelled.
 		if ( get_post_meta( $post->ID, '_shelter_replaced_by', true )
-			|| get_post_meta( $post->ID, '_shelter_cancelled', true ) ) {
+			|| \Shelter_Events\Core\Cancellation::is_cancelled( $post->ID ) ) {
 			return $actions;
 		}
 
@@ -575,7 +575,7 @@ class Shelter_Events_Admin {
 									}
 
 									$programme   = get_post_meta( $event->ID, '_shelter_program_slug', true );
-									$cancelled   = (bool) get_post_meta( $event->ID, '_shelter_cancelled', true );
+									$cancelled   = \Shelter_Events\Core\Cancellation::is_cancelled( $event->ID );
 									$replaced_by = (int) get_post_meta( $event->ID, '_shelter_replaced_by', true );
 									$replacement = $replaced_by ? get_post( $replaced_by ) : null;
 									$replaced_by = $replacement ? $replaced_by : 0;

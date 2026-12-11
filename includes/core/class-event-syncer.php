@@ -214,13 +214,12 @@ final class Event_Syncer {
 			return false;
 		}
 
-		// Rebuild the event title with the program's current name.
+		// Rebuild the event title with the program's current name. A cancelled
+		// event keeps its status in The Events Calendar's own meta, not in the
+		// title, so rebuilding also drops a "[CANCELLED] " left by an older
+		// version (#21).
 		$date_obj  = \DateTime::createFromFormat( 'Y-m-d', $event_date );
-		$cancelled = (bool) get_post_meta( $event_id, '_shelter_cancelled', true );
 		$new_title = $program['title'] . ' — ' . $date_obj->format( 'l, F j, Y' );
-		if ( $cancelled ) {
-			$new_title = '[CANCELLED] ' . $new_title;
-		}
 
 		// Update the WP post itself (title, description).
 		wp_update_post(

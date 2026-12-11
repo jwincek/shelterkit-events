@@ -123,6 +123,12 @@ function shelter_events_init(): void {
 	// run after init, so an early init priority is ahead of every one.
 	add_action( 'init', array( \Shelter_Events\Core\Hash_Migration::class, 'maybe_run' ), 5 );
 
+	// 1b. Cancellation goes through The Events Calendar's event status (#21).
+	// Convert events cancelled the pre-2.3.0 way once, after TEC registers its
+	// post type, and mark cancelled events in TEC's iCal feed.
+	add_action( 'init', array( \Shelter_Events\Core\Cancellation::class, 'maybe_migrate' ), 20 );
+	add_filter( 'tribe_ical_feed_item', array( \Shelter_Events\Core\Cancellation::class, 'filter_ical_item' ), 10, 2 );
+
 	// 2. Register the shelter_program CPT and its metabox.
 	\Shelter_Events\Core\Program_CPT::init();
 
