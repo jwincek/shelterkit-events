@@ -87,6 +87,8 @@ By default your programs, generated events, and settings are all preserved. If y
 * Changed: the bundled sample programs are now generic examples rather than one specific shelter's real venues and contact details.
 * Added: build, packaging and version-consistency tooling for WordPress.org releases, and a test suite run on every change.
 * Fixed: importing the samples a second time could add a duplicate of a sample you had saved as a draft.
+* Fixed: a program created with the same name as a trashed one got no events, and editing it did not update the events shown for it.
+* Fixed: blackout dates saved for a program by anything other than the program screen (an importer, WP-CLI, another plugin) could stop event generation. Program fields are now checked on every save, and are available in the REST API to users who can edit programs.
 * Added: a translation template (.pot) for translators.
 
 

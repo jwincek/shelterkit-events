@@ -24,14 +24,16 @@ abstract class EventsTestCase extends WP_UnitTestCase {
 	public function set_up(): void {
 		parent::set_up();
 
-		// WP_UnitTestCase::set_up() calls reset_post_types(), which
-		// _unregister_post_type()s every non-core type, and taxonomies with
-		// them. `init` does not fire again, so without re-registering here the
-		// shelter_program type vanishes after the first test and every
-		// get_posts() for it silently returns nothing -- which reads as "the
-		// generator found no programs" rather than as a broken fixture.
+		// WP_UnitTestCase::set_up() resets post types and taxonomies only when
+		// WP_RUN_CORE_TESTS is set, which a plugin suite never sets, so what
+		// the plugin registers at `init` normally stays registered. These calls
+		// are a guard for a test that unregisters something: unregistering the
+		// post type also drops its registered meta, and without the meta,
+		// writes stop being sanitised while reads and writes keep working.
+		// Each call returns early when its registration is already in place.
 		Config::init( SHELTER_EVENTS_DIR . 'config/' );
 		Program_CPT::register_post_type();
+		Program_CPT::register_meta();
 		Taxonomy_Registry::register_taxonomies();
 
 		// Blackout dates are a site option the generator consults on every

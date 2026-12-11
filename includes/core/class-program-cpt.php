@@ -175,10 +175,25 @@ final class Program_CPT {
 	);
 
 	/**
+	 * The values `recurrence_days` may hold.
+	 *
+	 * @var string[]
+	 */
+	private const WEEKDAYS = array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' );
+
+	/**
+	 * Fields stored as 'yes' or 'no', from a checkbox on the program form.
+	 *
+	 * @var string[]
+	 */
+	private const YES_NO_FIELDS = array( 'active', 'requires_appointment', 'featured', 'variable_pricing' );
+
+	/**
 	 * Hook into WordPress.
 	 */
 	public static function init(): void {
 		add_action( 'init', array( __CLASS__, 'register_post_type' ), 10 );
+		add_action( 'init', array( __CLASS__, 'register_meta' ), 10 );
 		add_action( 'add_meta_boxes', array( __CLASS__, 'add_meta_boxes' ) );
 		add_action( 'save_post_' . self::POST_TYPE, array( __CLASS__, 'save_meta' ), 10, 2 );
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'admin_columns' ) );
@@ -215,13 +230,135 @@ final class Program_CPT {
 				'show_ui'         => true,
 				'show_in_menu'    => 'edit.php?post_type=tribe_events',
 				'show_in_rest'    => true,
-				'supports'        => array( 'title', 'editor', 'thumbnail' ),
+				// custom-fields: the REST API adds a post type's registered
+				// meta to its responses only with this support. register_meta()
+				// keeps the fields to the edit context.
+				'supports'        => array( 'title', 'editor', 'thumbnail', 'custom-fields' ),
 				'menu_icon'       => 'dashicons-calendar-alt',
 				'capability_type' => 'post',
 				'has_archive'     => false,
 				'rewrite'         => false,
 			)
 		);
+	}
+
+	/**
+	 * Register every program field as post meta.
+	 *
+	 * Registration makes every write go through sanitize_field(), whoever
+	 * makes it: the program form, the sample importer, WP-CLI, another plugin
+	 * or the REST API. Without it only the form sanitised, and a value of the
+	 * wrong shape (an array of blackout dates, say) reached the daily
+	 * generation run as it was.
+	 *
+	 * The fields appear in the REST API only in the `edit` context, which
+	 * WordPress allows only to users who can edit the program. Published
+	 * programs are readable anonymously at /wp/v2/shelter_program, and the
+	 * fields include contact details and capacity that SECURITY.md does not
+	 * list as public.
+	 */
+	public static function register_meta(): void {
+		foreach ( self::FIELDS as $field => $def ) {
+			$key = self::META_PREFIX . $field;
+
+			if ( registered_meta_key_exists( 'post', $key, self::POST_TYPE ) ) {
+				continue;
+			}
+
+			$schema = array(
+				'description' => $def['label'],
+				'context'     => array( 'edit' ),
+			);
+
+			if ( 'recurrence_days' === $field ) {
+				$schema['items'] = array(
+					'type' => 'string',
+					'enum' => self::WEEKDAYS,
+				);
+			} elseif ( in_array( $field, self::YES_NO_FIELDS, true ) ) {
+				$schema['enum'] = array( 'yes', 'no' );
+			}
+
+			register_post_meta(
+				self::POST_TYPE,
+				$key,
+				array(
+					'type'              => $def['type'],
+					'description'       => $def['label'],
+					'single'            => true,
+					'default'           => $def['default'],
+					'sanitize_callback' => static function ( $value ) use ( $field ) {
+						return self::sanitize_field( $field, $value );
+					},
+					'auth_callback'     => array( __CLASS__, 'can_edit_meta' ),
+					'show_in_rest'      => array( 'schema' => $schema ),
+				)
+			);
+		}
+	}
+
+	/**
+	 * Whether the current user may change a program's fields.
+	 *
+	 * The keys start with an underscore, so WordPress treats them as protected
+	 * and refuses every write through the REST API unless an auth callback
+	 * allows it. Editing the program is the same permission the form checks.
+	 *
+	 * @param bool   $allowed   Whether the user may edit the field so far.
+	 * @param string $meta_key  Meta key.
+	 * @param int    $object_id Program post ID.
+	 * @return bool
+	 */
+	public static function can_edit_meta( $allowed, $meta_key, $object_id ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundBeforeLastUsed -- required by the auth_{$object_type}_meta_{$meta_key} signature.
+		return current_user_can( 'edit_post', (int) $object_id );
+	}
+
+	/**
+	 * Bring a value for one program field to the shape the plugin reads.
+	 *
+	 * - `recurrence_days`: a list of lowercase weekday names. A
+	 *   comma-separated string is accepted, and unknown days are dropped.
+	 * - Checkbox fields: 'yes' or 'no'.
+	 * - `blackout_dates`: valid YYYY-MM-DD dates, one per line. An array of
+	 *   dates is accepted and joined.
+	 * - Everything else: a single line of plain text.
+	 *
+	 * A value of the wrong type for its field becomes the field's empty value
+	 * rather than an error: an array in a text field becomes ''.
+	 *
+	 * @param string $field Field name, without the meta prefix.
+	 * @param mixed  $value Value to store.
+	 * @return mixed The value to store: string[] for `recurrence_days`, a string for every other field.
+	 */
+	public static function sanitize_field( string $field, $value ) {
+		if ( 'recurrence_days' === $field ) {
+			$days = array();
+			foreach ( wp_parse_list( is_array( $value ) || is_string( $value ) ? $value : array() ) as $day ) {
+				$day = is_string( $day ) ? strtolower( trim( $day ) ) : '';
+				if ( in_array( $day, self::WEEKDAYS, true ) && ! in_array( $day, $days, true ) ) {
+					$days[] = $day;
+				}
+			}
+			return $days;
+		}
+
+		if ( in_array( $field, self::YES_NO_FIELDS, true ) ) {
+			if ( is_string( $value ) ) {
+				$value = strtolower( trim( $value ) );
+			}
+			return in_array( $value, array( 'yes', 'on', '1', 1, true ), true ) ? 'yes' : 'no';
+		}
+
+		if ( 'blackout_dates' === $field ) {
+			if ( is_array( $value ) ) {
+				$value = implode( "\n", array_filter( $value, 'is_string' ) );
+			}
+			return is_string( $value )
+				? implode( "\n", self::parse_blackout_dates( sanitize_textarea_field( $value ) ) )
+				: '';
+		}
+
+		return is_scalar( $value ) ? sanitize_text_field( (string) $value ) : '';
 	}
 
 	/**
@@ -565,17 +702,17 @@ final class Program_CPT {
 			return;
 		}
 
+		// Every write below also goes through sanitize_field(), the field's
+		// registered sanitize_callback; register_meta() explains why.
+
 		// Recurrence days is a checkbox array.
-		$days       = isset( $_POST['shelter_prog_recurrence_days'] )
+		$days = isset( $_POST['shelter_prog_recurrence_days'] )
 			? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['shelter_prog_recurrence_days'] ) )
 			: array();
-		$valid_days = array( 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday' );
-		$days       = array_intersect( $days, $valid_days );
-		update_post_meta( $post_id, self::META_PREFIX . 'recurrence_days', $days );
+		update_post_meta( $post_id, self::META_PREFIX . 'recurrence_days', self::sanitize_field( 'recurrence_days', $days ) );
 
 		// Checkbox fields (value="yes" if checked, "no" if not).
-		$checkbox_fields = array( 'active', 'requires_appointment', 'featured', 'variable_pricing' );
-		foreach ( $checkbox_fields as $field ) {
+		foreach ( self::YES_NO_FIELDS as $field ) {
 			$value = isset( $_POST[ 'shelter_prog_' . $field ] ) ? 'yes' : 'no';
 			update_post_meta( $post_id, self::META_PREFIX . $field, $value );
 		}
@@ -611,11 +748,10 @@ final class Program_CPT {
 		}
 
 		// Blackout dates — textarea, sanitized to preserve newlines and validate format.
-		$raw_dates   = isset( $_POST['shelter_prog_blackout_dates'] )
+		$raw_dates = isset( $_POST['shelter_prog_blackout_dates'] )
 			? sanitize_textarea_field( wp_unslash( $_POST['shelter_prog_blackout_dates'] ) )
 			: '';
-		$valid_dates = self::parse_blackout_dates( $raw_dates );
-		update_post_meta( $post_id, self::META_PREFIX . 'blackout_dates', implode( "\n", $valid_dates ) );
+		update_post_meta( $post_id, self::META_PREFIX . 'blackout_dates', self::sanitize_field( 'blackout_dates', $raw_dates ) );
 	}
 
 	/**
@@ -736,6 +872,11 @@ final class Program_CPT {
 
 			if ( '' === $raw || false === $raw ) {
 				$data[ $field ] = $def['default'];
+			} elseif ( is_array( $raw ) !== ( 'array' === $def['type'] ) ) {
+				// Stored in the wrong shape, before the field was registered or
+				// by a direct database write. Bring it to the right shape here
+				// rather than let a string-typed reader meet an array.
+				$data[ $field ] = self::sanitize_field( $field, $raw );
 			} else {
 				$data[ $field ] = $raw;
 			}
