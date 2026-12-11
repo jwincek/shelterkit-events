@@ -89,6 +89,7 @@ By default your programs, generated events, and settings are all preserved. If y
 * Fixed: importing the samples a second time could add a duplicate of a sample you had saved as a draft.
 * Fixed: a program created with the same name as a trashed one got no events, and editing it did not update the events shown for it.
 * Fixed: a program's "Requires appointment", age restriction, capacity and contact email were saved but never shown. They now appear in the Shelter Event List block (Display Options → Show Program Details), on each event's page, and in the REST API and list-programs ability.
+* Fixed: in the Shelter Event List block's Card Grid layout, the date at the top of each card no longer runs past the card's edge.
 * Fixed: blackout dates saved for a program by anything other than the program screen (an importer, WP-CLI, another plugin) could stop event generation. Program fields are now checked on every save, and are available in the REST API to users who can edit programs.
 * Added: a translation template (.pot) for translators.
 

@@ -63,6 +63,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it was later moved to another day, so nothing is generated twice. The
   `_shelter_program` meta, which every event carried and nothing read, is no
   longer written, and the update deletes it.
+- In the Shelter Event List block's Card Grid layout, the date strip at the
+  top of each card was wider than the card and ran past its right edge on
+  themes that leave `box-sizing` at the browser default (#15).
 - **Appointment, age restriction, capacity and contact email are shown**
   (#9). Staff could set them on a program, generation and sync copied them
   onto every event, and nothing displayed them. They now appear in the Shelter
