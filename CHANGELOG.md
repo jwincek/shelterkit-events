@@ -48,6 +48,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sample the user had drafted was invisible to it and re-importing added a
   duplicate alongside. Harmless while the import ran once on activation; not
   harmless now that it is a button.
+- **A program recreated under the same name got no events** (#8). Generated
+  events were matched to their program by slug in some places and by post ID
+  in others. When a program was trashed and a new one created with the same
+  title, the new one inherited the slug: generation found the old program's
+  events, created nothing for the whole lookahead window, and saving the new
+  program could not sync the events the block showed for it. Events now
+  belong to a program by post ID everywhere. The duplicate check hashes the
+  program's ID instead of its slug, and the event-list block and
+  `GET /upcoming?program=` turn the slug they are given into the program that
+  has it now. On the first request after updating, existing events' hashes are
+  rewritten to the new form. Each keeps the date it was generated for, even if
+  it was later moved to another day, so nothing is generated twice. The
+  `_shelter_program` meta, which every event carried and nothing read, is no
+  longer written, and the update deletes it.
 
 ## [2.2.0] - 2026-07-05
 

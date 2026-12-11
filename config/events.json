@@ -24,7 +24,6 @@
 			"tags": [ "bingo", "fundraiser", "community" ],
 			"event_cat": [ "Fundraiser" ],
 			"meta": {
-				"_shelter_program": "bingo-night",
 				"_shelter_capacity": "",
 				"_shelter_age_restriction": "",
 				"_shelter_contact_email": "events@example.org"
@@ -51,7 +50,6 @@
 			"tags": [ "spay-neuter", "clinic", "cats", "veterinary" ],
 			"event_cat": [ "Clinic" ],
 			"meta": {
-				"_shelter_program": "feline-spay-neuter",
 				"_shelter_capacity": "25",
 				"_shelter_requires_appointment": "yes",
 				"_shelter_contact_email": "clinic@example.org"

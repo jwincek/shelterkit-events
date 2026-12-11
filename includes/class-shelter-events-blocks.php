@@ -79,11 +79,18 @@ class Shelter_Events_Blocks {
 			->per_page( $count )
 			->order( 'ASC' );
 
-		if ( $program ) {
-			$query = $query->where( 'meta_equals', '_shelter_program_slug', $program );
-		}
+		$events = array();
 
-		$events = $query->all();
+		if ( $program ) {
+			// The attribute stores a slug; events are linked by program post ID.
+			// A slug no program has now matches nothing, rather than everything.
+			$program_id = \Shelter_Events\Core\Program_CPT::find_id_by_slug( (string) $program );
+			if ( $program_id ) {
+				$events = $query->where( 'meta_equals', '_shelter_program_post_id', $program_id )->all();
+			}
+		} else {
+			$events = $query->all();
+		}
 
 		// Hide cancelled events that have been replaced — the replacement
 		// event occupies the same calendar slot and will appear on its own.

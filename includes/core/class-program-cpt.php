@@ -744,6 +744,40 @@ final class Program_CPT {
 	}
 
 	/**
+	 * The program that has a slug now, by post ID.
+	 *
+	 * The block's `program` attribute and the REST `program` parameter name a
+	 * program by slug, but events are linked to programs by post ID, because a
+	 * slug passes to a new program when the old one is trashed. Callers turn
+	 * the slug into an ID here and filter on that.
+	 *
+	 * A trashed program does not count: trashing appends `__trashed` to its
+	 * slug, so the name resolves to whichever program holds it now, or to none.
+	 *
+	 * @param string $slug Program slug.
+	 * @return int Program post ID, or 0 when no program has the slug.
+	 */
+	public static function find_id_by_slug( string $slug ): int {
+		if ( '' === $slug ) {
+			return 0;
+		}
+
+		$ids = get_posts(
+			array(
+				'post_type'        => self::POST_TYPE,
+				'name'             => $slug,
+				'post_status'      => 'any',
+				'numberposts'      => 1,
+				'fields'           => 'ids',
+				'no_found_rows'    => true,
+				'suppress_filters' => true,
+			)
+		);
+
+		return empty( $ids ) ? 0 : (int) $ids[0];
+	}
+
+	/**
 	 * Get all active program posts with their meta, ready for the generator.
 	 *
 	 * @return array<int, array> Keyed by post ID, values are program config arrays
@@ -803,7 +837,6 @@ final class Program_CPT {
 				'facebook_url'    => $meta['facebook_url'],
 				'blackout_dates'  => self::parse_blackout_dates( $meta['blackout_dates'] ),
 				'meta'            => array(
-					'_shelter_program'              => $post->post_name,
 					'_shelter_capacity'             => $meta['capacity'],
 					'_shelter_contact_email'        => $meta['contact_email'],
 					'_shelter_requires_appointment' => $meta['requires_appointment'],

@@ -118,6 +118,11 @@ function shelter_events_init(): void {
 	// 1. Load JSON config (schema defaults, generation settings, sample programs).
 	\Shelter_Events\Core\Config::init( SHELTER_EVENTS_DIR . 'config/' );
 
+	// 1a. Rewrite stored dedup hashes to the current format before anything can
+	// generate. The cron, the Generate page and the REST and ability routes all
+	// run after init, so an early init priority is ahead of every one.
+	add_action( 'init', array( \Shelter_Events\Core\Hash_Migration::class, 'maybe_run' ), 5 );
+
 	// 2. Register the shelter_program CPT and its metabox.
 	\Shelter_Events\Core\Program_CPT::init();
 

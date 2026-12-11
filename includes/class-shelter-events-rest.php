@@ -148,11 +148,18 @@ class Shelter_Events_REST {
 
 		$query = tribe_events()->where( 'starts_after', 'now' )->per_page( $per_page )->order( 'ASC' );
 
-		if ( $program ) {
-			$query = $query->where( 'meta_equals', '_shelter_program_slug', $program );
-		}
+		$events = array();
 
-		$events = $query->all();
+		if ( $program ) {
+			// `program` is a slug; events are linked by program post ID. A slug
+			// no program has now matches nothing, rather than everything.
+			$program_id = \Shelter_Events\Core\Program_CPT::find_id_by_slug( (string) $program );
+			if ( $program_id ) {
+				$events = $query->where( 'meta_equals', '_shelter_program_post_id', $program_id )->all();
+			}
+		} else {
+			$events = $query->all();
+		}
 
 		// Hide cancelled events that have been replaced.
 		$events = array_filter(
