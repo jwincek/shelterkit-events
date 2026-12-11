@@ -74,9 +74,19 @@ Events that already exist (based on program + date) are skipped automatically �
 
 When you update a program and click **Update**, all **future** events linked to that program are automatically updated to reflect the changes. This includes the event title, description, times, venue, organizer, cost, website URL, tags, and all other fields.
 
-**Past events** are left untouched by default (they're historical records). If you need to update past events too — for example, to correct a contact email — check the **"Also update past events when saving changes"** checkbox in the status banner before saving. This checkbox resets each time, so you have to consciously opt in each time you want past events modified.
+Clearing a field clears it on the events too: a program with no venue, organizer, tags or category leaves its events with none.
 
-After saving, a green notice will tell you how many events were updated (e.g. "12 existing events were updated to match this program.").
+**Changing the days** moves the upcoming events on days the program no longer runs to the trash. An event you moved to another day yourself, and one you replaced with a special event, stays where it is. If you later add the day back, those events are restored from the trash and updated, rather than generated again.
+
+**Past events** are left untouched by default (they're historical records). If you need to update past events too — for example, to correct a contact email — check the **"Also update past events when saving changes"** checkbox in the status banner before saving. This checkbox resets each time, so you have to consciously opt in each time you want past events modified. Past events are never moved to the trash.
+
+After saving, a green notice will tell you how many events were updated, moved to the trash or restored (e.g. "12 existing events were updated to match this program.").
+
+### Trashing or Deleting a Program
+
+Moving a program to the trash moves its upcoming events to the trash with it, so they come off the calendar. Restoring the program restores those events, each to the status it had: a draft stays a draft, a cancelled event stays cancelled. WordPress restores the program itself as a draft; publish it again to resume generation and updates. Events you had trashed yourself stay in the trash.
+
+Deleting a program permanently, without trashing it first, also moves its upcoming events to the trash. Past events are left alone in every case, and so is a replacement special event, which is not tied to the program.
 
 ### Cancelling a Single Event
 
@@ -139,7 +149,7 @@ To temporarily stop generating events for a program (e.g. during a seasonal brea
 2. Uncheck the **Active** checkbox in the status banner.
 3. Click **Update**.
 
-No new events will be generated until you re-check Active. Existing future events remain on the calendar unless you delete them manually.
+No new events will be generated until you re-check Active. Existing future events remain on the calendar; to take them off as well, trash the program instead (see above).
 
 ### Getting Help
 
@@ -180,6 +190,8 @@ Each generated event receives:
 ### How Event Sync Works
 
 `Event_Syncer` hooks into `save_post_shelter_program` at priority 20 (after `save_meta` at priority 10). It queries all TEC events with a matching `_shelter_program_post_id`, then updates each event's title, description, times, venue, organizer, cost, URLs, tags, featured status, and custom meta. Future events are always updated; past events are updated only if the `shelter_sync_include_past` checkbox was checked. Events that have been replaced (i.e. have `_shelter_replaced_by` meta) are skipped — they are frozen in their cancelled state and the replacement event is managed independently.
+
+Around the sync, `Event_Trash` handles day changes: before it, future events the plugin trashed for being off schedule (`_shelter_trashed_by` = `schedule`) are restored if their day is back; after it, future events still on their generated date whose weekday the program no longer runs are trashed. It also hooks `trashed_post`, `untrashed_post` and `before_delete_post` for programs, marking the events it trashes with `_shelter_trashed_by` = `program` and restoring them with their previous status (`wp_untrash_post_set_previous_status`).
 
 Venue and organizer resolution uses `$wpdb` exact title queries against `wp_posts` (not `get_posts()` which doesn't support title filtering) to find existing entries. If a draft is found, it's promoted to `publish`. New entries are created with `'status' => 'publish'`.
 

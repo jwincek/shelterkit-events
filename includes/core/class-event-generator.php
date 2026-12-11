@@ -229,8 +229,9 @@ final class Event_Generator {
 	 * tribe_events_cat it also takes term IDs only, so category names never
 	 * worked. wp_set_object_terms() has neither restriction.
 	 *
-	 * A program with no tags or no categories leaves the event's own alone.
-	 * Public so Event_Syncer can reuse it.
+	 * The program's tags and categories replace the event's, so a program
+	 * with none clears them when syncing (#18). Public so Event_Syncer can
+	 * reuse it.
 	 *
 	 * @param int   $event_id Event post ID.
 	 * @param array $program  Program data: 'tags' (names) and 'categories'
@@ -238,21 +239,17 @@ final class Event_Generator {
 	 */
 	public static function assign_terms( int $event_id, array $program ): void {
 		$tags = array_values( array_filter( array_map( 'strval', (array) ( $program['tags'] ?? array() ) ) ) );
-		if ( $tags ) {
-			wp_set_object_terms( $event_id, $tags, 'post_tag' );
-		}
+		wp_set_object_terms( $event_id, $tags, 'post_tag' );
 
 		$categories = (array) ( $program['categories'] ?? array() );
-		if ( ! $categories ) {
-			return;
-		}
-
 		if ( taxonomy_exists( 'shelter_program_cat' ) ) {
 			wp_set_object_terms( $event_id, array_map( 'intval', array_column( $categories, 'term_id' ) ), 'shelter_program_cat' );
 		}
 
-		$event_cat_ids = self::resolve_event_categories( $categories );
-		if ( $event_cat_ids ) {
+		// Categories that could not be matched or created leave the event's
+		// alone rather than clearing them.
+		$event_cat_ids = $categories ? self::resolve_event_categories( $categories ) : array();
+		if ( ( $event_cat_ids || ! $categories ) && taxonomy_exists( 'tribe_events_cat' ) ) {
 			wp_set_object_terms( $event_id, $event_cat_ids, 'tribe_events_cat' );
 		}
 	}
