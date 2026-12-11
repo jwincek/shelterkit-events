@@ -141,9 +141,10 @@
 	color: #fff;
 }
 
+/* rem like the card's other lines: em scaled with the theme's body text. */
 .shelter-event-item__cancel-reason {
 	margin: 0.35rem 0 0;
-	font-size: 0.875em;
+	font-size: 0.85rem;
 }
 
 /* ── Program details (appointment, age, capacity, contact, Facebook) ──── */
@@ -236,7 +237,8 @@
 }
 
 .shelter-event-list--compact .shelter-event-item__meta,
-.shelter-event-list--compact .shelter-event-details {
+.shelter-event-list--compact .shelter-event-details,
+.shelter-event-list--compact .shelter-event-item__cancel-reason {
 	font-size: 0.8rem;
 }
 
