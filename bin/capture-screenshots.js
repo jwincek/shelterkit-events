@@ -7,6 +7,13 @@
  *     the administration-email interstitial by navigating to /wp-admin/
  *   - element screenshots, not viewport clips, so tall content is not sliced
  *   - hide #wpadminbar, .notice, .update-nag before capturing
+ *   - log in by POSTing wp-login.php through the context's request API: the
+ *     form login times out on every other run
+ *   - only the site itself is reachable; every other host is aborted
+ *   - The Events Calendar's usage-data opt-in modal covers the admin screens
+ *     on a fresh site. On the throwaway site, a must-use plugin with
+ *     add_filter( 'tec_common_telemetry_show_optin_modal', '__return_false' )
+ *     hides it without opting in
  *
  * Usage:
  *   WP_PASS='<throwaway admin password>' node bin/capture-screenshots.js screenshots-draft
@@ -93,17 +100,36 @@ async function go( page, url, settle = '#wpbody-content' ) {
 	fs.mkdirSync( OUT, { recursive: true } );
 
 	const browser = await chromium.launch( { channel: 'chrome' } );
-	const page = await browser.newPage( {
+	const origin = new URL( SITE ).origin;
+	const fence = ( context ) =>
+		context.route( '**/*', ( route ) =>
+			route.request().url().startsWith( origin ) ? route.continue() : route.abort()
+		);
+
+	const admin = await browser.newContext( {
 		viewport: { width: 1440, height: 1100 },
 		deviceScaleFactor: 2,
 	} );
+	await fence( admin );
+	const page = await admin.newPage();
 
 	// --- log in ---------------------------------------------------------------
-	await go( page, `${ SITE }/wp-login.php`, '#user_login' );
-	await page.fill( '#user_login', USER );
-	await page.fill( '#user_pass', PASS );
-	await page.click( '#wp-submit' );
+	await admin.request.get( `${ SITE }/wp-login.php` );
+	await admin.request.post( `${ SITE }/wp-login.php`, {
+		form: {
+			log: USER,
+			pwd: PASS,
+			'wp-submit': 'Log In',
+			redirect_to: `${ SITE }/wp-admin/`,
+			testcookie: '1',
+		},
+		maxRedirects: 0,
+	} );
 	await go( page, `${ SITE }/wp-admin/`, '#wpadminbar' );
+	if ( ! ( await page.$( '#wpadminbar' ) ) ) {
+		console.error( 'Login failed: no admin bar on /wp-admin/.' );
+		process.exit( 1 );
+	}
 
 	// --- 1. the program editor, showing the schedule metabox ------------------
 	// The CPT registers show_in_rest, so this is the block editor and the
@@ -138,12 +164,22 @@ async function go( page, url, settle = '#wpbody-content' ) {
 			return e && e.getBoundingClientRect().height > 200;
 		}, { timeout: 15000 } ).catch( () => {} );
 		// The metabox is wider than the default canvas -- the venue row's ZIP
-		// field falls off the right edge at 1440 -- and it ends in a tall run of
-		// empty space. Widen for this shot only, and bound the height.
-		await page.setViewportSize( { width: 1800, height: 1100 } );
-		await page.waitForTimeout( 800 );
+		// field falls off the right edge at 1440 -- so widen for this shot and
+		// close the settings sidebar, which takes 280px of it. The metabox sits
+		// in a scrolling pane about as tall as the window, and the part below
+		// the fold screenshots as blank, so make the window taller than the
+		// metabox. Bound the height so the shot ends after the Details section.
+		await page.evaluate( () => {
+			const btn = document.querySelector( '.editor-header__settings button[aria-label="Settings"][aria-pressed="true"]' )
+				|| [ ...document.querySelectorAll( 'button[aria-pressed="true"]' ) ].find( ( e ) => 'Settings' === e.getAttribute( 'aria-label' ) );
+			if ( btn ) {
+				btn.click();
+			}
+		} );
+		await page.setViewportSize( { width: 1800, height: 2600 } );
+		await page.waitForTimeout( 1200 );
 		await page.addStyleTag( { content: `
-			#shelter-program-schedule { max-height: 1255px; overflow: hidden; }
+			#shelter-program-schedule { max-height: ${ process.env.WP_EDITOR_SHOT_HEIGHT || 2000 }px; overflow: hidden; }
 			#shelter-program-schedule .postbox-header { display: none !important; }
 		` } ).catch( () => {} );
 		await page.waitForTimeout( 400 );
@@ -158,14 +194,19 @@ async function go( page, url, settle = '#wpbody-content' ) {
 	// page shrinks into illegibility. The cards are the actual subjects.
 	const generate = `${ SITE }/wp-admin/edit.php?post_type=tribe_events&page=shelter-events-generate`;
 	await go( page, generate );
+	// The first admin visit after activating The Events Calendar can land on
+	// its own welcome screen instead. One more visit gets the real page.
+	if ( ! ( await page.$( '.shelter-card' ) ) ) {
+		await go( page, generate );
+	}
 
-	// Active Programs + the generate form, without the long event table between
-	// them: cap the table's height rather than dropping it, so the shot still
-	// shows that generated events are listed here.
+	// Keep the long event table short: hide its rows after the eighth rather
+	// than capping its height, so the shot ends on a whole row instead of one
+	// sliced through the middle.
 	// nth-of-type counts every div sibling, and the admin notices shift the
 	// numbering, so index the .shelter-card handles directly instead.
 	await page.addStyleTag( { content: `
-		.shelter-card table { max-height: 360px; overflow: hidden; display: block; }
+		.shelter-card table tbody tr:nth-child(n+9) { display: none; }
 	` } ).catch( () => {} );
 	const cards = await page.$$( '.shelter-card' );
 	const card = async ( i, file ) => {
@@ -180,8 +221,9 @@ async function go( page, url, settle = '#wpbody-content' ) {
 	};
 	await card( 0, 'programs-overview.png' );
 	await card( 1, 'upcoming-events.png' );
-	await shot( page, 'form:has(#shelter_generate_nonce)', 'generate-form.png' );
-	await shot( page, 'form:has(#shelter_blackout_nonce)', 'blackout-dates.png' );
+	// Whole cards, so the heading and the next automatic run are included.
+	await shot( page, '.shelter-card:has(#shelter_generate_nonce)', 'generate-form.png' );
+	await shot( page, '.shelter-card:has(#shelter_blackout_nonce)', 'blackout-dates.png' );
 
 	// --- 4. the generated events in The Events Calendar's own list -------------
 	// post_status=publish so drafts do not appear, and a wider viewport so the
@@ -200,9 +242,36 @@ async function go( page, url, settle = '#wpbody-content' ) {
 	// captures the whole element, and a max-height makes the element itself
 	// short rather than slicing the image.
 	await go( page, `${ SITE }/wp-admin/edit.php?post_type=tribe_events&page=shelter-events-help` );
-	await page.addStyleTag( { content: `
-		#wpbody-content { max-height: 1500px; overflow: hidden; }
-	` } ).catch( () => {} );
+	// Move the cut up to the top of any line it would slice through, so the
+	// shot ends between two lines of text rather than across one.
+	await page.evaluate( ( limit ) => {
+		const body = document.querySelector( '#wpbody-content' );
+		if ( ! body ) {
+			return;
+		}
+		const top = body.getBoundingClientRect().top;
+		const lines = [ ...body.querySelectorAll( 'h1, h2, h3, h4, h5, p, li, dt, dd, pre, tr' ) ];
+		let cut = limit;
+		for ( let moved = true; moved; ) {
+			moved = false;
+			for ( const el of lines ) {
+				const r = el.getBoundingClientRect();
+				// A list item holding a nested list can straddle the cut while
+				// its own text sits well above it: only the leaves count.
+				if ( el.querySelector( 'p, li, dt, dd, pre, tr' ) ) {
+					continue;
+				}
+				if ( r.top - top < cut && r.bottom - top > cut ) {
+					cut = Math.floor( r.top - top ) - 4;
+					moved = true;
+				}
+			}
+		}
+		// border-box, or wp-admin's 65px bottom padding shows below the cut.
+		body.style.boxSizing = 'border-box';
+		body.style.maxHeight = `${ cut }px`;
+		body.style.overflow = 'hidden';
+	}, 1560 );
 	await shot( page, '#wpbody-content', 'staff-guide.png' );
 
 	// --- 6. the block on the front end -----------------------------------------
@@ -212,12 +281,30 @@ async function go( page, url, settle = '#wpbody-content' ) {
 		viewport: { width: 1280, height: 1000 },
 		deviceScaleFactor: 2,
 	} );
+	await fence( visitor );
 	const pub = await visitor.newPage();
 	await pub.goto( `${ SITE }/${ BLOCK_PAGE }/`, { waitUntil: 'load', timeout: 60000 } ).catch( () => {} );
 	await pub.waitForTimeout( 1200 );
 	// Target the block itself, not the page: the surrounding theme header and
 	// footer are this dev site's, not the plugin's.
 	await shot( pub, '.shelter-event-list', 'event-list-block.png' );
+
+	// --- 7. a single event page, with its program's details ---------------------
+	// The first event in the block whose title starts with EVENT_TITLE; the
+	// program should have several details set, so the list has something to show.
+	const EVENT_TITLE = process.env.WP_EVENT_TITLE || 'Weekend Adoption Event';
+	const href = await pub.evaluate( ( title ) => {
+		const a = [ ...document.querySelectorAll( '.shelter-event-item__title a' ) ]
+			.find( ( e ) => ( e.textContent || '' ).trim().startsWith( title ) );
+		return a ? a.href : null;
+	}, EVENT_TITLE );
+	if ( href ) {
+		await pub.goto( href, { waitUntil: 'load', timeout: 60000 } ).catch( () => {} );
+		await pub.waitForTimeout( 1200 );
+		await shot( pub, process.env.WP_EVENT_SELECTOR || '#tribe-events-content, .tribe-events-single, main', 'event-page.png' );
+	} else {
+		console.warn( `  SKIP  event-page.png — no "${ EVENT_TITLE }" event in the block` );
+	}
 
 	await browser.close();
 	console.log( `\nDrafts in ${ OUT }/ — review, then copy the keepers into` );
