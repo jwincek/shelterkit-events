@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 232 tests covering generation dates and blackouts, the sample
+- A test suite: 233 tests covering generation dates and blackouts, the sample
   import's idempotency, event tags and categories, replacement events,
   cancelled events, trashing and restoring a program's events, deleted
   events, event times and time zones, ability registration, REST authorisation, program
@@ -175,6 +175,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Shelter_Events_Details`. An empty value, a cleared one and a "no" all
   count as not set, and a contact address that is not a valid email is left
   out rather than linked.
+- **The Facebook page URL is shown** (#24). Like #9's details, it was saved on
+  every program and copied onto every event, and nothing read it. It is now
+  one of the program details: a "Facebook page" link in the block and on the
+  single event page, and `facebook_url` from `GET /programs`, `GET /upcoming`
+  and the `list-programs` ability. A value that is not an http(s) address is
+  left out rather than linked.
 - **Program fields are now registered meta** (#3), so every write is
   sanitised, not only the program form's. Before, an array written to a
   program's blackout dates by anything else (an importer, WP-CLI, another

@@ -117,7 +117,7 @@ function Edit( { attributes, setAttributes } ) {
 				el( ToggleControl, {
 					label: __( 'Show Program Details', 'shelterkit-events' ),
 					help: __(
-						'Appointment, age restriction, capacity and contact email, where the program sets them.',
+						'Appointment, age restriction, capacity, contact email and Facebook page, where the program sets them.',
 						'shelterkit-events'
 					),
 					checked: showDetails,

@@ -46,7 +46,7 @@ This section is written for non-technical shelter staff who manage the event cal
 - **Facebook Page URL** — Stored as metadata on each event. Useful for linking to a Facebook group or event page for the program.
 
 **Pricing & Logistics**
-- Set the cost (enter 0 for free events), capacity, age restriction, contact email, and whether appointments are required.
+- Set the cost (enter 0 for free events), capacity, age restriction, contact email, and whether appointments are required. These, and the Facebook Page URL, are shown to visitors with each event (the event list block's **Show Program Details** option, and each event's own page).
 - Check **Variable pricing** if the program has multiple price points (e.g. admission + per-card fees). This displays "Varies" instead of a fixed amount on the calendar.
 
 **Event Display**
