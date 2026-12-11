@@ -239,9 +239,9 @@ class Shelter_Events_Admin {
 			return $actions;
 		}
 
-		// Only future events.
-		$start = get_post_meta( $post->ID, '_EventStartDate', true );
-		if ( $start && strtotime( $start ) < time() ) {
+		// Only events that haven't started, judged in the event's time zone.
+		$start = \Shelter_Events\Core\Event_Generator::get_event_start( $post->ID );
+		if ( $start && $start->getTimestamp() < time() ) {
 			return $actions;
 		}
 

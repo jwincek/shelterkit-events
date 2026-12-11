@@ -59,7 +59,7 @@ final class Program_CPT {
 		),
 		'timezone'             => array(
 			'type'    => 'string',
-			'default' => 'America/New_York',
+			'default' => '', // The site's time zone.
 			'label'   => 'Timezone',
 		),
 		'venue_name'           => array(
@@ -349,6 +349,12 @@ final class Program_CPT {
 			return in_array( $value, array( 'yes', 'on', '1', 1, true ), true ) ? 'yes' : 'no';
 		}
 
+		if ( 'timezone' === $field ) {
+			// A time zone identifier, or empty for the site's time zone.
+			$value = is_string( $value ) ? trim( $value ) : '';
+			return in_array( $value, timezone_identifiers_list(), true ) ? $value : '';
+		}
+
 		if ( 'blackout_dates' === $field ) {
 			if ( is_array( $value ) ) {
 				$value = implode( "\n", array_filter( $value, 'is_string' ) );
@@ -488,13 +494,23 @@ final class Program_CPT {
 						<label for="shelter_prog_end_time"><?php esc_html_e( 'End time', 'shelterkit-events' ); ?></label>
 						<input type="time" id="shelter_prog_end_time"
 							name="shelter_prog_end_time"
+							aria-describedby="shelter_prog_end_time_help"
 							value="<?php echo esc_attr( $meta['end_time'] ); ?>" />
+						<p class="description" id="shelter_prog_end_time_help">
+							<?php esc_html_e( 'If this is earlier than the start time, each event ends the next day.', 'shelterkit-events' ); ?>
+						</p>
 					</div>
 				</div>
 
 				<div class="shelter-metabox__field">
 					<label for="shelter_prog_timezone"><?php esc_html_e( 'Timezone', 'shelterkit-events' ); ?></label>
 					<select id="shelter_prog_timezone" name="shelter_prog_timezone">
+						<option value="" <?php selected( $meta['timezone'], '' ); ?>>
+							<?php
+							/* translators: %s: the site's time zone, e.g. America/Chicago. */
+							echo esc_html( sprintf( __( 'Site time zone (%s)', 'shelterkit-events' ), wp_timezone_string() ) );
+							?>
+						</option>
 						<?php
 						$timezones = timezone_identifiers_list();
 						foreach ( $timezones as $tz ) :

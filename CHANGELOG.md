@@ -34,8 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 140 tests covering generation dates and blackouts, the sample
-  import's idempotency, event tags and categories, ability registration, REST authorisation, program
+- A test suite: 151 tests covering generation dates and blackouts, the sample
+  import's idempotency, event tags and categories, event times and time zones, ability registration, REST authorisation, program
   field sanitising and visibility, the program details shown to visitors,
   activation side effects, and a guard that the bundled sample data stays
   fictional. CI runs both suites on WordPress 6.9, 7.1 and 7.2 under PHP 8.1,
@@ -76,6 +76,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   first. Events that already exist get their tags and categories the next
   time their program is saved. The unused `event_cat` entries are gone from
   the sample config.
+- **Event times in a program's own time zone, and past midnight** (#17).
+  Saving a program converted its events' times to UTC with the site's time
+  zone while storing the program's, so a program in another zone got UTC
+  times that disagreed with its local ones. The Events Calendar quietly
+  ignores such dates, so its own tables, which its lists read, kept the old
+  times and the event dropped off upcoming lists early. A program whose end
+  time was before its start time got events that ended before they began.
+  Both generation and sync now build each occurrence with
+  `Event_Generator::occurrence_times()`: local times, UTC and duration in the
+  program's zone, with an end at or before the start moved to the next day.
+  The Replace row action read an event's local start time as UTC and
+  disappeared hours early on sites west of UTC; event start times are now
+  read in the event's own zone. A program's time zone now defaults to the
+  site's (the form lists it first), where it was America/New_York for every
+  site, and the sample programs follow the site too. Programs that already
+  have a zone keep it, and only real time zones are accepted.
 - **The block editor could keep an old copy of its script after an update**
   (#25). WordPress versions a block script's URL from its `.asset.php`, ahead
   of `block.json`, and `editor.asset.php` held the literal `2.2.0` while
