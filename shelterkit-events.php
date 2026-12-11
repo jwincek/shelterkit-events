@@ -161,6 +161,9 @@ function shelter_events_init(): void {
 	// 7. Register blocks.
 	new Shelter_Events_Blocks();
 
+	// 7a. Appointment, age, capacity and contact on the single event page.
+	Shelter_Events_Details::init();
+
 	// 8. REST routes.
 	add_action( 'rest_api_init', array( 'Shelter_Events_REST', 'register_routes' ) );
 

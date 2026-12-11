@@ -34,14 +34,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `package.json`, `block.json` and the `.pot` all agree on the version.
 - `languages/shelterkit-events.pot` for translators.
 - A release workflow that publishes to WordPress.org on a version tag.
-- A test suite: 114 tests covering generation dates and blackouts, the sample
+- A test suite: 132 tests covering generation dates and blackouts, the sample
   import's idempotency, ability registration, REST authorisation, program
-  field sanitising and visibility, activation side effects, and a guard that
-  the bundled sample data stays fictional. CI runs both suites on WordPress
-  6.9, 7.1 and 7.2 under PHP 8.1, and on 7.2 under PHP 8.3; the release gate
-  runs them too. `bin/check-versions.sh` fails if the lowest and highest
-  WordPress versions CI tests stop matching the readme's "Requires at least"
-  and "Tested up to".
+  field sanitising and visibility, the program details shown to visitors,
+  activation side effects, and a guard that the bundled sample data stays
+  fictional. CI runs both suites on WordPress 6.9, 7.1 and 7.2 under PHP 8.1,
+  and on 7.2 under PHP 8.3; the release gate runs them too.
+  `bin/check-versions.sh` fails if the lowest and highest WordPress versions
+  CI tests stop matching the readme's "Requires at least" and "Tested up to".
 
 ### Fixed
 
@@ -63,6 +63,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it was later moved to another day, so nothing is generated twice. The
   `_shelter_program` meta, which every event carried and nothing read, is no
   longer written, and the update deletes it.
+- **Appointment, age restriction, capacity and contact email are shown**
+  (#9). Staff could set them on a program, generation and sync copied them
+  onto every event, and nothing displayed them. They now appear in the Shelter
+  Event List block, behind a new "Show Program Details" toggle (`showDetails`,
+  on by default), and after the description on the single event page, in both
+  The Events Calendar's classic and block templates. `GET /programs`,
+  `GET /upcoming` and the `list-programs` ability return them as
+  `requires_appointment` (boolean), `age_restriction`, `capacity` and
+  `contact_email`. Values are read through one class,
+  `Shelter_Events_Details`. An empty value, a cleared one and a "no" all
+  count as not set, and a contact address that is not a valid email is left
+  out rather than linked.
 - **Program fields are now registered meta** (#3), so every write is
   sanitised, not only the program form's. Before, an array written to a
   program's blackout dates by anything else (an importer, WP-CLI, another
