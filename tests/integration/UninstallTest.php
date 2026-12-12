@@ -43,6 +43,18 @@ final class UninstallTest extends EventsTestCase {
 		}
 	}
 
+	public function test_opting_in_removes_every_plugin_option(): void {
+		global $wpdb;
+		update_option( Shelter_Events_Admin::DELETE_DATA_OPTION, true );
+		update_option( Taxonomy_Registry::REWRITE_OPTION, Taxonomy_Registry::REWRITE_VERSION );
+
+		$this->run_uninstall();
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- asserting on raw option rows.
+		$left = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'shelter_events_' ) . '%' ) );
+		$this->assertSame( array(), $left );
+	}
+
 	public function test_opting_in_removes_the_category_hierarchy_cache(): void {
 		update_option( Shelter_Events_Admin::DELETE_DATA_OPTION, true );
 		$parent = wp_insert_term( 'Uninstall Parent', self::TAXONOMY );
