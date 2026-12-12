@@ -103,7 +103,7 @@ final class ActivationTest extends EventsTestCase {
 
 	/**
 	 * Runs the taxonomy registry's init work on its own, the way every request
-	 * does. Until 2.3.0 that created five default categories, and re-created
+	 * does. Through 2.3.0 that created five default categories, and re-created
 	 * any that had been deleted (#43). The suite's own bootstrap request is no
 	 * evidence either way: the test library deletes every term after each
 	 * test class.

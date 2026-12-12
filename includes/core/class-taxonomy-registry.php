@@ -35,7 +35,7 @@ final class Taxonomy_Registry {
 	 * Hook taxonomy registration and the rewrite rebuild into init.
 	 *
 	 * No terms are created here. Program categories come from staff, or from
-	 * the sample import (Program_Importer). Until 2.3.0 the defaults were
+	 * the sample import (Program_Importer). Through 2.3.0 the defaults were
 	 * re-created on every request, so a deleted one came back (#43).
 	 */
 	public static function init(): void {

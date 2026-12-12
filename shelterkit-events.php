@@ -3,7 +3,7 @@
  * Plugin Name: ShelterKit Events
  * Plugin URI: https://github.com/jwincek/shelterkit-events
  * Description: Manages recurring shelter events (BINGO, clinics, etc.) as a custom post type with a staff-friendly UI, generating The Events Calendar events automatically via WP-Cron.
- * Version: 2.3.0
+ * Version: 2.3.1
  * Requires at least: 6.9
  * Requires PHP: 8.1
  * Requires Plugins: the-events-calendar
@@ -23,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // ── Plugin constants ──────────────────────────────────────────────────────────
-define( 'SHELTER_EVENTS_VERSION', '2.3.0' );
+define( 'SHELTER_EVENTS_VERSION', '2.3.1' );
 define( 'SHELTER_EVENTS_FILE', __FILE__ );
 define( 'SHELTER_EVENTS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SHELTER_EVENTS_URL', plugin_dir_url( __FILE__ ) );

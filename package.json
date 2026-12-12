@@ -1,6 +1,6 @@
 {
 	"name": "shelterkit-events",
-	"version": "2.3.0",
+	"version": "2.3.1",
 	"description": "Staff-friendly recurring events for The Events Calendar.",
 	"private": true,
 	"scripts": {

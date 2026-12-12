@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"version": "2.3.0",
+	"version": "2.3.1",
 	"description": "Optional sample programs, imported only when an administrator clicks \"Import sample programs\" on the Generate Events screen. Nothing here is created automatically. The shelter_program CPT is the source of truth once programs exist; this file is example data illustrating the shape of a program definition.",
 
 	"programs": {
