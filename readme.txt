@@ -3,7 +3,7 @@ Contributors: jeromewincek
 Tags: events, recurring-events, animal-shelter, nonprofit, calendar
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 2.3.0
+Stable tag: 2.3.1
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -82,6 +82,11 @@ By default your programs, generated events, and settings are all preserved. If y
 
 == Changelog ==
 
+= 2.3.1 =
+* Changed: program categories no longer have public pages. Their /shelter-program/ archives repeated The Events Calendar's category pages and were offered to search engines. Program categories stay in the admin and the editor, and the old addresses stop working after you update.
+* Changed: a fresh install no longer gets five program categories. Importing the sample programs creates the two they use. Existing categories are kept.
+* Fixed: a deleted default program category, or one renamed in both name and slug, came back on the next page load.
+
 = 2.3.0 =
 * Renamed to ShelterKit Events, alongside ShelterKit Pets and ShelterKit Donations. Existing programs, events, settings and placed blocks are unaffected — no stored data changes name.
 * Changed: activation no longer creates any content. The bundled sample programs are imported only when you ask for them, from Events → Generate Events.
@@ -134,6 +139,9 @@ By default your programs, generated events, and settings are all preserved. If y
 * Initial release: config-driven programs, daily event generation, REST API, Gutenberg block.
 
 == Upgrade Notice ==
+
+= 2.3.1 =
+Program categories no longer have public /shelter-program/ pages, and a deleted default category no longer comes back. Your programs, events and categories are unchanged.
 
 = 2.3.0 =
 Now called ShelterKit Events; your programs, events, settings and blocks carry over. Activation no longer creates sample programs — import them from Events → Generate Events. Save each program once to give its upcoming events their tags and categories.
