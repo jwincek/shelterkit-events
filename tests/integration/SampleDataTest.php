@@ -141,4 +141,21 @@ final class SampleDataTest extends EventsTestCase {
 			}
 		}
 	}
+
+	/**
+	 * The importer names a category from its definition here; without one it
+	 * falls back to the bare slug, which is how sites got a lowercase
+	 * "fundraiser" before the definitions moved here (#43).
+	 */
+	public function test_sample_programs_reference_categories_that_exist(): void {
+		Config::init( SHELTER_EVENTS_DIR . 'config/' );
+		$programs   = Config::get_item( 'events', 'programs', array() );
+		$categories = Config::get_item( 'events', 'categories', array() );
+
+		foreach ( $programs as $slug => $program ) {
+			$this->assertNotEmpty( $program['category'] ?? '', sprintf( '"%s" has no category.', $slug ) );
+			$this->assertArrayHasKey( $program['category'], $categories, sprintf( '"%s" points at an undefined category "%s".', $slug, $program['category'] ) );
+			$this->assertNotEmpty( $categories[ $program['category'] ]['name'] ?? '' );
+		}
+	}
 }

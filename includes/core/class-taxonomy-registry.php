@@ -13,7 +13,7 @@ declare( strict_types=1 );
 namespace Shelter_Events\Core;
 
 /**
- * Registers config-defined taxonomies and seeds their default terms.
+ * Registers config-defined taxonomies.
  */
 final class Taxonomy_Registry {
 
@@ -32,11 +32,14 @@ final class Taxonomy_Registry {
 	public const REWRITE_VERSION = 1;
 
 	/**
-	 * Hook taxonomy registration, term seeding and the rewrite rebuild into init.
+	 * Hook taxonomy registration and the rewrite rebuild into init.
+	 *
+	 * No terms are created here. Program categories come from staff, or from
+	 * the sample import (Program_Importer). Until 2.3.0 the defaults were
+	 * re-created on every request, so a deleted one came back (#43).
 	 */
 	public static function init(): void {
 		add_action( 'init', array( __CLASS__, 'register_taxonomies' ), 11 );
-		add_action( 'init', array( __CLASS__, 'seed_default_terms' ), 12 );
 		add_action( 'init', array( __CLASS__, 'maybe_flush_rewrite_rules' ), 13 );
 	}
 
@@ -83,34 +86,6 @@ final class Taxonomy_Registry {
 				$definition['post_types'],
 				$definition['args']
 			);
-		}
-	}
-
-	/**
-	 * Insert the default terms declared in taxonomies.json, skipping existing ones.
-	 */
-	public static function seed_default_terms(): void {
-		$taxonomies = Config::get_item( 'taxonomies', 'taxonomies', array() );
-
-		foreach ( $taxonomies as $slug => $definition ) {
-			if ( empty( $definition['default_terms'] ) ) {
-				continue;
-			}
-
-			foreach ( $definition['default_terms'] as $term_def ) {
-				if ( term_exists( $term_def['slug'], $slug ) ) {
-					continue;
-				}
-
-				wp_insert_term(
-					$term_def['name'],
-					$slug,
-					array(
-						'slug'        => $term_def['slug'],
-						'description' => $term_def['description'] ?? '',
-					)
-				);
-			}
 		}
 	}
 }

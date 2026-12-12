@@ -53,6 +53,7 @@ final class Program_Importer {
 		$programs = $config['programs'] ?? array();
 		$venues   = $config['venues'] ?? array();
 		$orgs     = $config['organizers'] ?? array();
+		$cats     = $config['categories'] ?? array();
 		$created  = 0;
 
 		if ( empty( $programs ) ) {
@@ -146,9 +147,8 @@ final class Program_Importer {
 				update_post_meta( $post_id, '_shelter_prog_' . $field, $value );
 			}
 
-			// Assign taxonomy term if category is defined.
-			if ( ! empty( $program['category'] ) && taxonomy_exists( 'shelter_program_cat' ) ) {
-				wp_set_object_terms( $post_id, $program['category'], 'shelter_program_cat' );
+			if ( ! empty( $program['category'] ) ) {
+				self::assign_category( $post_id, (string) $program['category'], $cats );
 			}
 
 			/**
@@ -166,6 +166,54 @@ final class Program_Importer {
 		update_option( self::IMPORTED_FLAG, true );
 
 		return $created;
+	}
+
+	/**
+	 * Give an imported program its category, creating the category if needed.
+	 *
+	 * This is the only place the plugin creates a program category (#43). A
+	 * fresh install has none until an administrator imports the samples, and
+	 * a category staff delete or rename stays that way. An existing category
+	 * is reused as it stands, matched by slug and then by name.
+	 *
+	 * @param int                                 $post_id     Program post ID.
+	 * @param string                              $slug        Category slug from the sample program.
+	 * @param array<string, array<string, mixed>> $definitions Sample categories from config/events.json, keyed by slug.
+	 */
+	private static function assign_category( int $post_id, string $slug, array $definitions ): void {
+		$slug = sanitize_title( $slug );
+		if ( '' === $slug || ! taxonomy_exists( 'shelter_program_cat' ) ) {
+			return;
+		}
+
+		$definition = $definitions[ $slug ] ?? array();
+		$name       = (string) ( $definition['name'] ?? $slug );
+
+		// By slug, then by name: WordPress lets a second category take an
+		// existing name as long as its slug is new, so check the name here.
+		$term = get_term_by( 'slug', $slug, 'shelter_program_cat' );
+		if ( ! $term instanceof \WP_Term ) {
+			$term = get_term_by( 'name', $name, 'shelter_program_cat' );
+		}
+
+		if ( $term instanceof \WP_Term ) {
+			$term_id = (int) $term->term_id;
+		} else {
+			$created = wp_insert_term(
+				$name,
+				'shelter_program_cat',
+				array(
+					'slug'        => $slug,
+					'description' => (string) ( $definition['description'] ?? '' ),
+				)
+			);
+			if ( is_wp_error( $created ) ) {
+				return;
+			}
+			$term_id = (int) $created['term_id'];
+		}
+
+		wp_set_object_terms( $post_id, array( $term_id ), 'shelter_program_cat' );
 	}
 
 	/**

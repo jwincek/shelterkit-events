@@ -14,10 +14,13 @@ declare( strict_types=1 );
 
 namespace Shelter_Events\Tests\Integration;
 
+use Shelter_Events\Core\Config;
 use Shelter_Events\Core\Program_CPT;
 use Shelter_Events\Core\Program_Importer;
 
 final class SampleImportTest extends EventsTestCase {
+
+	private const TAXONOMY = 'shelter_program_cat';
 
 	public function set_up(): void {
 		parent::set_up();
@@ -116,5 +119,125 @@ final class SampleImportTest extends EventsTestCase {
 			$this->assertNotEmpty( $program['recurrence']['days'] );
 			$this->assertNotEmpty( $program['slug'] );
 		}
+	}
+
+	// ── Categories (#43) ─────────────────────────────────────────────────────
+
+	public function test_import_creates_the_categories_its_samples_use(): void {
+		Program_Importer::import_from_config();
+
+		foreach ( $this->sample_programs() as $slug => $program ) {
+			$definition = $this->sample_categories()[ $program['category'] ];
+			$term       = get_term_by( 'slug', $program['category'], self::TAXONOMY );
+
+			$this->assertInstanceOf( \WP_Term::class, $term, "No category for {$slug}." );
+			$this->assertSame( $definition['name'], $term->name );
+			$this->assertSame( $definition['description'], $term->description );
+			$this->assertSame( array( $term->term_id ), wp_get_object_terms( $this->program_id( $slug ), self::TAXONOMY, array( 'fields' => 'ids' ) ) );
+		}
+	}
+
+	public function test_import_creates_no_other_categories(): void {
+		Program_Importer::import_from_config();
+
+		$used = array_unique( array_column( $this->sample_programs(), 'category' ) );
+		$this->assertEqualsCanonicalizing( $used, $this->category_slugs() );
+	}
+
+	public function test_an_existing_category_is_reused_as_it_stands(): void {
+		$existing = self::factory()->term->create(
+			array(
+				'taxonomy' => self::TAXONOMY,
+				'name'     => 'Fund Drives',
+				'slug'     => 'fundraiser',
+			)
+		);
+
+		Program_Importer::import_from_config();
+
+		$this->assertSame( 'Fund Drives', get_term( $existing )->name, 'The import renamed a category staff named.' );
+		$this->assertSame( 1, count( array_keys( $this->category_slugs(), 'fundraiser', true ) ) );
+		$this->assertSame( array( $existing ), wp_get_object_terms( $this->program_id( 'bingo-night' ), self::TAXONOMY, array( 'fields' => 'ids' ) ) );
+	}
+
+	public function test_a_category_with_the_same_name_is_reused(): void {
+		$existing = self::factory()->term->create(
+			array(
+				'taxonomy' => self::TAXONOMY,
+				'name'     => 'Clinic',
+				'slug'     => 'vet-clinic',
+			)
+		);
+
+		Program_Importer::import_from_config();
+
+		$this->assertNotContains( 'clinic', $this->category_slugs(), 'The import added a second "Clinic".' );
+		$this->assertSame( array( $existing ), wp_get_object_terms( $this->program_id( 'feline-spay-neuter' ), self::TAXONOMY, array( 'fields' => 'ids' ) ) );
+	}
+
+	public function test_importing_again_reuses_the_categories(): void {
+		Program_Importer::import_from_config();
+		$before = $this->category_slugs();
+		foreach ( array_keys( $this->sample_programs() ) as $slug ) {
+			wp_trash_post( $this->program_id( $slug ) );
+		}
+
+		$this->assertGreaterThan( 0, Program_Importer::import_from_config() );
+
+		$this->assertEqualsCanonicalizing( $before, $this->category_slugs() );
+	}
+
+	// ── Helpers ──────────────────────────────────────────────────────────────
+
+	/**
+	 * The sample programs, keyed by slug.
+	 *
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function sample_programs(): array {
+		return Config::get_item( 'events', 'programs', array() );
+	}
+
+	/**
+	 * The sample categories, keyed by slug.
+	 *
+	 * @return array<string, array<string, string>>
+	 */
+	private function sample_categories(): array {
+		return Config::get_item( 'events', 'categories', array() );
+	}
+
+	/**
+	 * The ID of the newest program with a slug, in any status but trash.
+	 *
+	 * @param string $slug Program slug.
+	 */
+	private function program_id( string $slug ): int {
+		$ids = get_posts(
+			array(
+				'post_type'   => Program_CPT::POST_TYPE,
+				'name'        => $slug,
+				'post_status' => 'any',
+				'numberposts' => 1,
+				'fields'      => 'ids',
+			)
+		);
+		$this->assertNotEmpty( $ids, "No program {$slug}." );
+		return (int) $ids[0];
+	}
+
+	/**
+	 * Slugs of every program category, used or not.
+	 *
+	 * @return string[]
+	 */
+	private function category_slugs(): array {
+		return get_terms(
+			array(
+				'taxonomy'   => self::TAXONOMY,
+				'hide_empty' => false,
+				'fields'     => 'slugs',
+			)
+		);
 	}
 }

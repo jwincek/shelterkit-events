@@ -14,8 +14,8 @@ This plugin is an independent extension. It is not affiliated with, endorsed by,
 
 1. Download or clone into `wp-content/plugins/shelterkit-events/`.
 2. Activate **The Events Calendar** first, then activate **ShelterKit Events**.
-3. Activation creates nothing — no programs and no events. Go to **Events → All Programs** to add your first program.
-4. If you would rather start from a worked example, **Events → Generate Events** offers **Import sample programs**, which creates two illustrative programs you can edit or delete.
+3. Activation creates nothing — no programs, no program categories and no events. Go to **Events → All Programs** to add your first program.
+4. If you would rather start from a worked example, **Events → Generate Events** offers **Import sample programs**, which creates two illustrative programs, and the two program categories they use (Fundraiser and Clinic), for you to edit or delete.
 5. **Events → Generate Events** is also where you generate events on demand, set blackout dates, and configure options.
 
 ---
@@ -201,7 +201,7 @@ Venue and organizer resolution uses `$wpdb` exact title queries against `wp_post
 
 `config/events.json` carries two illustrative programs which `Program_Importer` can turn into CPT posts. **This never runs on activation** — a plugin should not create content the user did not ask for. It runs only when an administrator presses **Import sample programs** on the Generate Events screen.
 
-The import is idempotent: a program whose slug already exists in any queryable status is skipped, so pressing the button twice creates nothing the second time. The option flag `shelter_events_programs_imported` records that an import has happened (installs upgraded from 2.2.0 and earlier have it set from the old activation-time import) but no longer gates it.
+The import is idempotent: a program whose slug already exists in any queryable status is skipped, so pressing the button twice creates nothing the second time. Each sample's program category is defined under `categories` in the same file. The import reuses a category with the same slug or name, and creates it otherwise; nothing else creates program categories. The option flag `shelter_events_programs_imported` records that an import has happened (installs upgraded from 2.2.0 and earlier have it set from the old activation-time import) but no longer gates it.
 
 Once programs exist the CPT is the live source of truth. The generation settings (lookahead weeks, dedup meta key) still come from JSON since they're infrastructure config.
 

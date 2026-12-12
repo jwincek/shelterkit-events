@@ -22,34 +22,7 @@
 				"show_admin_column": true,
 				"query_var": false,
 				"rewrite": false
-			},
-			"default_terms": [
-				{
-					"name": "Fundraiser",
-					"slug": "fundraiser",
-					"description": "Fundraising events like BINGO, galas, and auctions."
-				},
-				{
-					"name": "Clinic",
-					"slug": "clinic",
-					"description": "Veterinary clinics including spay/neuter, vaccinations, and wellness."
-				},
-				{
-					"name": "Adoption",
-					"slug": "adoption",
-					"description": "Adoption events and meet-and-greets."
-				},
-				{
-					"name": "Education",
-					"slug": "education",
-					"description": "Community education, workshops, and training."
-				},
-				{
-					"name": "Volunteer",
-					"slug": "volunteer",
-					"description": "Volunteer orientation and workdays."
-				}
-			]
+			}
 		}
 	}
 }
