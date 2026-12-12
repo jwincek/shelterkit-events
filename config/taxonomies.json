@@ -11,13 +11,17 @@
 					"edit_item": "Edit Category",
 					"search_items": "Search Categories"
 				},
-				"public": true,
+				"public": false,
+				"publicly_queryable": false,
+				"show_ui": true,
+				"show_in_menu": true,
+				"show_in_nav_menus": false,
+				"show_tagcloud": false,
 				"hierarchical": true,
 				"show_in_rest": true,
 				"show_admin_column": true,
-				"rewrite": {
-					"slug": "shelter-program"
-				}
+				"query_var": false,
+				"rewrite": false
 			},
 			"default_terms": [
 				{

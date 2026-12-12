@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Program categories no longer have public pages. Their archives at
+  `/shelter-program/<category>/` listed events, were offered to search engines
+  and sitemaps, and repeated The Events Calendar's category pages, where events
+  get the matching category. Program categories stay in the admin, the editor
+  and the REST API, and the stored rewrite rules are rebuilt once on update, so
+  the old addresses stop working (#42).
+
 ## [2.3.0] - 2026-12-11
 
 ### Changed
