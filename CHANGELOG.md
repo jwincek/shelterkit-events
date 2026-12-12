@@ -15,6 +15,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   get the matching category. Program categories stay in the admin, the editor
   and the REST API, and the stored rewrite rules are rebuilt once on update, so
   the old addresses stop working (#42).
+- A fresh install no longer gets five program categories (Fundraiser, Clinic,
+  Adoption, Education, Volunteer). Importing the sample programs creates the
+  two they use, with their names and descriptions, and reuses a category with
+  the same slug or name. Existing sites keep the categories they have (#43).
+
+### Fixed
+
+- A deleted default program category, or one renamed in both name and slug,
+  came back on the next page load, because the defaults were re-created on
+  every request (#43).
 
 ## [2.3.0] - 2026-12-11
 

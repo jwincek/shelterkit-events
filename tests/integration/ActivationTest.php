@@ -15,6 +15,7 @@ namespace Shelter_Events\Tests\Integration;
 
 use Shelter_Events\Core\Program_CPT;
 use Shelter_Events\Core\Program_Importer;
+use Shelter_Events\Core\Taxonomy_Registry;
 
 final class ActivationTest extends EventsTestCase {
 
@@ -97,6 +98,53 @@ final class ActivationTest extends EventsTestCase {
 		$this->assertFalse(
 			wp_next_scheduled( 'shelter_events_generate_recurring' ),
 			'A deactivated plugin must not leave a cron event behind.'
+		);
+	}
+
+	/**
+	 * Runs the taxonomy registry's init work on its own, the way every request
+	 * does. Until 2.3.0 that created five default categories, and re-created
+	 * any that had been deleted (#43). The suite's own bootstrap request is no
+	 * evidence either way: the test library deletes every term after each
+	 * test class.
+	 */
+	public function test_the_registrys_init_work_creates_no_program_categories(): void {
+		global $wp_filter;
+		$saved             = $wp_filter['init'] ?? null;
+		$wp_filter['init'] = new \WP_Hook(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- isolate the registry's init callbacks; restored below.
+
+		try {
+			Taxonomy_Registry::init();
+			do_action( 'init' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- re-running core's init for the registry's callbacks only.
+		} finally {
+			if ( null === $saved ) {
+				unset( $wp_filter['init'] );
+			} else {
+				$wp_filter['init'] = $saved; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restoring the hook saved above.
+			}
+		}
+
+		$terms = get_terms(
+			array(
+				'taxonomy'   => 'shelter_program_cat',
+				'hide_empty' => false,
+				'fields'     => 'slugs',
+			)
+		);
+		$this->assertSame( array(), $terms );
+	}
+
+	public function test_activation_creates_no_program_categories(): void {
+		$this->activate();
+
+		$this->assertSame(
+			0,
+			(int) wp_count_terms(
+				array(
+					'taxonomy' => 'shelter_program_cat',
+					'hide_empty' => false,
+				)
+			)
 		);
 	}
 

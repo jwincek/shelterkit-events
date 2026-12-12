@@ -53,6 +53,17 @@
 		}
 	},
 
+	"categories": {
+		"fundraiser": {
+			"name": "Fundraiser",
+			"description": "Fundraising events like BINGO, galas, and auctions."
+		},
+		"clinic": {
+			"name": "Clinic",
+			"description": "Veterinary clinics including spay/neuter, vaccinations, and wellness."
+		}
+	},
+
 	"venues": {
 		"community-hall": {
 			"venue": "Community Hall",
