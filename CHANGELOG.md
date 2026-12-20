@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The release steps are now shared with the other ShelterKit plugins, in
+  `release-plugin.yml` from jwincek/shelterkit-dev, which `release.yml` calls
+  at a pinned version after this plugin's own checks. The GitHub release is
+  now created before the WordPress.org deploy rather than after, and the
+  deploy publishes the built folder, the same files as the zip. A tag must be
+  on `main`, a failed release can be re-run from the Actions tab, and a pull
+  request that changes the release setup, the version or the changelog gets a
+  dry run that publishes nothing.
+
 ## [2.3.1] - 2026-12-11
 
 ### Changed
