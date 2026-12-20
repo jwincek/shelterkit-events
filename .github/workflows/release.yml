@@ -5,21 +5,50 @@ name: Release
 #
 #   git fetch origin && git tag v2.3.0 <merge commit> && git push origin v2.3.0
 #
-# The tag must match the version in the plugin header, and CHANGELOG.md must
-# have a section for it — the validate job enforces both before anything is
-# published.
+# The validate job below runs this plugin's own gates: the tag must match the
+# plugin header, CHANGELOG.md must have a section for it, and the suites must
+# pass. Publishing (tag checks, build, GitHub Release, WordPress.org deploy)
+# is shared with the other ShelterKit plugins, in jwincek/shelterkit-dev's
+# release-plugin.yml.
 on:
   push:
     tags:
       - 'v*'
 
+  # For a run that failed after the tag was already correct. Every step is
+  # safe to repeat.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build, attach and deploy again (e.g. v2.3.0)'
+        required: true
+        type: string
+
+  # A dry run of the publishing steps, publishing nothing, on any pull request
+  # that changes how the plugin is released, what version it says it is, or
+  # its release notes.
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .distignore
+      - CHANGELOG.md
+      - bin/build-dist.sh
+      - bin/check-screenshots.sh
+      - bin/check-versions.sh
+      - bin/release-notes.sh
+      - readme.txt
+      - shelterkit-events.php
+
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   validate:
     name: Validate release
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
 
     # A tag can be pushed at any commit, including one that never went through
     # pull-request CI, so the release gate runs the suites itself rather than
@@ -39,18 +68,21 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The tag being released, on a manual re-run as well.
+          ref: ${{ inputs.tag }}
 
       # Refuse to publish a tag whose version metadata disagrees with itself.
       # WordPress.org serves whatever `Stable tag` points at, so a mismatch
       # ships the wrong version with no error anywhere.
       - name: Check version consistency
-        run: bin/check-versions.sh "${GITHUB_REF_NAME}"
+        run: bin/check-versions.sh "$TAG"
 
       # The release notes are this version's CHANGELOG.md section. Without
       # one the script fails, so the release stops here, not after the zip
       # has been published with empty notes.
       - name: Release notes for this version
-        run: bin/release-notes.sh "${GITHUB_REF_NAME}" > /dev/null
+        run: bin/release-notes.sh "$TAG" > /dev/null
 
       # Pinned to the `Requires PHP` floor, not a newer PHP. Syntax that is
       # merely a type error on a newer runtime can be a *parse* error on the
@@ -93,75 +125,33 @@ jobs:
       - name: Screenshot captions match the screenshot files
         run: bin/check-screenshots.sh
 
-      - name: Build and verify the package
-        run: bin/build-dist.sh
+  dry-run:
+    name: Release dry run
+    if: github.event_name == 'pull_request'
+    # Pinned to jwincek/shelterkit-dev#1's commit until that is merged and
+    # tagged; then @v1.0.0.
+    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@9e94cddade42a31066c64ea85dcc92db923f8734
+    with:
+      slug: shelterkit-events
+      dry-run: true
+      pre-build-command: bin/check-versions.sh && bin/check-screenshots.sh
+      notes-command: bin/release-notes.sh "$TAG"
 
-  release:
-    name: Publish
+  publish:
+    name: Release
     needs: validate
-    runs-on: ubuntu-latest
-    # Evaluated at job level so the deploy step's `if` can read it reliably.
-    env:
-      HAS_SVN_CREDENTIALS: ${{ secrets.SVN_USERNAME != '' }}
-    steps:
-      - uses: actions/checkout@v7
-
-      # Git tags are v-prefixed (v2.3.0) but WordPress.org versions are not.
-      # The deploy action below defaults VERSION to the raw tag name, which
-      # would create SVN tags/v2.3.0 while `Stable tag: 2.3.0` points at
-      # tags/2.3.0 — a mismatch that silently serves nothing. Strip the
-      # prefix once here and use it for both the zip and the SVN tag.
-      - name: Resolve plugin version from tag
-        id: ver
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-
-      # Build the runtime-only package. bin/build-dist.sh reads .distignore and
-      # fails on a leaked dev file or a missing runtime file, so this zip is
-      # exactly what the WordPress.org deploy publishes.
-      - name: Build distribution package
-        run: bin/build-dist.sh --zip
-
-      # Deploy to the WordPress.org SVN repository: commits the built files to
-      # trunk/ and tags/<version>/, and syncs .wordpress-org/ to assets/.
-      #
-      # NOTE: assets/ is a SIBLING of trunk/ in SVN, not a child. The action
-      # handles that; putting banners under trunk/assets/ would ship them to
-      # users and still leave the listing page blank.
-      #
-      # Skipped automatically until the SVN_USERNAME / SVN_PASSWORD repository
-      # secrets exist, so this workflow is safe to merge before the plugin is
-      # approved — tagging will still build and attach the zip below.
-      - name: Deploy to WordPress.org
-        if: env.HAS_SVN_CREDENTIALS == 'true'
-        uses: 10up/action-wordpress-plugin-deploy@stable
-        env:
-          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-          SLUG: shelterkit-events
-          ASSETS_DIR: .wordpress-org
-          # Without this the SVN tag would be the raw, v-prefixed git tag.
-          VERSION: ${{ steps.ver.outputs.version }}
-
-      # Attach the installable zip to the GitHub Release. The auto-generated
-      # "Source code" archives are the whole repo and are not meant to be
-      # installed, so the notes say which download to use, how to install it,
-      # what it requires, and what changed (bin/release-notes.sh).
-      - name: Publish GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PLUGIN_VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          NOTES="${RUNNER_TEMP}/release-notes.md"
-          ZIP="build/shelterkit-events-${PLUGIN_VERSION}.zip"
-          bin/release-notes.sh "${GITHUB_REF_NAME}" > "$NOTES"
-          # A re-run finds the release already published: refresh its zip
-          # and notes rather than failing.
-          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
-            gh release upload "${GITHUB_REF_NAME}" "$ZIP" --clobber
-            gh release edit "${GITHUB_REF_NAME}" --notes-file "$NOTES"
-          else
-            gh release create "${GITHUB_REF_NAME}" \
-              --title "${PLUGIN_VERSION}" \
-              --notes-file "$NOTES" \
-              "$ZIP"
-          fi
+    if: github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@9e94cddade42a31066c64ea85dcc92db923f8734
+    with:
+      slug: shelterkit-events
+      tag: ${{ inputs.tag }}
+      # Which download to use, how to install it, what it requires, and this
+      # version's CHANGELOG.md section.
+      notes-command: bin/release-notes.sh "$TAG"
+    # Until these exist the deploy is skipped and everything else still runs.
+    # They can only exist once the plugin is approved.
+    secrets:
+      SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+      SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}

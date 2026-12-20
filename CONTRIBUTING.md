@@ -152,8 +152,17 @@ took one commit.
 ## Releasing
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`. It repeats the CI
-gates, builds the package and deploys it to WordPress.org. Tag the commit on
+gates, then calls the release steps the ShelterKit plugins share,
+`release-plugin.yml` in [jwincek/shelterkit-dev](https://github.com/jwincek/shelterkit-dev),
+at the version `release.yml` pins. Those refuse a tag that isn't on `main`,
+build the package, create the GitHub release with the zip and this version's
+notes, and deploy the same files to WordPress.org last. Tag the commit on
 `origin/main` that the release PR merged as, never whatever a local checkout
-happens to have. The deploy is skipped until the `SVN_USERNAME` and
-`SVN_PASSWORD` repository secrets exist, which is only possible once the plugin
-is approved.
+happens to have; a tag anywhere else is refused. The deploy is skipped until
+the `SVN_USERNAME` and `SVN_PASSWORD` repository secrets exist, which is only
+possible once the plugin is approved.
+
+If a run fails after the tag is correct, re-run it from the Actions tab with
+the tag as input. A pull request that changes the release setup, the version
+or `CHANGELOG.md` (the release PR included) runs the checks, the build and the
+release notes as a dry run, publishing nothing.
