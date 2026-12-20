@@ -120,6 +120,26 @@ Checking the repository reports errors on development files users never
 receive, and misses whatever the packaging actually produced. Without
 `--slug`, Plugin Check takes the expected text domain from the folder name.
 
+## The shared scripts
+
+`bin/install-wp-tests.sh`, `bin/check-screenshots.sh` and
+`bin/sync-shelterkit-dev.sh` are copies of the scripts in
+[shelterkit-dev](https://github.com/jwincek/shelterkit-dev), taken from the
+release that `release.yml` pins. **Never edit them here**: change
+shelterkit-dev, tag a release, then sync it:
+
+```sh
+bin/sync-shelterkit-dev.sh vX.Y.Z   # take a release; moves the release.yml pins to it
+bin/sync-shelterkit-dev.sh          # after Dependabot moves the pins: copy what they name
+bin/sync-shelterkit-dev.sh --check  # what CI runs
+```
+
+The "Shared scripts match shelterkit-dev" CI job fails on an edited copy, a
+lost executable bit, or copies from a different release than the pins, so a
+Dependabot pull request that moves the pins needs the sync run on its branch.
+Each shared script starts with a notice saying where it lives; a script in
+`bin/` without that notice belongs to this plugin.
+
 ## What must not change
 
 These names are stored in the database or in post content, so renaming any of

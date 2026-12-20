@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on `main`, a failed release can be re-run from the Actions tab, and a pull
   request that changes the release setup, the version or the changelog gets a
   dry run that publishes nothing.
+- `bin/install-wp-tests.sh` and `bin/check-screenshots.sh` are now copies of
+  the scripts shared in jwincek/shelterkit-dev 1.1.0, made and checked by the
+  new `bin/sync-shelterkit-dev.sh` and a new CI job. The screenshot check now
+  also counts `.jpg`, `.jpeg` and `.gif` files, leaves translated screenshots
+  alone, and fails on two files for one number or an upper-case name. The
+  release workflow's pin moves to v1.1.0, which changes nothing in it.
 
 ## [2.3.1] - 2026-12-11
 

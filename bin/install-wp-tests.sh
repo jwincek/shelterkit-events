@@ -11,6 +11,10 @@
 #
 # db-host may be "host", "host:port", or "host:/path/to/mysqld.sock".
 # Honors WP_CORE_DIR / WP_TESTS_DIR env vars for install locations.
+#
+# Shared by the ShelterKit plugins. The canonical copy lives in
+# https://github.com/jwincek/shelterkit-dev; plugins carry the copy from the
+# release their workflows pin, unchanged. Change it there.
 ###############################################################################
 
 set -euo pipefail
