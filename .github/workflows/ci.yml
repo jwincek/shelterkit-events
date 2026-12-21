@@ -6,128 +6,56 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  # bin/install-wp-tests.sh, bin/check-screenshots.sh and
-  # bin/sync-shelterkit-dev.sh are copies from jwincek/shelterkit-dev, from the
-  # release that release.yml pins. Fail on any difference: a hand edit, a lost
-  # executable bit, or copies from a different release than the pins.
-  shared-scripts:
-    name: Shared scripts match shelterkit-dev
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: bin/sync-shelterkit-dev.sh --check
+  # The checks every ShelterKit plugin runs come from shelterkit-dev's
+  # ci-plugin.yml, at the release release.yml pins; bin/sync-shelterkit-dev.sh
+  # moves both pins. Its checks are named "Shared CI / ...":
+  #
+  # - the copies of shelterkit-dev's scripts match their release;
+  # - bin/versions.php check (its settings are in composer.json);
+  # - composer lint, and php -l on every PHP version from Requires PHP to the
+  #   newest;
+  # - PHPUnit, unit and integration, on Requires PHP with each WordPress
+  #   version below, and on the newest PHP with the newest WordPress;
+  # - the JavaScript and CSS lint;
+  # - the translation template matches the code;
+  # - the build, its zip as an artifact, and Plugin Check.
+  #
+  # wp-versions is also what bin/versions.php holds to "Requires at least" and
+  # "Tested up to".
+  shared:
+    name: Shared CI
+    permissions:
+      contents: read
+      pull-requests: write   # Plugin Check comments on the pull request
+    uses: jwincek/shelterkit-dev/.github/workflows/ci-plugin.yml@v1.4.0
+    with:
+      slug: shelterkit-events
+      wp-versions: '["6.9", "7.1", "7.2"]'
+      unit-command: composer test:unit
+      js-lint: true
+      pot-exclude: tests,vendor,node_modules,build,assets-src,screenshots-draft
+      plugin-check-ignore-warnings: true
 
-  php:
-    name: PHP Coding Standards
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.1'
-          tools: composer
-
-      - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist
-
-      - name: Run PHPCS
-        run: composer lint
-
-  js-css:
-    name: JS & CSS Lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint JS
-        run: npm run lint:js
-
-      - name: Lint CSS
-        run: npm run lint:css
-
-  tests:
-    name: PHPUnit (PHP ${{ matrix.php }}, WP ${{ matrix.wp }})
-    runs-on: ubuntu-latest
-
-    # Both ends of the supported WordPress range, because both are claims in
-    # readme.txt: "Requires at least" is the one that breaks real users if it
-    # is only asserted. bin/versions.php keeps the lowest and highest
-    # versions here in step with those headers. 7.1 runs too: it is the
-    # release before the ceiling, which many sites stay on for weeks.
-    #
-    # PHP 8.1 is the `Requires PHP` floor and is the version that matters:
-    # syntax that is merely a type error on a newer runtime can be a PARSE
-    # error on the floor, which kills the plugin at include time. One 8.3 job
-    # catches deprecations coming the other way.
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { php: '8.1', wp: '6.9' }
-          - { php: '8.1', wp: '7.1' }
-          - { php: '8.1', wp: '7.2' }
-          - { php: '8.3', wp: '7.2' }
-
-    services:
-      mysql:
-        image: mysql:8.0
-        env:
-          MYSQL_ROOT_PASSWORD: root
-        ports:
-          - 3306:3306
-        options: >-
-          --health-cmd="mysqladmin ping"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
-
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: ${{ matrix.php }}
-          extensions: mysqli
-          coverage: none
-          tools: composer
-
-      - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist
-
-      # The test library comes from the wordpress-develop repo, where `latest`
-      # is not a tag and returns a 404 — the version has to be explicit.
-      - name: Install the WordPress test library
-        run: bin/install-wp-tests.sh wordpress_test root root 127.0.0.1:3306 ${{ matrix.wp }}
-
-      - name: Unit suite
-        run: composer test:unit
-
-      - name: Integration suite
-        run: composer test:integration
+  # Events' own checks.
 
   tec:
     name: PHPUnit with The Events Calendar
     runs-on: ubuntu-latest
 
     # Everything that creates, queries or updates an event goes through The
-    # Events Calendar, which the matrix above stubs out. This job runs those
+    # Events Calendar, which the shared PHPUnit jobs stub out. This job runs those
     # paths against a real copy. Pinned, so a TEC release cannot turn a PR red
     # on its own; raise the pin deliberately, in its own PR. release.yml reads
-    # the pin from here. One job is enough: the matrix already covers the
-    # WordPress and PHP range.
+    # the pin from here. One job is enough: the shared PHPUnit jobs
+    # already cover the WordPress and PHP range.
     env:
       TEC_VERSION: '6.18.6'
 
@@ -171,105 +99,29 @@ jobs:
           TEC_DIR: /tmp/tec/the-events-calendar
         run: composer test:tec
 
-  plugin-check:
-    name: Plugin Check
-    runs-on: ubuntu-latest
-    # The action summarises its findings as a pull-request comment, which needs
-    # write access to issues; without it the job still passes but logs a
-    # "Resource not accessible by integration" annotation on every run.
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v7
-
-      # Check the BUILT output, not the repo. The repo carries dev files users
-      # never receive, so checking it reports errors that do not ship while
-      # missing whatever packaging actually produced. bin/build-dist.sh reads
-      # .distignore, so this is byte-for-byte what the WordPress.org deploy
-      # publishes.
-      - name: Build distribution copy
-        run: bin/build-dist.sh
-
-      # --slug matters: Plugin Check derives the expected text domain from the
-      # directory name, and CI clones into a folder named after the repository.
-      - name: Run Plugin Check
-        uses: WordPress/plugin-check-action@v1
-        with:
-          build-dir: ./build/shelterkit-events
-          slug: shelterkit-events
-          # Direct queries are confined to venue/organizer title lookups and
-          # uninstall cleanup, all prepared and annotated; those surface as
-          # warnings. Fail the job only on errors.
-          ignore-warnings: true
-
-  i18n:
-    name: Translation template up to date
+  # A release publishes its version's CHANGELOG.md section as the GitHub
+  # Release notes, and the release workflow refuses a version without one.
+  # Checking here fails a release PR that bumps the version but forgets the
+  # section, before anyone tags it. The notes are printed, so the log doubles
+  # as a preview of what the release will publish.
+  release-notes:
+    name: Release notes for the current version
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Setup PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          tools: wp-cli
-
-      # Regenerate the POT and compare it with the committed one. make-pot only
-      # scans source, so no WordPress or database is needed. The volatile
-      # header lines (timestamp, generator version, the version-derived
-      # Project-Id-Version) are ignored; everything else, string references
-      # included, must match, so a change that adds or moves a translatable
-      # string fails until languages/shelterkit-events.pot is regenerated.
-      #
-      # make-pot also warns, on stderr and still exiting 0, about strings
-      # translators cannot handle well, such as one string with two different
-      # translator comments. A warning fails the job, so it is fixed in the PR
-      # that adds it.
-      #
-      # This installs the current WP-CLI, whose POT layout differs from 2.x
-      # (sorted headers, more references). Regenerate with the same major
-      # version, not an older bundled one.
-      - name: Regenerate POT
-        run: |
-          wp i18n make-pot . /tmp/expected.pot --domain=shelterkit-events --exclude=tests,vendor,node_modules,build,assets-src,screenshots-draft 2> /tmp/make-pot.log || { cat /tmp/make-pot.log; exit 1; }
-          cat /tmp/make-pot.log
-          if grep -q '^Warning:' /tmp/make-pot.log; then
-            echo "::error file=languages/shelterkit-events.pot::make-pot warned (above). Give a string used with two meanings a context (_x), and each string one translator comment."
-            exit 1
-          fi
-
-      - name: Compare with committed POT
-        run: |
-          strip() { grep -vE '^"(POT-Creation-Date|X-Generator|Project-Id-Version):' "$1"; }
-          if ! diff <( strip languages/shelterkit-events.pot ) <( strip /tmp/expected.pot ); then
-            echo "::error file=languages/shelterkit-events.pot::POT is out of date. Run: wp i18n make-pot . languages/shelterkit-events.pot --domain=shelterkit-events --exclude=tests,vendor,node_modules,build,assets-src,screenshots-draft — then commit."
-            exit 1
-          fi
-          echo "POT is up to date."
-
-  versions:
-    name: Version consistency
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.1'
-          coverage: none
-
-      # WordPress.org serves whatever `Stable tag` points at, so a header/readme
-      # disagreement ships the wrong version with no error anywhere.
-      # bin/versions.php is shared from shelterkit-dev; its settings are in
-      # composer.json.
-      - name: Check version metadata
-        run: bin/versions.php check
-
-      # A release publishes its version's CHANGELOG.md section as the GitHub
-      # Release notes, and the release workflow refuses a version without
-      # one. Checking here fails a release PR that bumps the version but
-      # forgets the section, before anyone tags it. The notes are printed, so
-      # the log doubles as a preview of what the release will publish.
-      - name: Release notes for the current version
+      - name: Print the release notes
         run: bin/release-notes.sh
+
+  # Branch protection requires only this job. The shared checks' names follow
+  # Requires PHP and wp-versions, so requiring them by name would block every
+  # pull request the day either changes. A new job goes in needs.
+  ci-passed:
+    name: CI passed
+    if: always()
+    needs: [shared, tec, release-notes]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

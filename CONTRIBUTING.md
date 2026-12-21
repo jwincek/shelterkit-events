@@ -27,11 +27,13 @@ repository is what runs.
 
 ## Quality gates
 
-Run these before opening a pull request. CI runs every one of them, and
-branch protection requires them to pass:
+Run these before opening a pull request. CI runs every one of them, most
+through the workflow the ShelterKit plugins share from jwincek/shelterkit-dev,
+so their CI jobs are named "Shared CI / ...". Branch protection requires the
+"CI passed" job, which fails when any of them fails:
 
 ```sh
-bin/versions.php check  # version metadata agrees, and CI's WordPress matrix covers the readme's range
+bin/versions.php check  # version metadata agrees, and CI's wp-versions cover the readme's range
 composer lint           # WordPress coding standards
 npm run lint:js
 npm run lint:css
