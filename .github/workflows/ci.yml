@@ -63,7 +63,7 @@ jobs:
 
     # Both ends of the supported WordPress range, because both are claims in
     # readme.txt: "Requires at least" is the one that breaks real users if it
-    # is only asserted. bin/check-versions.sh keeps the lowest and highest
+    # is only asserted. bin/versions.php keeps the lowest and highest
     # versions here in step with those headers. 7.1 runs too: it is the
     # release before the ceiling, which many sites stay on for weeks.
     #
@@ -254,10 +254,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+
       # WordPress.org serves whatever `Stable tag` points at, so a header/readme
       # disagreement ships the wrong version with no error anywhere.
+      # bin/versions.php is shared from shelterkit-dev; its settings are in
+      # composer.json.
       - name: Check version metadata
-        run: bin/check-versions.sh
+        run: bin/versions.php check
 
       # A release publishes its version's CHANGELOG.md section as the GitHub
       # Release notes, and the release workflow refuses a version without

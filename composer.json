@@ -24,6 +24,11 @@
 		"test:integration": "phpunit -c phpunit-integration.xml.dist",
 		"test:tec": "phpunit -c phpunit-tec.xml.dist"
 	},
+	"extra": {
+		"shelterkit-dev": {
+			"block-versions": "plugin"
+		}
+	},
 	"config": {
 		"allow-plugins": {
 			"dealerdirect/phpcodesniffer-composer-installer": true

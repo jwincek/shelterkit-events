@@ -31,7 +31,7 @@ Run these before opening a pull request. CI runs every one of them, and
 branch protection requires them to pass:
 
 ```sh
-bin/check-versions.sh   # version metadata agrees, and CI's WordPress matrix covers the readme's range
+bin/versions.php check  # version metadata agrees, and CI's WordPress matrix covers the readme's range
 composer lint           # WordPress coding standards
 npm run lint:js
 npm run lint:css
@@ -122,7 +122,7 @@ receive, and misses whatever the packaging actually produced. Without
 
 ## The shared scripts
 
-`bin/install-wp-tests.sh`, `bin/check-screenshots.sh` and
+`bin/install-wp-tests.sh`, `bin/check-screenshots.sh`, `bin/versions.php` and
 `bin/sync-shelterkit-dev.sh` are copies of the scripts in
 [shelterkit-dev](https://github.com/jwincek/shelterkit-dev), taken from the
 release that `release.yml` pins. **Never edit them here**: change
@@ -170,6 +170,17 @@ follow the plugin's public name, which is why the rename to ShelterKit Events
 took one commit.
 
 ## Releasing
+
+The release pull request sets the version everywhere it is recorded, the block
+and `package.json` included, and turns `CHANGELOG.md`'s `## [Unreleased]` into
+the release:
+
+```sh
+bin/versions.php set X.Y.Z --dry-run   # what it would change
+bin/versions.php set X.Y.Z             # then add readme.txt's "= X.Y.Z =" section
+```
+
+Regenerate the `.pot` too if any strings changed.
 
 Pushing a `v*` tag runs `.github/workflows/release.yml`. It repeats the CI
 gates, then calls the release steps the ShelterKit plugins share,

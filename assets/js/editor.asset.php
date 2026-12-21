@@ -9,7 +9,7 @@
  * Its version is the one WordPress puts on the script URL, ahead of
  * block.json's. A literal here went stale once (#25): editor.js changed while
  * this stayed at 2.2.0, so browsers kept the old script. The plugin version
- * changes with every release, and bin/check-versions.sh fails on a literal.
+ * changes with every release, and bin/versions.php fails on a literal.
  *
  * @package Shelter_Events
  */
