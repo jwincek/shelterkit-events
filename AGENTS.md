@@ -57,6 +57,11 @@ prepare both, and don't merge.
 - **Add an entry under `## [Unreleased]` in [CHANGELOG.md](CHANGELOG.md)** for
   anything a site, a developer or a contributor would notice. A change only
   to docs needs none.
+- **Put every `@` word in backticks** in commit messages, pull request
+  descriptions, issues, comments and release notes, which
+  `bin/release-notes.sh` takes from CHANGELOG.md. That includes docblock tags
+  such as `@since` and `@param`. GitHub links a bare one to the account of
+  that name, and in a pull request, issue or comment notifies that person.
 
 ## This repository is public
 
