@@ -29,6 +29,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   also counts `.jpg`, `.jpeg` and `.gif` files, leaves translated screenshots
   alone, and fails on two files for one number or an upper-case name. The
   release workflow's pin moves to v1.1.0, which changes nothing in it.
+- `bin/build-dist.sh` is now the build script shared in jwincek/shelterkit-dev
+  v1.3.0. It builds the same files as before. Instead of looking for known
+  development files, it fails on any top-level file or folder that
+  `build-allow` in `composer.json` doesn't list. It also fails on a file git
+  doesn't track or a PHP file without a direct-access guard, and lists every
+  problem at once. The required files move to `build-require`. The release
+  workflow's pin moves to v1.3.0.
+
+### Fixed
+
+- **Every PHP file refuses to run when requested directly.** 16 files that
+  only declare a class had no `defined( 'ABSPATH' ) || exit;` guard.
+  WordPress.org's review asks for it in every file, and the build now fails
+  without one. The unit suite's bootstrap defines `ABSPATH`, because without
+  it the first guarded file would end the run with no tests and exit code 0.
 
 ## [2.3.1] - 2026-12-11
 

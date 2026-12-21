@@ -13,6 +13,8 @@ declare( strict_types=1 );
 
 namespace Shelter_Events\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Loads and caches JSON config files from the plugin's config/ directory.
  */

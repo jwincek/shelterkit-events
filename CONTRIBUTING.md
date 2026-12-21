@@ -122,9 +122,9 @@ receive, and misses whatever the packaging actually produced. Without
 
 ## The shared scripts
 
-`bin/install-wp-tests.sh`, `bin/check-screenshots.sh`, `bin/versions.php` and
-`bin/sync-shelterkit-dev.sh` are copies of the scripts in
-[shelterkit-dev](https://github.com/jwincek/shelterkit-dev), taken from the
+`bin/install-wp-tests.sh`, `bin/check-screenshots.sh`, `bin/versions.php`,
+`bin/build-dist.sh` and `bin/sync-shelterkit-dev.sh` are copies of the scripts
+in [shelterkit-dev](https://github.com/jwincek/shelterkit-dev), taken from the
 release that `release.yml` pins. **Never edit them here**: change
 shelterkit-dev, tag a release, then sync it:
 
@@ -139,6 +139,15 @@ lost executable bit, or copies from a different release than the pins, so a
 Dependabot pull request that moves the pins needs the sync run on its branch.
 Each shared script starts with a notice saying where it lives; a script in
 `bin/` without that notice belongs to this plugin.
+
+`bin/build-dist.sh` reads its settings from `extra.shelterkit-dev` in
+`composer.json`: `build-allow` lists the top-level files and folders the
+package may contain, and `build-require` the paths it must contain. `README.md`
+is in both because the Help page renders it. A new top-level runtime folder
+needs adding to `build-allow`, or the build fails. The build also fails on a PHP
+file that doesn't start with `defined( 'ABSPATH' ) || exit;`, after any
+`namespace` line; `tests/bootstrap.php` defines `ABSPATH` so the unit suite can
+load those files.
 
 ## What must not change
 

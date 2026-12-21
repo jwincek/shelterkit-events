@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Shelter_Events\Abilities;
 
+defined( 'ABSPATH' ) || exit;
+
 use Shelter_Events\Core\Config;
 use Shelter_Events\Core\Event_Generator;
 use Shelter_Events\Core\Program_CPT;

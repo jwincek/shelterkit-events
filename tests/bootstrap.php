@@ -18,6 +18,11 @@ declare( strict_types=1 );
 
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';
 
+// Every class file starts with a `defined( 'ABSPATH' ) || exit;` guard, so
+// without this the first require below would end the run, with exit code 0 and
+// no tests. WordPress defines ABSPATH itself in the integration and tec suites.
+defined( 'ABSPATH' ) || define( 'ABSPATH', dirname( __DIR__ ) . '/' );
+
 // SHELTER_EVENTS_DIR is normally defined by the main plugin file. Some class
 // files reference it inside methods the unit suite does not call, but defining
 // it keeps a stray reference from fatalling.

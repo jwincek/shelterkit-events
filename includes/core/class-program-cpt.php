@@ -17,6 +17,8 @@ declare( strict_types=1 );
 
 namespace Shelter_Events\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Registers the shelter_program CPT, its metabox, save handling, and admin columns.
  */

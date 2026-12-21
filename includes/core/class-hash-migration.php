@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Shelter_Events\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Rewrites slug-keyed dedup hashes as program-ID-keyed ones (#8).
  *

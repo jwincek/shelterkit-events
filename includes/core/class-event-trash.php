@@ -11,6 +11,8 @@ declare( strict_types=1 );
 
 namespace Shelter_Events\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Moves a program's future events to the trash, and back (#11, #18).
  *
