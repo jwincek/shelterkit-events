@@ -34,7 +34,7 @@ on:
       - CHANGELOG.md
       - bin/build-dist.sh
       - bin/check-screenshots.sh
-      - bin/check-versions.sh
+      - bin/versions.php
       - bin/release-notes.sh
       - readme.txt
       - shelterkit-events.php
@@ -72,12 +72,6 @@ jobs:
           # The tag being released, on a manual re-run as well.
           ref: ${{ inputs.tag }}
 
-      # Refuse to publish a tag whose version metadata disagrees with itself.
-      # WordPress.org serves whatever `Stable tag` points at, so a mismatch
-      # ships the wrong version with no error anywhere.
-      - name: Check version consistency
-        run: bin/check-versions.sh "$TAG"
-
       # The release notes are this version's CHANGELOG.md section. Without
       # one the script fails, so the release stops here, not after the zip
       # has been published with empty notes.
@@ -95,6 +89,12 @@ jobs:
           extensions: mysqli
           coverage: none
           tools: composer
+
+      # Refuse to publish a tag whose version metadata disagrees with itself.
+      # WordPress.org serves whatever `Stable tag` points at, so a mismatch
+      # ships the wrong version with no error anywhere.
+      - name: Check version consistency
+        run: bin/versions.php check "$TAG"
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
@@ -130,11 +130,11 @@ jobs:
     if: github.event_name == 'pull_request'
     # An exact tag of jwincek/shelterkit-dev, never @main: Dependabot
     # proposes newer ones. See that repository's README and CHANGELOG.
-    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.1.0
+    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.2.0
     with:
       slug: shelterkit-events
       dry-run: true
-      pre-build-command: bin/check-versions.sh && bin/check-screenshots.sh
+      pre-build-command: bin/versions.php check && bin/check-screenshots.sh
       notes-command: bin/release-notes.sh "$TAG"
 
   publish:
@@ -143,7 +143,7 @@ jobs:
     if: github.event_name != 'pull_request'
     permissions:
       contents: write
-    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.1.0
+    uses: jwincek/shelterkit-dev/.github/workflows/release-plugin.yml@v1.2.0
     with:
       slug: shelterkit-events
       tag: ${{ inputs.tag }}
