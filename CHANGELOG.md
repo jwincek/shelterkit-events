@@ -56,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   WordPress.org's review asks for it in every file, and the build now fails
   without one. The unit suite's bootstrap defines `ABSPATH`, because without
   it the first guarded file would end the run with no tests and exit code 0.
+- **No deprecation notice on PHP 8.6.** PHP 8.6 deprecates a class constant
+  named `namespace`, and `Shelter_Events_REST` used one for its REST
+  namespace, so any request that loaded the class could log a notice. It's
+  now `REST_NAMESPACE`; the routes are unchanged.
 
 ## [2.3.1] - 2026-12-11
 

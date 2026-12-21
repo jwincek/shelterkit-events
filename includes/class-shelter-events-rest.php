@@ -14,14 +14,14 @@ defined( 'ABSPATH' ) || exit;
  */
 class Shelter_Events_REST {
 
-	private const NAMESPACE = 'shelter-events/v1';
+	private const REST_NAMESPACE = 'shelter-events/v1';
 
 	/**
 	 * Register the shelter-events/v1 REST routes.
 	 */
 	public static function register_routes(): void {
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/programs',
 			array(
 				'methods'             => 'GET',
@@ -31,7 +31,7 @@ class Shelter_Events_REST {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/upcoming',
 			array(
 				'methods'             => 'GET',
@@ -53,7 +53,7 @@ class Shelter_Events_REST {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/generate',
 			array(
 				'methods'             => 'POST',
@@ -79,7 +79,7 @@ class Shelter_Events_REST {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/cancel',
 			array(
 				'methods'             => 'POST',
@@ -96,7 +96,7 @@ class Shelter_Events_REST {
 		);
 
 		register_rest_route(
-			self::NAMESPACE,
+			self::REST_NAMESPACE,
 			'/replace',
 			array(
 				'methods'             => 'POST',
