@@ -32,4 +32,6 @@
 /.wp-env.json
 /CHANGELOG.md
 /CONTRIBUTING.md
+/AGENTS.md
+/CLAUDE.md
 /SECURITY.md
