@@ -16,6 +16,8 @@ declare( strict_types=1 );
 
 namespace Shelter_Events\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Importer that converts the sample config/events.json programs into CPT posts.
  */

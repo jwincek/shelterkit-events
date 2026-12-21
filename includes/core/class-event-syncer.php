@@ -18,6 +18,8 @@ declare( strict_types=1 );
 
 namespace Shelter_Events\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Propagates saved program changes to the linked, already-generated TEC events.
  */

@@ -11,6 +11,8 @@
 
 declare( strict_types=1 );
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Renders the plugin's README.md as a Help page under the Events menu.
  */

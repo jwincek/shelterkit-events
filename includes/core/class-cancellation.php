@@ -9,6 +9,8 @@ declare( strict_types=1 );
 
 namespace Shelter_Events\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 use WP_Post;
 
 /**

@@ -12,6 +12,8 @@ declare( strict_types=1 );
 
 namespace Shelter_Events\Core;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Registers config-defined taxonomies.
  */
