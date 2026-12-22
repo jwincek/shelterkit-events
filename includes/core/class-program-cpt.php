@@ -531,11 +531,13 @@ final class Program_CPT {
 		if ( is_array( $reused ) ) {
 			delete_transient( 'shelter_events_link_reused_' . $post->ID );
 			foreach ( $reused as $kind => $name ) {
-				$line = 'venue' === $kind
+				if ( 'venue' === $kind ) {
 					/* translators: %s: venue name */
-					? __( 'A venue named “%s” already exists, so this program now uses it. Its details were not changed: edit them on the venue.', 'shelterkit-events' )
+					$line = __( 'A venue named “%s” already exists, so this program now uses it. Its details were not changed: edit them on the venue.', 'shelterkit-events' );
+				} else {
 					/* translators: %s: organizer name */
-					: __( 'An organizer named “%s” already exists, so this program now uses it. Its details were not changed: edit them on the organizer.', 'shelterkit-events' );
+					$line = __( 'An organizer named “%s” already exists, so this program now uses it. Its details were not changed: edit them on the organizer.', 'shelterkit-events' );
+				}
 				printf(
 					'<div class="notice notice-info inline" style="margin:0 0 12px;"><p>%s</p></div>',
 					esc_html( sprintf( $line, (string) $name ) )
@@ -804,16 +806,16 @@ final class Program_CPT {
 					data-shelter-saved="<?php echo esc_attr( (string) $id ); ?>"
 					aria-describedby="<?php echo esc_attr( $select_id . '_help' ); ?>">
 					<option value="0" <?php selected( $choice, '0' ); ?>><?php echo esc_html( $text['none'] ); ?></option>
-					<?php foreach ( $choices as $option ) : ?>
+					<?php
+					foreach ( $choices as $option ) :
+						$option_label = $option->post_title;
+						if ( 'draft' === $option->post_status ) {
+							/* translators: %s: venue or organizer name */
+							$option_label = sprintf( __( '%s (draft)', 'shelterkit-events' ), $option->post_title );
+						}
+						?>
 						<option value="<?php echo esc_attr( (string) $option->ID ); ?>" <?php selected( $choice, (string) $option->ID ); ?>>
-							<?php
-							echo esc_html(
-								'draft' === $option->post_status
-									/* translators: %s: venue or organizer name */
-									? sprintf( __( '%s (draft)', 'shelterkit-events' ), $option->post_title )
-									: $option->post_title
-							);
-							?>
+							<?php echo esc_html( $option_label ); ?>
 						</option>
 					<?php endforeach; ?>
 					<?php if ( $id && ! $listed ) : ?>

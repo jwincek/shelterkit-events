@@ -227,36 +227,36 @@ msgid "Program"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:667
-#: includes/core/class-program-cpt.php:1129
+#: includes/core/class-program-cpt.php:1131
 msgid "Days"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:668
-#: includes/core/class-program-cpt.php:1130
+#: includes/core/class-program-cpt.php:1132
 msgid "Time"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:669
-#: includes/core/class-program-cpt.php:661
-#: includes/core/class-program-cpt.php:1131
+#: includes/core/class-program-cpt.php:663
+#: includes/core/class-program-cpt.php:1133
 msgid "Cost"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:670
-#: includes/core/class-program-cpt.php:771
+#: includes/core/class-program-cpt.php:773
 msgid "Venue"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:688
 #: includes/class-shelter-events-blocks.php:170
 #: includes/class-shelter-events-rest.php:185
-#: includes/core/class-program-cpt.php:1158
+#: includes/core/class-program-cpt.php:1160
 #: shelterkit-events.php:192
 msgid "Varies"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:693
-#: includes/core/class-program-cpt.php:1163
+#: includes/core/class-program-cpt.php:1165
 msgid "Free"
 msgstr ""
 
@@ -305,9 +305,9 @@ msgid "Blackout"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:800
-#: includes/core/class-program-cpt.php:564
-#: includes/core/class-program-cpt.php:1132
-#: includes/core/class-program-cpt.php:1171
+#: includes/core/class-program-cpt.php:566
+#: includes/core/class-program-cpt.php:1134
+#: includes/core/class-program-cpt.php:1173
 msgid "Active"
 msgstr ""
 
@@ -559,300 +559,300 @@ msgid "A venue named “%s” already exists, so this program now uses it. Its d
 msgstr ""
 
 #. translators: %s: organizer name
-#: includes/core/class-program-cpt.php:538
+#: includes/core/class-program-cpt.php:539
 #, php-format
 msgid "An organizer named “%s” already exists, so this program now uses it. Its details were not changed: edit them on the organizer."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:547
+#: includes/core/class-program-cpt.php:549
 msgid "Monday"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:548
+#: includes/core/class-program-cpt.php:550
 msgid "Tuesday"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:549
+#: includes/core/class-program-cpt.php:551
 msgid "Wednesday"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:550
+#: includes/core/class-program-cpt.php:552
 msgid "Thursday"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:551
+#: includes/core/class-program-cpt.php:553
 msgid "Friday"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:552
+#: includes/core/class-program-cpt.php:554
 msgid "Saturday"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:553
+#: includes/core/class-program-cpt.php:555
 msgid "Sunday"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:565
+#: includes/core/class-program-cpt.php:567
 msgid "When checked, the daily cron will generate event instances for this program."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:571
+#: includes/core/class-program-cpt.php:573
 msgid "Also update past events when saving changes"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:573
+#: includes/core/class-program-cpt.php:575
 msgid "(Leave unchecked to only update future events.)"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:579
+#: includes/core/class-program-cpt.php:581
 msgid "Schedule"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:582
+#: includes/core/class-program-cpt.php:584
 msgid "Recurring days"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:597
+#: includes/core/class-program-cpt.php:599
 msgid "Start time"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:603
+#: includes/core/class-program-cpt.php:605
 msgid "End time"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:609
+#: includes/core/class-program-cpt.php:611
 msgid "If this is earlier than the start time, each event ends the next day."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:615
+#: includes/core/class-program-cpt.php:617
 msgid "Timezone"
 msgstr ""
 
 #. translators: %s: the site's time zone, e.g. America/Chicago.
-#: includes/core/class-program-cpt.php:620
+#: includes/core/class-program-cpt.php:622
 #, php-format
 msgid "Site time zone (%s)"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:636
+#: includes/core/class-program-cpt.php:638
 msgid "Blackout dates"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:639
+#: includes/core/class-program-cpt.php:641
 msgid "One date per line: 2026-12-25"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:642
+#: includes/core/class-program-cpt.php:644
 msgid "Dates when this program should not generate events (YYYY-MM-DD, one per line). These are checked in addition to the global blackout dates."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:653
+#: includes/core/class-program-cpt.php:655
 msgid "Pricing & Logistics"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:656
+#: includes/core/class-program-cpt.php:658
 msgid "Currency"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:664
+#: includes/core/class-program-cpt.php:666
 msgid "0 = Free"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:670
+#: includes/core/class-program-cpt.php:672
 msgid "Variable pricing"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:672
+#: includes/core/class-program-cpt.php:674
 msgid "Displays \"Varies\" instead of a fixed cost."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:675
+#: includes/core/class-program-cpt.php:677
 msgid "Capacity"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:678
+#: includes/core/class-program-cpt.php:680
 msgid "e.g. 120"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:683
+#: includes/core/class-program-cpt.php:685
 msgid "Age restriction"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:686
+#: includes/core/class-program-cpt.php:688
 msgid "e.g. 18+"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:691
+#: includes/core/class-program-cpt.php:693
 msgid "Contact email"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:699
+#: includes/core/class-program-cpt.php:701
 msgid "Requires appointment"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:707
+#: includes/core/class-program-cpt.php:709
 msgid "Event Links"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:709
+#: includes/core/class-program-cpt.php:711
 msgid "The website URL is written to each generated event's \"Event Website\" field in The Events Calendar."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:712
+#: includes/core/class-program-cpt.php:714
 msgid "Website / Booking URL"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:715
+#: includes/core/class-program-cpt.php:717
 msgid "e.g. https://www.supersaas.com/schedule/Your_Org/CATS"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:718
+#: includes/core/class-program-cpt.php:720
 msgid "Facebook Page URL"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:721
+#: includes/core/class-program-cpt.php:723
 msgid "e.g. https://www.facebook.com/YourShelterBingo"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:727
+#: includes/core/class-program-cpt.php:729
 msgid "Event Display"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:730
+#: includes/core/class-program-cpt.php:732
 msgid "Tags (comma-separated)"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:733
+#: includes/core/class-program-cpt.php:735
 msgid "bingo, fundraiser, community"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:739
+#: includes/core/class-program-cpt.php:741
 msgid "Mark generated events as Featured"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:772
+#: includes/core/class-program-cpt.php:774
 msgid "Choose a venue"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:773
+#: includes/core/class-program-cpt.php:775
 msgid "— No venue —"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:774
+#: includes/core/class-program-cpt.php:776
 msgid "Add a new venue…"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:775
+#: includes/core/class-program-cpt.php:777
 msgid "A venue from The Events Calendar. Its address is kept on the venue itself, so a change there reaches every program and event that uses it."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:776
+#: includes/core/class-program-cpt.php:778
 msgid "Edit this venue"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:777
+#: includes/core/class-program-cpt.php:779
 msgid "Missing venue"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:778
+#: includes/core/class-program-cpt.php:780
 msgid "The venue this program used is in the trash or was deleted, so new events get no venue. Choose another, or restore it under Events → Venues."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:779
+#: includes/core/class-program-cpt.php:781
 msgid "New venue"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:780
+#: includes/core/class-program-cpt.php:782
 msgid "Fill these in only when adding a new venue."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:784
+#: includes/core/class-program-cpt.php:786
 msgid "Organizer"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:785
+#: includes/core/class-program-cpt.php:787
 msgid "Choose an organizer"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:786
+#: includes/core/class-program-cpt.php:788
 msgid "— No organizer —"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:787
+#: includes/core/class-program-cpt.php:789
 msgid "Add a new organizer…"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:788
+#: includes/core/class-program-cpt.php:790
 msgid "An organizer from The Events Calendar. Its phone, email and website are kept on the organizer itself, so a change there reaches every program and event that uses it."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:789
+#: includes/core/class-program-cpt.php:791
 msgid "Edit this organizer"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:790
+#: includes/core/class-program-cpt.php:792
 msgid "Missing organizer"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:791
+#: includes/core/class-program-cpt.php:793
 msgid "The organizer this program used is in the trash or was deleted, so new events get no organizer. Choose another, or restore it under Events → Organizers."
 msgstr ""
 
-#: includes/core/class-program-cpt.php:792
+#: includes/core/class-program-cpt.php:794
 msgid "New organizer"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:793
+#: includes/core/class-program-cpt.php:795
 msgid "Fill these in only when adding a new organizer."
 msgstr ""
 
 #. translators: %s: venue or organizer name
-#: includes/core/class-program-cpt.php:813
+#: includes/core/class-program-cpt.php:814
 #, php-format
 msgid "%s (draft)"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:855
+#: includes/core/class-program-cpt.php:857
 msgid "Venue name"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:858
+#: includes/core/class-program-cpt.php:860
 msgid "e.g. Main Hall"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:861
+#: includes/core/class-program-cpt.php:863
 msgid "Street address"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:867
+#: includes/core/class-program-cpt.php:869
 msgid "City"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:872
+#: includes/core/class-program-cpt.php:874
 msgid "State"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:877
+#: includes/core/class-program-cpt.php:879
 msgid "ZIP"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:885
+#: includes/core/class-program-cpt.php:887
 msgid "Name"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:890
+#: includes/core/class-program-cpt.php:892
 msgid "Phone"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:897
+#: includes/core/class-program-cpt.php:899
 msgid "Email"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:902
+#: includes/core/class-program-cpt.php:904
 msgid "Website"
 msgstr ""
 
-#: includes/core/class-program-cpt.php:1172
+#: includes/core/class-program-cpt.php:1174
 msgid "Paused"
 msgstr ""
 

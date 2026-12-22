@@ -372,22 +372,20 @@ final class Linked_Records {
 	public static function migrate(): int {
 		$programs = get_posts(
 			array(
-				'post_type'        => Program_CPT::POST_TYPE,
-				'post_status'      => 'any',
-				'numberposts'      => -1,
-				'fields'           => 'ids',
-				'no_found_rows'    => true,
-				'suppress_filters' => true,
+				'post_type'     => Program_CPT::POST_TYPE,
+				'post_status'   => 'any',
+				'numberposts'   => -1,
+				'fields'        => 'ids',
+				'no_found_rows' => true,
 			)
 		);
 		$trashed  = get_posts(
 			array(
-				'post_type'        => Program_CPT::POST_TYPE,
-				'post_status'      => 'trash',
-				'numberposts'      => -1,
-				'fields'           => 'ids',
-				'no_found_rows'    => true,
-				'suppress_filters' => true,
+				'post_type'     => Program_CPT::POST_TYPE,
+				'post_status'   => 'trash',
+				'numberposts'   => -1,
+				'fields'        => 'ids',
+				'no_found_rows' => true,
 			)
 		);
 
