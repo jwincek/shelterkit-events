@@ -61,6 +61,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the WordPress versions CI tests from `ci.yml`'s `wp-versions`. Both
   workflows' shelterkit-dev pins move to v1.4.0.
 
+### Deprecated
+
+- `Event_Generator::resolve_venue_public()` and `resolve_organizer_public()`,
+  which found or made a record by name. They still work; use
+  `Linked_Records::resolve()`.
+
 ### Fixed
 
 - **Every PHP file refuses to run when requested directly.** 16 files that
@@ -86,6 +92,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Cards take the page's background with a light edge instead of white, a
   cancelled card is marked by a faint red tint, its red edge and a darker red
   badge instead of fading, and the badge reads 6.5:1.
+- **A program's venue and organizer are linked by ID, so edits reach the
+  calendar** (#47). A program used to name its venue and organizer, and every
+  generation and save looked for a record with that exact name in The Events
+  Calendar. Its address, phone, email and website reached the calendar only
+  when the record was new, a second program's different details were dropped
+  without a word, and renaming a venue made a second one. The program screen
+  now offers The Events Calendar's venues and organizers to choose from, or
+  "Add a new venue…" with today's fields; the details are kept on the venue or
+  organizer itself, linked from the program, so a change or a rename there
+  reaches every program and event that uses it. On the first load after
+  upgrading, saved programs are linked to the existing record of the name they
+  hold, making and publishing nothing; one whose record doesn't exist yet is
+  linked on its next generation or save, as before. The name and detail fields
+  stay on the program, as a copy of the linked record's, so the Generate page
+  and an earlier version still have them. A trashed venue or organizer is not
+  made again: new events get none, and the program screen says so.
+- **The program screen shows its notices after a save in the block editor.**
+  The block editor saves the Event Schedule Settings in the background and
+  follows WordPress's redirect to the edit screen, unseen; that page used up
+  the one-time notices, so "N existing events were updated" never appeared.
+  They now wait for the next screen staff see, and after a save that changes
+  the venue or organizer the screen reloads, so it shows the record now
+  linked.
 
 ## [2.3.1] - 2026-12-11
 

@@ -149,6 +149,22 @@ final class Program_Importer {
 				update_post_meta( $post_id, '_shelter_prog_' . $field, $value );
 			}
 
+			// Link the venue and organizer by ID (#47): the record with that
+			// name, or a new one from the sample's details. Without The Events
+			// Calendar the names stay, and the first generation links them.
+			$meta = Program_CPT::get_all_meta( $post_id );
+			foreach ( Linked_Records::kinds() as $kind ) {
+				if ( ! Linked_Records::is_none( $kind, array( $kind => Linked_Records::config( $kind, $meta ) ) ) ) {
+					Linked_Records::resolve(
+						$kind,
+						array(
+							'post_id' => $post_id,
+							$kind     => Linked_Records::config( $kind, $meta ),
+						)
+					);
+				}
+			}
+
 			if ( ! empty( $program['category'] ) ) {
 				self::assign_category( $post_id, (string) $program['category'], $cats );
 			}

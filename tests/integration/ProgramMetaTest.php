@@ -71,7 +71,7 @@ final class ProgramMetaTest extends EventsTestCase {
 		$registered = array_keys( get_registered_meta_keys( 'post', Program_CPT::POST_TYPE ) );
 		$fields     = array_keys( Program_CPT::get_all_meta( $this->make_program() ) );
 
-		$this->assertCount( 26, $fields );
+		$this->assertCount( 28, $fields );
 		foreach ( $fields as $field ) {
 			$this->assertContains( self::META_PREFIX . $field, $registered, $field );
 		}
@@ -86,6 +86,38 @@ final class ProgramMetaTest extends EventsTestCase {
 	}
 
 	// ── Sanitising on write ──────────────────────────────────────────────────
+
+	/**
+	 * A program links its venue and organizer by post ID (#47). Whether the
+	 * ID names a usable record is checked where it is used.
+	 */
+	public function test_the_venue_and_organizer_ids_are_stored_as_whole_numbers(): void {
+		$id = $this->make_program();
+		$this->assertSame( 0, $this->meta( $id, 'venue_id' ), 'none by default' );
+
+		foreach ( array(
+			array( '12', 12 ),
+			array( 7, 7 ),
+			array( '-12', 0 ),
+			array( 'abc', 0 ),
+			array( array( 3 ), 0 ),
+		) as $case ) {
+			$this->set( $id, 'organizer_id', $case[0] );
+			$this->assertSame( (string) $case[1], (string) $this->meta( $id, 'organizer_id' ), (string) wp_json_encode( $case[0] ) );
+		}
+	}
+
+	public function test_a_negative_id_is_refused_over_rest(): void {
+		$id = $this->make_program();
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		$response = $this->request( 'POST', '/wp/v2/shelter_program/' . $id, array( 'meta' => array( self::META_PREFIX . 'venue_id' => -4 ) ) );
+		$this->assertSame( 400, $response->get_status() );
+
+		$response = $this->request( 'POST', '/wp/v2/shelter_program/' . $id, array( 'meta' => array( self::META_PREFIX . 'venue_id' => 4 ) ) );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( '4', (string) $this->meta( $id, 'venue_id' ) );
+	}
 
 	/**
 	 * The case #3 was filed for: an array written to blackout dates reached
@@ -284,7 +316,7 @@ final class ProgramMetaTest extends EventsTestCase {
 		$this->assertSame( 200, $response->get_status() );
 
 		$meta = $response->get_data()['meta'];
-		$this->assertCount( 26, $this->program_keys_in( $response->get_data() ) );
+		$this->assertCount( 28, $this->program_keys_in( $response->get_data() ) );
 		$this->assertSame( 'clinic@example.org', $meta['_shelter_prog_contact_email'] );
 		$this->assertSame( array( 'monday' ), $meta['_shelter_prog_recurrence_days'] );
 		$this->assertSame( '2026-12-25', $meta['_shelter_prog_blackout_dates'] );

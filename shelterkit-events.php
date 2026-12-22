@@ -127,6 +127,10 @@ function shelter_events_init(): void {
 	// Convert events cancelled the pre-2.3.0 way once, after TEC registers its
 	// post type, and mark cancelled events in TEC's iCal feed.
 	add_action( 'init', array( \Shelter_Events\Core\Cancellation::class, 'maybe_migrate' ), 20 );
+
+	// 1c. Programs link their venue and organizer by ID (#47). Link the ones
+	// saved before 2.4.0 once, by name, before anything generates from them.
+	add_action( 'init', array( \Shelter_Events\Core\Linked_Records::class, 'maybe_migrate' ), 20 );
 	add_filter( 'tribe_ical_feed_item', array( \Shelter_Events\Core\Cancellation::class, 'filter_ical_item' ), 10, 2 );
 
 	// 2. Register the shelter_program CPT and its metabox.

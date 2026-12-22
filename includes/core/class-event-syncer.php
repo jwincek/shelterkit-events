@@ -109,19 +109,8 @@ final class Event_Syncer {
 				'end_time'   => $meta['end_time'],
 				'timezone'   => $meta['timezone'],
 			),
-			'venue'           => array(
-				'venue'   => $meta['venue_name'],
-				'address' => $meta['venue_address'],
-				'city'    => $meta['venue_city'],
-				'state'   => $meta['venue_state'],
-				'zip'     => $meta['venue_zip'],
-			),
-			'organizer'       => array(
-				'organizer' => $meta['organizer_name'],
-				'phone'     => $meta['organizer_phone'],
-				'email'     => $meta['organizer_email'],
-				'website'   => $meta['organizer_website'],
-			),
+			'venue'           => Linked_Records::config( 'venue', $meta ),
+			'organizer'       => Linked_Records::config( 'organizer', $meta ),
 			'cost'            => $meta['cost'],
 			'currency_symbol' => $meta['currency_symbol'],
 			'featured'        => 'yes' === $meta['featured'],
@@ -278,21 +267,19 @@ final class Event_Syncer {
 			delete_post_meta( $event_id, '_tribe_featured' );
 		}
 
-		// Resolve and update venue. A program with no venue clears the
-		// event's (#18); one whose venue cannot be resolved leaves it alone.
-		$venue_id = Event_Generator::resolve_venue_public( $program['venue'] ?? array() );
-		if ( $venue_id ) {
-			update_post_meta( $event_id, '_EventVenueID', $venue_id );
-		} elseif ( empty( $program['venue']['venue'] ) ) {
-			delete_post_meta( $event_id, '_EventVenueID' );
-		}
-
-		// Resolve and update organizer, the same way.
-		$organizer_id = Event_Generator::resolve_organizer_public( $program['organizer'] ?? array() );
-		if ( $organizer_id ) {
-			update_post_meta( $event_id, '_EventOrganizerID', $organizer_id );
-		} elseif ( empty( $program['organizer']['organizer'] ) ) {
-			delete_post_meta( $event_id, '_EventOrganizerID' );
+		// Venue and organizer: the linked record (#47). A program with none
+		// clears the event's (#18); one whose record is missing or cannot be
+		// made leaves it alone.
+		foreach ( array(
+			'venue'     => '_EventVenueID',
+			'organizer' => '_EventOrganizerID',
+		) as $kind => $meta_key ) {
+			$record_id = Linked_Records::resolve( $kind, $program );
+			if ( $record_id ) {
+				update_post_meta( $event_id, $meta_key, $record_id );
+			} elseif ( Linked_Records::is_none( $kind, $program ) ) {
+				delete_post_meta( $event_id, $meta_key );
+			}
 		}
 
 		// Tags and categories.
