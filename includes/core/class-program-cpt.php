@@ -109,6 +109,16 @@ final class Program_CPT {
 			'default' => '',
 			'label'   => 'Organizer website',
 		),
+		'venue_id'             => array(
+			'type'    => 'integer',
+			'default' => 0,
+			'label'   => 'Venue (The Events Calendar venue ID)',
+		),
+		'organizer_id'         => array(
+			'type'    => 'integer',
+			'default' => 0,
+			'label'   => 'Organizer (The Events Calendar organizer ID)',
+		),
 		'cost'                 => array(
 			'type'    => 'string',
 			'default' => '0',
@@ -201,6 +211,28 @@ final class Program_CPT {
 		add_filter( 'manage_' . self::POST_TYPE . '_posts_columns', array( __CLASS__, 'admin_columns' ) );
 		add_action( 'manage_' . self::POST_TYPE . '_posts_custom_column', array( __CLASS__, 'admin_column_content' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_admin_assets' ) );
+		add_filter( 'redirect_post_location', array( __CLASS__, 'mark_meta_box_save' ), 10, 2 );
+	}
+
+	/**
+	 * Mark the block editor's background meta box save in its redirect.
+	 *
+	 * The block editor posts the meta boxes in the background and follows
+	 * WordPress's redirect to the edit screen, which renders this metabox
+	 * where nobody sees it. That render used up the one-time notices (events
+	 * updated, a venue that already existed); render_metabox() leaves them
+	 * for the next screen staff do see.
+	 *
+	 * @param string $location Redirect URL.
+	 * @param int    $post_id  Post ID.
+	 * @return string The URL, marked for a program's background save.
+	 */
+	public static function mark_meta_box_save( string $location, int $post_id ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only marks the redirect.
+		if ( isset( $_GET['meta-box-loader'] ) && self::POST_TYPE === get_post_type( $post_id ) ) {
+			return add_query_arg( 'shelter-meta-box-save', '1', $location );
+		}
+		return $location;
 	}
 
 	/**
@@ -279,6 +311,8 @@ final class Program_CPT {
 				);
 			} elseif ( in_array( $field, self::YES_NO_FIELDS, true ) ) {
 				$schema['enum'] = array( 'yes', 'no' );
+			} elseif ( 'integer' === $def['type'] ) {
+				$schema['minimum'] = 0;
 			}
 
 			register_post_meta(
@@ -323,6 +357,8 @@ final class Program_CPT {
 	 * - Checkbox fields: 'yes' or 'no'.
 	 * - `blackout_dates`: valid YYYY-MM-DD dates, one per line. An array of
 	 *   dates is accepted and joined.
+	 * - `venue_id`, `organizer_id`: a post ID, or 0 for none. Whether it is a
+	 *   usable record is checked where it is used (Linked_Records::get()).
 	 * - Everything else: a single line of plain text.
 	 *
 	 * A value of the wrong type for its field becomes the field's empty value
@@ -330,9 +366,14 @@ final class Program_CPT {
 	 *
 	 * @param string $field Field name, without the meta prefix.
 	 * @param mixed  $value Value to store.
-	 * @return mixed The value to store: string[] for `recurrence_days`, a string for every other field.
+	 * @return mixed The value to store: string[] for `recurrence_days`, an int for the two IDs, a string for every other field.
 	 */
 	public static function sanitize_field( string $field, $value ) {
+		if ( 'integer' === ( self::FIELDS[ $field ]['type'] ?? '' ) ) {
+			// Not absint(): -12 must not become post 12.
+			return is_numeric( $value ) ? max( 0, (int) $value ) : 0;
+		}
+
 		if ( 'recurrence_days' === $field ) {
 			$days = array();
 			foreach ( wp_parse_list( is_array( $value ) || is_string( $value ) ? $value : array() ) as $day ) {
@@ -386,6 +427,20 @@ final class Program_CPT {
 			array(),
 			SHELTER_EVENTS_VERSION
 		);
+
+		// Shows the new venue or organizer fields only when "Add a new" is
+		// chosen. Without it they stay visible, with a note saying when to
+		// fill them in.
+		wp_enqueue_script(
+			'shelter-events-program-metabox',
+			SHELTER_EVENTS_URL . 'assets/js/program-metabox.js',
+			array(),
+			SHELTER_EVENTS_VERSION,
+			array(
+				'in_footer' => true,
+				'strategy'  => 'defer',
+			)
+		);
 	}
 
 	// ── Meta Boxes ────────────────────────────────────────────────────────────
@@ -414,8 +469,12 @@ final class Program_CPT {
 
 		$meta = self::get_all_meta( $post->ID );
 
+		// Not in the block editor's background save; mark_meta_box_save() explains.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only flag.
+		$show_notices = ! isset( $_GET['shelter-meta-box-save'] );
+
 		// Show sync feedback if events were just updated, trashed or restored.
-		$sync_result = get_transient( 'shelter_events_sync_result_' . $post->ID );
+		$sync_result = $show_notices ? get_transient( 'shelter_events_sync_result_' . $post->ID ) : false;
 		if ( $sync_result ) {
 			delete_transient( 'shelter_events_sync_result_' . $post->ID );
 			$sync_result = is_array( $sync_result ) ? $sync_result : array( 'updated' => (int) $sync_result );
@@ -463,6 +522,23 @@ final class Program_CPT {
 				printf(
 					'<div class="notice notice-success inline" style="margin:0 0 12px;"><p>%s</p></div>',
 					esc_html( $line )
+				);
+			}
+		}
+
+		// "Add a new venue" with a name that already exists uses that record.
+		$reused = $show_notices ? get_transient( 'shelter_events_link_reused_' . $post->ID ) : false;
+		if ( is_array( $reused ) ) {
+			delete_transient( 'shelter_events_link_reused_' . $post->ID );
+			foreach ( $reused as $kind => $name ) {
+				$line = 'venue' === $kind
+					/* translators: %s: venue name */
+					? __( 'A venue named “%s” already exists, so this program now uses it. Its details were not changed: edit them on the venue.', 'shelterkit-events' )
+					/* translators: %s: organizer name */
+					: __( 'An organizer named “%s” already exists, so this program now uses it. Its details were not changed: edit them on the organizer.', 'shelterkit-events' );
+				printf(
+					'<div class="notice notice-info inline" style="margin:0 0 12px;"><p>%s</p></div>',
+					esc_html( sprintf( $line, (string) $name ) )
 				);
 			}
 		}
@@ -568,67 +644,9 @@ final class Program_CPT {
 				</div>
 			</fieldset>
 
-			<!-- Section: Venue -->
-			<fieldset class="shelter-metabox__section">
-				<legend><?php esc_html_e( 'Venue', 'shelterkit-events' ); ?></legend>
-				<div class="shelter-metabox__field">
-					<label for="shelter_prog_venue_name"><?php esc_html_e( 'Venue name', 'shelterkit-events' ); ?></label>
-					<input type="text" id="shelter_prog_venue_name" name="shelter_prog_venue_name"
-						value="<?php echo esc_attr( $meta['venue_name'] ); ?>" class="widefat"
-						placeholder="<?php esc_attr_e( 'e.g. Main Hall', 'shelterkit-events' ); ?>" />
-				</div>
-				<div class="shelter-metabox__field">
-					<label for="shelter_prog_venue_address"><?php esc_html_e( 'Street address', 'shelterkit-events' ); ?></label>
-					<input type="text" id="shelter_prog_venue_address" name="shelter_prog_venue_address"
-						value="<?php echo esc_attr( $meta['venue_address'] ); ?>" class="widefat" />
-				</div>
-				<div class="shelter-metabox__row">
-					<div class="shelter-metabox__field shelter-metabox__field--third">
-						<label for="shelter_prog_venue_city"><?php esc_html_e( 'City', 'shelterkit-events' ); ?></label>
-						<input type="text" id="shelter_prog_venue_city" name="shelter_prog_venue_city"
-							value="<?php echo esc_attr( $meta['venue_city'] ); ?>" />
-					</div>
-					<div class="shelter-metabox__field shelter-metabox__field--third">
-						<label for="shelter_prog_venue_state"><?php esc_html_e( 'State', 'shelterkit-events' ); ?></label>
-						<input type="text" id="shelter_prog_venue_state" name="shelter_prog_venue_state"
-							value="<?php echo esc_attr( $meta['venue_state'] ); ?>" />
-					</div>
-					<div class="shelter-metabox__field shelter-metabox__field--third">
-						<label for="shelter_prog_venue_zip"><?php esc_html_e( 'ZIP', 'shelterkit-events' ); ?></label>
-						<input type="text" id="shelter_prog_venue_zip" name="shelter_prog_venue_zip"
-							value="<?php echo esc_attr( $meta['venue_zip'] ); ?>" />
-					</div>
-				</div>
-			</fieldset>
+			<?php self::render_link_section( 'venue', $meta ); ?>
 
-			<!-- Section: Organizer -->
-			<fieldset class="shelter-metabox__section">
-				<legend><?php esc_html_e( 'Organizer', 'shelterkit-events' ); ?></legend>
-				<div class="shelter-metabox__row">
-					<div class="shelter-metabox__field shelter-metabox__field--half">
-						<label for="shelter_prog_organizer_name"><?php esc_html_e( 'Name', 'shelterkit-events' ); ?></label>
-						<input type="text" id="shelter_prog_organizer_name" name="shelter_prog_organizer_name"
-							value="<?php echo esc_attr( $meta['organizer_name'] ); ?>" />
-					</div>
-					<div class="shelter-metabox__field shelter-metabox__field--half">
-						<label for="shelter_prog_organizer_phone"><?php esc_html_e( 'Phone', 'shelterkit-events' ); ?></label>
-						<input type="tel" id="shelter_prog_organizer_phone" name="shelter_prog_organizer_phone"
-							value="<?php echo esc_attr( $meta['organizer_phone'] ); ?>" />
-					</div>
-				</div>
-				<div class="shelter-metabox__row">
-					<div class="shelter-metabox__field shelter-metabox__field--half">
-						<label for="shelter_prog_organizer_email"><?php esc_html_e( 'Email', 'shelterkit-events' ); ?></label>
-						<input type="email" id="shelter_prog_organizer_email" name="shelter_prog_organizer_email"
-							value="<?php echo esc_attr( $meta['organizer_email'] ); ?>" />
-					</div>
-					<div class="shelter-metabox__field shelter-metabox__field--half">
-						<label for="shelter_prog_organizer_website"><?php esc_html_e( 'Website', 'shelterkit-events' ); ?></label>
-						<input type="url" id="shelter_prog_organizer_website" name="shelter_prog_organizer_website"
-							value="<?php echo esc_attr( $meta['organizer_website'] ); ?>" />
-					</div>
-				</div>
-			</fieldset>
+			<?php self::render_link_section( 'organizer', $meta ); ?>
 
 			<!-- Section: Pricing & Logistics -->
 			<fieldset class="shelter-metabox__section">
@@ -729,6 +747,243 @@ final class Program_CPT {
 	}
 
 	/**
+	 * Render the Venue or Organizer section: a choice of The Events
+	 * Calendar's records, and the fields for adding a new one (#47).
+	 *
+	 * @param string               $kind 'venue' or 'organizer'.
+	 * @param array<string, mixed> $meta The program's fields, from get_all_meta().
+	 */
+	private static function render_link_section( string $kind, array $meta ): void {
+		$id      = (int) $meta[ $kind . '_id' ];
+		$record  = $id ? Linked_Records::get( $kind, $id ) : null;
+		$choices = Linked_Records::choices( $kind );
+		$fields  = Linked_Records::detail_fields( $kind );
+		$choice  = $id ? (string) $id : ( '' !== (string) $meta[ $fields[0] ] ? 'new' : '0' );
+		// The new-record fields are empty while a record is linked: the
+		// program's copy of its details is not for editing.
+		$typed     = $id ? array_fill_keys( $fields, '' ) : array_intersect_key( $meta, array_flip( $fields ) );
+		$select_id = 'shelter_prog_' . $kind . '_id';
+		$new_id    = 'shelter-new-' . $kind;
+		$listed    = in_array( $id, array_map( 'intval', wp_list_pluck( $choices, 'ID' ) ), true );
+
+		if ( 'venue' === $kind ) {
+			$text = array(
+				'legend'  => __( 'Venue', 'shelterkit-events' ),
+				'choose'  => __( 'Choose a venue', 'shelterkit-events' ),
+				'none'    => __( '— No venue —', 'shelterkit-events' ),
+				'add'     => __( 'Add a new venue…', 'shelterkit-events' ),
+				'help'    => __( 'A venue from The Events Calendar. Its address is kept on the venue itself, so a change there reaches every program and event that uses it.', 'shelterkit-events' ),
+				'edit'    => __( 'Edit this venue', 'shelterkit-events' ),
+				'missing' => __( 'Missing venue', 'shelterkit-events' ),
+				'gone'    => __( 'The venue this program used is in the trash or was deleted, so new events get no venue. Choose another, or restore it under Events → Venues.', 'shelterkit-events' ),
+				'new'     => __( 'New venue', 'shelterkit-events' ),
+				'when'    => __( 'Fill these in only when adding a new venue.', 'shelterkit-events' ),
+			);
+		} else {
+			$text = array(
+				'legend'  => __( 'Organizer', 'shelterkit-events' ),
+				'choose'  => __( 'Choose an organizer', 'shelterkit-events' ),
+				'none'    => __( '— No organizer —', 'shelterkit-events' ),
+				'add'     => __( 'Add a new organizer…', 'shelterkit-events' ),
+				'help'    => __( 'An organizer from The Events Calendar. Its phone, email and website are kept on the organizer itself, so a change there reaches every program and event that uses it.', 'shelterkit-events' ),
+				'edit'    => __( 'Edit this organizer', 'shelterkit-events' ),
+				'missing' => __( 'Missing organizer', 'shelterkit-events' ),
+				'gone'    => __( 'The organizer this program used is in the trash or was deleted, so new events get no organizer. Choose another, or restore it under Events → Organizers.', 'shelterkit-events' ),
+				'new'     => __( 'New organizer', 'shelterkit-events' ),
+				'when'    => __( 'Fill these in only when adding a new organizer.', 'shelterkit-events' ),
+			);
+		}
+		?>
+		<fieldset class="shelter-metabox__section">
+			<legend><?php echo esc_html( $text['legend'] ); ?></legend>
+			<div class="shelter-metabox__field">
+				<label for="<?php echo esc_attr( $select_id ); ?>"><?php echo esc_html( $text['choose'] ); ?></label>
+				<select id="<?php echo esc_attr( $select_id ); ?>" name="<?php echo esc_attr( $select_id ); ?>"
+					class="shelter-metabox__link-choice"
+					data-shelter-new="<?php echo esc_attr( $new_id ); ?>"
+					data-shelter-saved="<?php echo esc_attr( (string) $id ); ?>"
+					aria-describedby="<?php echo esc_attr( $select_id . '_help' ); ?>">
+					<option value="0" <?php selected( $choice, '0' ); ?>><?php echo esc_html( $text['none'] ); ?></option>
+					<?php foreach ( $choices as $option ) : ?>
+						<option value="<?php echo esc_attr( (string) $option->ID ); ?>" <?php selected( $choice, (string) $option->ID ); ?>>
+							<?php
+							echo esc_html(
+								'draft' === $option->post_status
+									/* translators: %s: venue or organizer name */
+									? sprintf( __( '%s (draft)', 'shelterkit-events' ), $option->post_title )
+									: $option->post_title
+							);
+							?>
+						</option>
+					<?php endforeach; ?>
+					<?php if ( $id && ! $listed ) : ?>
+						<option value="<?php echo esc_attr( (string) $id ); ?>" selected="selected">
+							<?php echo esc_html( $record ? $record->post_title : $text['missing'] ); ?>
+						</option>
+					<?php endif; ?>
+					<option value="new" <?php selected( $choice, 'new' ); ?>><?php echo esc_html( $text['add'] ); ?></option>
+				</select>
+				<p class="description" id="<?php echo esc_attr( $select_id . '_help' ); ?>"><?php echo esc_html( $text['help'] ); ?></p>
+			</div>
+
+			<?php if ( $record ) : ?>
+				<?php
+				$details = Linked_Records::details( $kind, $record );
+				$summary = 'venue' === $kind
+					? implode( ', ', array_filter( array( $details['venue_address'], $details['venue_city'], trim( $details['venue_state'] . ' ' . $details['venue_zip'] ) ) ) )
+					: implode( ' · ', array_filter( array( $details['organizer_phone'], $details['organizer_email'], $details['organizer_website'] ) ) );
+				$edit    = current_user_can( 'edit_post', $record->ID ) ? get_edit_post_link( $record->ID ) : '';
+				?>
+				<p class="shelter-metabox__linked" data-shelter-linked="<?php echo esc_attr( $select_id ); ?>">
+					<?php if ( '' !== $summary ) : ?>
+						<span><?php echo esc_html( $summary ); ?></span>
+					<?php endif; ?>
+					<?php if ( $edit ) : ?>
+						<a href="<?php echo esc_url( $edit ); ?>"><?php echo esc_html( $text['edit'] ); ?></a>
+					<?php endif; ?>
+				</p>
+			<?php elseif ( $id ) : ?>
+				<div class="notice notice-warning inline shelter-metabox__linked" data-shelter-linked="<?php echo esc_attr( $select_id ); ?>">
+					<p><?php echo esc_html( $text['gone'] ); ?></p>
+				</div>
+			<?php endif; ?>
+
+			<div class="shelter-metabox__new-record" id="<?php echo esc_attr( $new_id ); ?>" role="group" aria-label="<?php echo esc_attr( $text['new'] ); ?>">
+				<p class="description shelter-metabox__new-when"><?php echo esc_html( $text['when'] ); ?></p>
+				<?php if ( 'venue' === $kind ) : ?>
+					<div class="shelter-metabox__field">
+						<label for="shelter_prog_venue_name"><?php esc_html_e( 'Venue name', 'shelterkit-events' ); ?></label>
+						<input type="text" id="shelter_prog_venue_name" name="shelter_prog_venue_name"
+							value="<?php echo esc_attr( $typed['venue_name'] ); ?>" class="widefat"
+							placeholder="<?php esc_attr_e( 'e.g. Main Hall', 'shelterkit-events' ); ?>" />
+					</div>
+					<div class="shelter-metabox__field">
+						<label for="shelter_prog_venue_address"><?php esc_html_e( 'Street address', 'shelterkit-events' ); ?></label>
+						<input type="text" id="shelter_prog_venue_address" name="shelter_prog_venue_address"
+							value="<?php echo esc_attr( $typed['venue_address'] ); ?>" class="widefat" />
+					</div>
+					<div class="shelter-metabox__row">
+						<div class="shelter-metabox__field shelter-metabox__field--third">
+							<label for="shelter_prog_venue_city"><?php esc_html_e( 'City', 'shelterkit-events' ); ?></label>
+							<input type="text" id="shelter_prog_venue_city" name="shelter_prog_venue_city"
+								value="<?php echo esc_attr( $typed['venue_city'] ); ?>" />
+						</div>
+						<div class="shelter-metabox__field shelter-metabox__field--third">
+							<label for="shelter_prog_venue_state"><?php esc_html_e( 'State', 'shelterkit-events' ); ?></label>
+							<input type="text" id="shelter_prog_venue_state" name="shelter_prog_venue_state"
+								value="<?php echo esc_attr( $typed['venue_state'] ); ?>" />
+						</div>
+						<div class="shelter-metabox__field shelter-metabox__field--third">
+							<label for="shelter_prog_venue_zip"><?php esc_html_e( 'ZIP', 'shelterkit-events' ); ?></label>
+							<input type="text" id="shelter_prog_venue_zip" name="shelter_prog_venue_zip"
+								value="<?php echo esc_attr( $typed['venue_zip'] ); ?>" />
+						</div>
+					</div>
+				<?php else : ?>
+					<div class="shelter-metabox__row">
+						<div class="shelter-metabox__field shelter-metabox__field--half">
+							<label for="shelter_prog_organizer_name"><?php esc_html_e( 'Name', 'shelterkit-events' ); ?></label>
+							<input type="text" id="shelter_prog_organizer_name" name="shelter_prog_organizer_name"
+								value="<?php echo esc_attr( $typed['organizer_name'] ); ?>" />
+						</div>
+						<div class="shelter-metabox__field shelter-metabox__field--half">
+							<label for="shelter_prog_organizer_phone"><?php esc_html_e( 'Phone', 'shelterkit-events' ); ?></label>
+							<input type="tel" id="shelter_prog_organizer_phone" name="shelter_prog_organizer_phone"
+								value="<?php echo esc_attr( $typed['organizer_phone'] ); ?>" />
+						</div>
+					</div>
+					<div class="shelter-metabox__row">
+						<div class="shelter-metabox__field shelter-metabox__field--half">
+							<label for="shelter_prog_organizer_email"><?php esc_html_e( 'Email', 'shelterkit-events' ); ?></label>
+							<input type="email" id="shelter_prog_organizer_email" name="shelter_prog_organizer_email"
+								value="<?php echo esc_attr( $typed['organizer_email'] ); ?>" />
+						</div>
+						<div class="shelter-metabox__field shelter-metabox__field--half">
+							<label for="shelter_prog_organizer_website"><?php esc_html_e( 'Website', 'shelterkit-events' ); ?></label>
+							<input type="url" id="shelter_prog_organizer_website" name="shelter_prog_organizer_website"
+								value="<?php echo esc_attr( $typed['organizer_website'] ); ?>" />
+						</div>
+					</div>
+				<?php endif; ?>
+			</div>
+		</fieldset>
+		<?php
+	}
+
+	/**
+	 * Save the Venue or Organizer choice (#47).
+	 *
+	 * - A record: link it, and copy its name and details onto the program.
+	 * - "Add a new": the record with the typed name, made from the typed
+	 *   details when there is none, then linked as above. An existing record
+	 *   keeps its details, and the screen says so.
+	 * - None: unlink, and clear the name and details.
+	 *
+	 * A linked record that is missing or in the trash stays linked, with the
+	 * program's copy kept, so restoring it needs nothing more. A form without
+	 * the choice saves the typed fields and leaves the link alone.
+	 *
+	 * @param int    $post_id Program post ID.
+	 * @param string $kind    'venue' or 'organizer'.
+	 */
+	private static function save_link( int $post_id, string $kind ): void {
+		// Nonce checked in save_meta(), the only caller.
+		// phpcs:disable WordPress.Security.NonceVerification.Missing
+		$typed = array();
+		foreach ( Linked_Records::detail_fields( $kind ) as $field ) {
+			$typed[ $field ] = isset( $_POST[ 'shelter_prog_' . $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ 'shelter_prog_' . $field ] ) ) : '';
+		}
+		$choice = isset( $_POST[ 'shelter_prog_' . $kind . '_id' ] ) ? sanitize_text_field( wp_unslash( $_POST[ 'shelter_prog_' . $kind . '_id' ] ) ) : null;
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		$save_typed = static function () use ( $post_id, $typed ): void {
+			foreach ( $typed as $field => $value ) {
+				update_post_meta( $post_id, self::META_PREFIX . $field, wp_slash( $value ) );
+			}
+		};
+
+		if ( null === $choice ) {
+			$save_typed();
+			return;
+		}
+
+		if ( 'new' === $choice ) {
+			$found = Linked_Records::find_or_create( $kind, $typed );
+			if ( ! $found['id'] ) {
+				// No name, or The Events Calendar could not make the record:
+				// keep what was typed, unlinked. Generation tries again.
+				update_post_meta( $post_id, self::META_PREFIX . $kind . '_id', 0 );
+				$save_typed();
+				return;
+			}
+			// Not when it is the record already linked: Update pressed twice
+			// without reloading the screen still holds "Add a new".
+			if ( ! $found['created'] && (int) get_post_meta( $post_id, self::META_PREFIX . $kind . '_id', true ) !== $found['id'] ) {
+				$reused          = get_transient( 'shelter_events_link_reused_' . $post_id );
+				$reused          = is_array( $reused ) ? $reused : array();
+				$reused[ $kind ] = $typed[ Linked_Records::detail_fields( $kind )[0] ];
+				set_transient( 'shelter_events_link_reused_' . $post_id, $reused, 60 );
+			}
+			$choice = (string) $found['id'];
+		}
+
+		$id = (int) self::sanitize_field( $kind . '_id', $choice );
+		update_post_meta( $post_id, self::META_PREFIX . $kind . '_id', $id );
+
+		if ( ! $id ) {
+			foreach ( array_keys( $typed ) as $field ) {
+				update_post_meta( $post_id, self::META_PREFIX . $field, '' );
+			}
+			return;
+		}
+
+		$record = Linked_Records::get( $kind, $id );
+		if ( $record ) {
+			Linked_Records::copy_to_program( $post_id, $kind, $record );
+		}
+	}
+
+	/**
 	 * Save metabox data.
 	 *
 	 * @param int      $post_id Program post ID.
@@ -771,15 +1026,6 @@ final class Program_CPT {
 			'start_time',
 			'end_time',
 			'timezone',
-			'venue_name',
-			'venue_address',
-			'venue_city',
-			'venue_state',
-			'venue_zip',
-			'organizer_name',
-			'organizer_phone',
-			'organizer_email',
-			'organizer_website',
 			'cost',
 			'currency_symbol',
 			'capacity',
@@ -794,6 +1040,11 @@ final class Program_CPT {
 			$key   = 'shelter_prog_' . $field;
 			$value = isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
 			update_post_meta( $post_id, self::META_PREFIX . $field, $value );
+		}
+
+		// Venue and organizer: a linked record, a new one, or none (#47).
+		foreach ( Linked_Records::kinds() as $kind ) {
+			self::save_link( $post_id, $kind );
 		}
 
 		// Blackout dates — textarea, sanitized to preserve newlines and validate format.
@@ -1023,19 +1274,8 @@ final class Program_CPT {
 					'end_time'   => $meta['end_time'],
 					'timezone'   => $meta['timezone'],
 				),
-				'venue'           => array(
-					'venue'   => $meta['venue_name'],
-					'address' => $meta['venue_address'],
-					'city'    => $meta['venue_city'],
-					'state'   => $meta['venue_state'],
-					'zip'     => $meta['venue_zip'],
-				),
-				'organizer'       => array(
-					'organizer' => $meta['organizer_name'],
-					'phone'     => $meta['organizer_phone'],
-					'email'     => $meta['organizer_email'],
-					'website'   => $meta['organizer_website'],
-				),
+				'venue'           => Linked_Records::config( 'venue', $meta ),
+				'organizer'       => Linked_Records::config( 'organizer', $meta ),
 				'cost'            => $meta['cost'],
 				'currency_symbol' => $meta['currency_symbol'],
 				'featured'        => 'yes' === $meta['featured'],

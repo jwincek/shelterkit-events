@@ -71,9 +71,9 @@ final class ScheduleTest extends TecTestCase {
 		$this->save_program(
 			$program,
 			array(
-				'venue_name'     => '',
-				'organizer_name' => '',
-				'tags'           => '',
+				'venue_id'     => '0',
+				'organizer_id' => '0',
+				'tags'         => '',
 			)
 		);
 

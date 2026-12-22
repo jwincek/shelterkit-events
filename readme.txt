@@ -27,7 +27,7 @@ ShelterKit Events adds a staff-friendly recurring-event manager on top of the fr
 * **REST API** — public read endpoints for programs and upcoming events; authenticated endpoints for generate, cancel, and replace.
 * **Abilities API** — on WordPress 6.9+, the generate/list/cancel/replace operations are registered as Abilities.
 
-Venues and organizers are matched by exact name and reused, so repeated generation never duplicates them.
+A program links to a venue and organizer from The Events Calendar, so their details are edited in one place and a change reaches every program and event that uses them.
 
 = Disclaimer =
 

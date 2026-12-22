@@ -114,7 +114,13 @@ final class SyncTest extends TecTestCase {
 				'post_title' => 'Renamed Program',
 			)
 		);
-		$this->save_program( $program, array( 'venue_name' => 'New Hall' ) );
+		$this->save_program(
+			$program,
+			array(
+				'venue_id'   => 'new',
+				'venue_name' => 'New Hall',
+			)
+		);
 
 		$event = $this->events_of( $program )[0];
 		$this->assertStringStartsWith( 'Renamed Program — ', get_the_title( $event ) );

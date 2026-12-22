@@ -36,10 +36,11 @@ This section is written for non-technical shelter staff who manage the event cal
 - Choose the timezone. New programs use the site's time zone (Settings → General) unless you pick another.
 
 **Venue**
-- Enter the venue name, street address, city, state, and ZIP. If a venue with that exact name already exists in The Events Calendar, it will be reused automatically.
+- Choose a venue from The Events Calendar's list, or **Add a new venue…** and enter its name, street address, city, state, and ZIP. If a venue with that exact name already exists, the program uses it instead, and the screen tells you so.
+- A venue's address is kept on the venue itself, under **Events → Venues**; the program links to it with **Edit this venue**. Changing the address or renaming the venue there changes it for every program and event that uses it.
 
 **Organizer**
-- Enter the organizer's name, phone, email, and website. Like venues, existing organizers are reused by name.
+- The same as the venue: choose an organizer, or **Add a new organizer…** with a name, phone, email, and website. Its details are kept on the organizer, under **Events → Organizers**.
 
 **Event Links**
 - **Website / Booking URL** — This is written to each generated event's "Event Website" field in The Events Calendar. Visitors see it as a link on the event detail page. Use it for booking pages like SuperSaaS, Eventbrite, or a registration form.
@@ -72,9 +73,11 @@ Events that already exist (based on program + date) are skipped automatically �
 
 ### Updating a Program
 
-When you update a program and click **Update**, all **future** events linked to that program are automatically updated to reflect the changes. This includes the event title, description, times, venue, organizer, cost, website URL, tags, and all other fields.
+When you update a program and click **Update**, all **future** events linked to that program are automatically updated to reflect the changes. This includes the event title, description, times, venue, organizer, cost, website URL, tags, and all other fields. Choosing a different venue or organizer moves the events to it; a venue's or organizer's own details are changed on the venue or organizer, and reach the events straight away.
 
 Clearing a field clears it on the events too: a program with no venue, organizer, tags or category leaves its events with none.
+
+If a program's venue or organizer is moved to the trash, The Events Calendar takes it off the events, new events get none, and the program screen says so. Restore it and update the program to put it back.
 
 **Changing the days** moves the upcoming events on days the program no longer runs to the trash. An event you moved to another day yourself, and one you replaced with a special event, stays where it is. If you later add the day back, those events are restored from the trash and updated, rather than generated again.
 
@@ -187,7 +190,7 @@ The generator queries all published, active `shelter_program` posts via `Program
 Each generated event receives:
 - A title like "BINGO Night — Tuesday, April 15, 2025"
 - TEC event meta: start/end times, timezone, cost, currency, Event Website URL (`_EventURL`)
-- Linked TEC Venue and Organizer posts (found by exact title match or created with `publish` status)
+- The program's linked TEC Venue and Organizer (`_shelter_prog_venue_id`, `_shelter_prog_organizer_id`), published if they were drafts
 - Custom meta: `_shelter_program_post_id` (the program the event belongs to), `_shelter_program_slug` (for display; the syncer keeps it current), `_shelter_facebook_url`, capacity, contact info
 - Taxonomy term from `shelter_program_cat`
 - Tags and featured status
@@ -198,7 +201,7 @@ Each generated event receives:
 
 Around the sync, `Event_Trash` handles day changes: before it, future events the plugin trashed for being off schedule (`_shelter_trashed_by` = `schedule`) are restored if their day is back; after it, future events still on their generated date whose weekday the program no longer runs are trashed. It also hooks `trashed_post`, `untrashed_post` and `before_delete_post` for programs, marking the events it trashes with `_shelter_trashed_by` = `program` and restoring them with their previous status (`wp_untrash_post_set_previous_status`).
 
-Venue and organizer resolution uses `$wpdb` exact title queries against `wp_posts` (not `get_posts()` which doesn't support title filtering) to find existing entries. If a draft is found, it's promoted to `publish`. New entries are created with `'status' => 'publish'`.
+Programs link their venue and organizer by post ID (`Linked_Records`, since 2.4.0). Saving a program copies the linked record's name and details into its `venue_*` and `organizer_*` fields, which the Generate page shows and an earlier version of the plugin would still read. A program with a name but no ID, saved before 2.4.0 or written by another plugin, is linked on its next generation or save: the record with that exact title (matched with a `$wpdb` query, as `get_posts()` cannot match a title), or a new published one from its details. On the first load after upgrading, `Linked_Records::maybe_migrate()` links every saved program to an existing record of that name, making none and publishing none. A linked record that is missing or trashed is not made again.
 
 ### Seed Data and Migration
 

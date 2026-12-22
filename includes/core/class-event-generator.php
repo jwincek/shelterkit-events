@@ -146,8 +146,8 @@ final class Event_Generator {
 			return false;
 		}
 
-		$venue_id     = self::resolve_venue( $program['venue'] ?? array() );
-		$organizer_id = self::resolve_organizer( $program['organizer'] ?? array() );
+		$venue_id     = Linked_Records::resolve( 'venue', $program );
+		$organizer_id = Linked_Records::resolve( 'organizer', $program );
 
 		$args = array(
 			'title'           => $program['title'] . ' — ' . Dates::title_date( $date ),
@@ -215,26 +215,6 @@ final class Event_Generator {
 	}
 
 	// ── Venue / Organizer resolution ──────────────────────────────────────────
-
-	/**
-	 * Find or create a TEC Venue for a program.
-	 *
-	 * @param array $venue_data Venue fields from the program config.
-	 * @return int|null Venue post ID or null.
-	 */
-	private static function resolve_venue( array $venue_data ): ?int {
-		return self::resolve_venue_public( $venue_data );
-	}
-
-	/**
-	 * Find or create a TEC Organizer for a program.
-	 *
-	 * @param array $org_data Organizer fields from the program config.
-	 * @return int|null Organizer post ID or null.
-	 */
-	private static function resolve_organizer( array $org_data ): ?int {
-		return self::resolve_organizer_public( $org_data );
-	}
 
 	/**
 	 * Give an event its program's tags and categories.
@@ -315,93 +295,29 @@ final class Event_Generator {
 	}
 
 	/**
-	 * Find or create a TEC Venue. Public so Event_Syncer can reuse it.
+	 * Find or create a TEC Venue by name.
 	 *
-	 * Uses a direct DB query for the title match because get_posts()
-	 * does not support 'title' as a query parameter — it silently
-	 * ignores it, causing duplicate venues on every save.
+	 * @deprecated 2.4.0 Programs link their venue by ID; use Linked_Records::resolve().
 	 *
-	 * @param array $venue_data Venue fields from the program config.
+	 * @param array $venue_data Venue fields: 'venue' (the name), 'address', 'city', 'state', 'zip'.
 	 * @return int|null Venue post ID or null.
 	 */
 	public static function resolve_venue_public( array $venue_data ): ?int {
-		if ( empty( $venue_data['venue'] ) || ! function_exists( 'tribe_venues' ) ) {
-			return null;
-		}
-
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- get_posts() cannot match by exact title; infrequent generation-time lookup.
-		$existing_id = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT ID FROM {$wpdb->posts}
-				 WHERE post_type = 'tribe_venue'
-				   AND post_title = %s
-				   AND post_status IN ('publish', 'draft')
-				 LIMIT 1",
-				$venue_data['venue']
-			)
-		);
-
-		if ( $existing_id ) {
-			// Ensure the existing venue is published.
-			if ( get_post_status( $existing_id ) === 'draft' ) {
-				wp_update_post(
-					array(
-						'ID'          => (int) $existing_id,
-						'post_status' => 'publish',
-					)
-				);
-			}
-			return (int) $existing_id;
-		}
-
-		$venue_data['status'] = 'publish';
-		$venue                = tribe_venues()->set_args( $venue_data )->create();
-		return $venue instanceof \WP_Post ? $venue->ID : null;
+		_deprecated_function( __METHOD__, '2.4.0', 'Shelter_Events\\Core\\Linked_Records::resolve()' );
+		return Linked_Records::resolve( 'venue', array( 'venue' => array( 'id' => 0 ) + $venue_data ) );
 	}
 
 	/**
-	 * Find or create a TEC Organizer. Public so Event_Syncer can reuse it.
+	 * Find or create a TEC Organizer by name.
 	 *
-	 * @param array $org_data Organizer fields from the program config.
+	 * @deprecated 2.4.0 Programs link their organizer by ID; use Linked_Records::resolve().
+	 *
+	 * @param array $org_data Organizer fields: 'organizer' (the name), 'phone', 'email', 'website'.
 	 * @return int|null Organizer post ID or null.
 	 */
 	public static function resolve_organizer_public( array $org_data ): ?int {
-		if ( empty( $org_data['organizer'] ) || ! function_exists( 'tribe_organizers' ) ) {
-			return null;
-		}
-
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- get_posts() cannot match by exact title; infrequent generation-time lookup.
-		$existing_id = $wpdb->get_var(
-			$wpdb->prepare(
-				"SELECT ID FROM {$wpdb->posts}
-				 WHERE post_type = 'tribe_organizer'
-				   AND post_title = %s
-				   AND post_status IN ('publish', 'draft')
-				 LIMIT 1",
-				$org_data['organizer']
-			)
-		);
-
-		if ( $existing_id ) {
-			// Ensure the existing organizer is published.
-			if ( get_post_status( $existing_id ) === 'draft' ) {
-				wp_update_post(
-					array(
-						'ID'          => (int) $existing_id,
-						'post_status' => 'publish',
-					)
-				);
-			}
-			return (int) $existing_id;
-		}
-
-		$org_data['status'] = 'publish';
-		$organizer          = tribe_organizers()->set_args( $org_data )->create();
-		return $organizer instanceof \WP_Post ? $organizer->ID : null;
+		_deprecated_function( __METHOD__, '2.4.0', 'Shelter_Events\\Core\\Linked_Records::resolve()' );
+		return Linked_Records::resolve( 'organizer', array( 'organizer' => array( 'id' => 0 ) + $org_data ) );
 	}
 
 	// ── Helpers ───────────────────────────────────────────────────────────────

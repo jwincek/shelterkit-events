@@ -188,3 +188,27 @@
 		font-size: 12px;
 	}
 }
+
+/* ── Venue and organizer choice (#47) ─────────────────────────────────── */
+
+.shelter-metabox__link-choice {
+	min-width: 16em;
+	max-width: 100%;
+}
+
+.shelter-metabox__linked {
+	margin: -4px 0 12px;
+}
+
+.shelter-metabox__linked a {
+	margin-left: 8px;
+}
+
+.shelter-metabox__linked span + a {
+	margin-left: 12px;
+}
+
+.shelter-metabox__new-record[hidden],
+.shelter-metabox__linked[hidden] {
+	display: none;
+}
