@@ -71,6 +71,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   named `namespace`, and `Shelter_Events_REST` used one for its REST
   namespace, so any request that loaded the class could log a notice. It's
   now `REST_NAMESPACE`; the routes are unchanged.
+- **A cancellation reason keeps its backslashes.** `update_post_meta()`
+  removes backslashes from what it saves, so a reason such as `Rain\snow`
+  was stored as `Rainsnow`, from the screen, the REST route, the ability and
+  the 2.3.0 conversion alike.
 
 ## [2.3.1] - 2026-12-11
 

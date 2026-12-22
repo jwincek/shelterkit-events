@@ -202,6 +202,15 @@ final class CancelActionTest extends EventsTestCase {
 		$this->assertStringNotContainsString( 'shelter_cancel=', $this->redirected_to );
 	}
 
+	public function test_a_reason_keeps_its_backslashes_through_the_form(): void {
+		$this->editor();
+		$event = $this->make_event();
+
+		$this->submit( $event, 'Rain\snow' );
+
+		$this->assertSame( 'Rain\snow', Cancellation::reason( $event ) );
+	}
+
 	public function test_no_reason_cancels_without_one(): void {
 		$this->editor();
 		$event = $this->make_event();

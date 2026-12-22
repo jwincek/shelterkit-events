@@ -97,7 +97,8 @@ final class Cancellation {
 		update_post_meta( $event_id, self::STATUS, self::CANCELED );
 		$reason = sanitize_text_field( $reason );
 		if ( '' !== $reason ) {
-			update_post_meta( $event_id, self::REASON, $reason );
+			// update_post_meta() unslashes, which would drop a backslash.
+			update_post_meta( $event_id, self::REASON, wp_slash( $reason ) );
 		} else {
 			delete_post_meta( $event_id, self::REASON );
 		}

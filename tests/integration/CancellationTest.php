@@ -33,6 +33,25 @@ final class CancellationTest extends EventsTestCase {
 		$this->assertSame( 'Snowed in', Cancellation::reason( $event ) );
 	}
 
+	public function test_a_reason_keeps_its_backslashes(): void {
+		$event = $this->make_event();
+
+		Cancellation::cancel( $event, 'Closed 12\24, see C:\notes' );
+
+		$this->assertSame( 'Closed 12\24, see C:\notes', Cancellation::reason( $event ) );
+	}
+
+	public function test_rest_cancel_keeps_a_reasons_backslashes(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+		$event   = $this->make_event( 'BINGO — Tuesday, January 5, 2027' );
+		$request = new \WP_REST_Request( 'POST', '/shelter-events/v1/cancel' );
+		$request->set_param( 'event_id', $event );
+		$request->set_param( 'reason', 'Rain\snow' );
+
+		$this->assertSame( 200, rest_do_request( $request )->get_status() );
+		$this->assertSame( 'Rain\snow', Cancellation::reason( $event ) );
+	}
+
 	public function test_no_reason_stores_none(): void {
 		$event = $this->make_event();
 
@@ -111,6 +130,15 @@ final class CancellationTest extends EventsTestCase {
 		$this->assertSame( 'BINGO — Tuesday, January 5, 2027', get_post_field( 'post_title', $event ) );
 		$this->assertFalse( metadata_exists( 'post', $event, '_shelter_cancelled' ) );
 		$this->assertFalse( metadata_exists( 'post', $event, '_shelter_cancel_reason' ) );
+	}
+
+	public function test_migrate_keeps_a_reasons_backslashes(): void {
+		$event = $this->make_legacy( '[CANCELLED] BINGO — Tuesday, January 5, 2027', 'placeholder' );
+		update_post_meta( $event, '_shelter_cancel_reason', wp_slash( 'Rain\snow' ) );
+
+		Cancellation::migrate();
+
+		$this->assertSame( 'Rain\snow', Cancellation::reason( $event ) );
 	}
 
 	public function test_migrate_keeps_a_title_with_quotes_and_backslashes(): void {
