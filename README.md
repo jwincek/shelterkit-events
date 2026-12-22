@@ -90,11 +90,14 @@ Deleting a program permanently, without trashing it first, also moves its upcomi
 
 ### Cancelling a Single Event
 
-If a specific event instance needs to be cancelled (e.g. BINGO is cancelled for one Tuesday due to weather), use **Replace** (below) and leave the replacement as a draft — replacing cancels the original as its first step.
+If one date of a program needs to be called off (e.g. BINGO is cancelled for one Tuesday due to weather):
 
-There is deliberately no one-click **Cancel** row action yet. Cancellation is available programmatically, via the `shelter-events/cancel-event` ability or `POST /shelter-events/v1/cancel`, but the only staff-facing route today is Replace.
+1. **From the Events list:** Find the event in **Events → Events**. Hover over it and click **Cancel** in the row actions.
+2. **From the Generate page:** Go to **Events → Generate Events**, find the event in the **Upcoming Generated Events** table, and click **Cancel**.
 
-However it is triggered, cancelling sets The Events Calendar's own event status to "Canceled", with the reason if one was given: the same fields as TEC's **Event Status** box on the event's edit screen, so staff can also cancel or un-cancel an event there. TEC shows the status and reason on the event page and in its calendar views, and tells search engines the event is cancelled; the plugin marks it `STATUS:CANCELLED` in TEC's iCal feed. The event list block shows a Cancelled badge and the reason. The title is left as it is, and cancelling an event twice changes nothing. Cancelling one event does not affect the program or any other instance of it.
+Either way, a confirmation appears at the top of the screen. Type a reason if visitors should see one (e.g. "Cancelled due to snow") and click **Cancel event**; **Keep event** leaves the event as it was. Cancel is offered on events the plugin generated that haven't started and aren't already cancelled or replaced, to users who can edit others' posts (Editors and Administrators). To undo a cancellation, open the event (a cancelled event keeps its **Edit** link on the Generate page) and set its **Event Status** back to Scheduled. The same cancellation is available programmatically, via the `shelter-events/cancel-event` ability or `POST /shelter-events/v1/cancel`.
+
+However it is triggered, cancelling sets The Events Calendar's own event status to "Canceled", with the reason if one was given: the same fields as TEC's **Event Status** box on the event's edit screen, so staff can also cancel or un-cancel an event there. TEC shows the status and reason on the event page and in its calendar views, and tells search engines the event is cancelled; the plugin marks it `STATUS:CANCELLED` in TEC's iCal feed. The event list block shows a Cancelled badge and the reason. The title is left as it is, and cancelling an event twice changes nothing. Cancelling one event does not affect the program or any other instance of it. The next generation run leaves a cancelled date alone: the cancelled event keeps the date's place, so it isn't generated again.
 
 ### Replacing an Event with a Special Event
 

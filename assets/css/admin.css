@@ -32,12 +32,14 @@
 	width: 160px;
 }
 
-/* Replace action link in row actions (TEC events list + generate page) */
-.shelter-replace-action {
+/* Replace and Cancel action links (TEC events list + generate page) */
+.shelter-replace-action,
+.shelter-cancel-action {
 	color: #d63638;
 }
 
-.shelter-replace-action:hover {
+.shelter-replace-action:hover,
+.shelter-cancel-action:hover {
 	color: #a00;
 }
 

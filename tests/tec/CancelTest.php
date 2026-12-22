@@ -86,6 +86,26 @@ final class CancelTest extends TecTestCase {
 		$this->assertStringStartsWith( 'Test Program — ', get_the_title( $event ) );
 	}
 
+	/**
+	 * The next generation run leaves a cancelled date alone (#2): it neither
+	 * recreates the event nor clears its status. The cancelled event keeps
+	 * the date's place, so this follows from the duplicate check; the test
+	 * makes it a stated rule.
+	 */
+	public function test_the_next_generation_leaves_a_cancelled_date_alone(): void {
+		$program = $this->make_full_program();
+		$this->generate( $program );
+		$before = $this->events_of( $program );
+		$this->cancel( $before[0], 'Snowed in' );
+
+		$this->generate( $program );
+
+		$this->assertSame( $before, $this->events_of( $program ) );
+		$this->assertTrue( Cancellation::is_cancelled( $before[0] ) );
+		$this->assertSame( 'Snowed in', Cancellation::reason( $before[0] ) );
+		$this->assertFalse( Cancellation::is_cancelled( $before[1] ) );
+	}
+
 	public function test_an_old_cancellation_is_converted_for_tec(): void {
 		$program = $this->make_full_program();
 		$this->generate( $program );
