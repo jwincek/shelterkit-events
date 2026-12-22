@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Cancel one event from the events list or the Generate page** (#2). Staff
+  could cancel a single date only through the `shelter-events/cancel-event`
+  ability or the REST route; on screen, the workaround was Replace, which left
+  a stray draft. Generated events that haven't started now have a Cancel
+  action beside Replace, for Editors and Administrators. It asks first, at the
+  top of the screen, with an optional reason that visitors see, and cancels
+  through the same ability. The next generation run leaves a cancelled date
+  alone, now as a tested rule.
+
 ### Changed
 
 - `bin/check-versions.sh` is replaced by `bin/versions.php`, the version script

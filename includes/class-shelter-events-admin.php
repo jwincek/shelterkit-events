@@ -50,8 +50,11 @@ class Shelter_Events_Admin {
 		add_action( 'admin_init', array( $this, 'handle_sample_import' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_shelter_replace_event', array( $this, 'handle_replace_action' ) );
+		add_action( 'admin_post_shelter_cancel_event', array( $this, 'handle_cancel_action' ) );
 		add_filter( 'post_row_actions', array( $this, 'add_replace_row_action' ), 10, 2 );
+		add_filter( 'post_row_actions', array( $this, 'add_cancel_row_action' ), 10, 2 );
 		add_action( 'admin_notices', array( $this, 'print_replacement_notice' ) );
+		add_action( 'admin_notices', array( $this, 'print_cancel_notice' ) );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_replacement_notice' ) );
 	}
 
@@ -275,28 +278,7 @@ class Shelter_Events_Admin {
 	 * @return array Row actions, with "Replace" added for eligible events.
 	 */
 	public function add_replace_row_action( array $actions, \WP_Post $post ): array {
-		if ( 'tribe_events' !== $post->post_type ) {
-			return $actions;
-		}
-
-		if ( ! current_user_can( 'edit_others_posts' ) ) {
-			return $actions;
-		}
-
-		// Only for shelter-generated events.
-		if ( ! get_post_meta( $post->ID, '_shelter_program_slug', true ) ) {
-			return $actions;
-		}
-
-		// Already replaced or cancelled.
-		if ( get_post_meta( $post->ID, '_shelter_replaced_by', true )
-			|| \Shelter_Events\Core\Cancellation::is_cancelled( $post->ID ) ) {
-			return $actions;
-		}
-
-		// Only events that haven't started, judged in the event's time zone.
-		$start = \Shelter_Events\Core\Event_Generator::get_event_start( $post->ID );
-		if ( $start && $start->getTimestamp() < time() ) {
+		if ( ! self::can_cancel_or_replace( $post ) ) {
 			return $actions;
 		}
 
@@ -312,6 +294,206 @@ class Shelter_Events_Admin {
 		);
 
 		return $actions;
+	}
+
+	/**
+	 * Whether staff can cancel or replace an event from the events list or
+	 * the Generate page: one this plugin generated, not cancelled or replaced
+	 * already, that hasn't started, for a user who can edit others' posts.
+	 *
+	 * @since 2.4.0
+	 *
+	 * @param \WP_Post $post Event post.
+	 * @return bool
+	 */
+	public static function can_cancel_or_replace( \WP_Post $post ): bool {
+		if ( 'tribe_events' !== $post->post_type || ! current_user_can( 'edit_others_posts' ) ) {
+			return false;
+		}
+
+		// Only for shelter-generated events.
+		if ( ! get_post_meta( $post->ID, '_shelter_program_slug', true ) ) {
+			return false;
+		}
+
+		// Already replaced or cancelled.
+		if ( get_post_meta( $post->ID, '_shelter_replaced_by', true )
+			|| \Shelter_Events\Core\Cancellation::is_cancelled( $post->ID ) ) {
+			return false;
+		}
+
+		// Only events that haven't started, judged in the event's time zone.
+		$start = \Shelter_Events\Core\Event_Generator::get_event_start( $post->ID );
+		return ! ( $start && $start->getTimestamp() < time() );
+	}
+
+	/**
+	 * Add a "Cancel" row action to shelter-generated events in the TEC events
+	 * list (#2). It opens a confirmation, with a field for the reason, at the
+	 * top of the list.
+	 *
+	 * @since 2.4.0
+	 *
+	 * @param array    $actions Existing row actions.
+	 * @param \WP_Post $post    Post for the current row.
+	 * @return array Row actions, with "Cancel" added for eligible events.
+	 */
+	public function add_cancel_row_action( array $actions, \WP_Post $post ): array {
+		if ( ! self::can_cancel_or_replace( $post ) ) {
+			return $actions;
+		}
+
+		$actions['shelter_cancel'] = sprintf(
+			'<a href="%s" class="shelter-cancel-action" aria-label="%s">%s</a>',
+			esc_url( self::cancel_url( $post->ID ) ),
+			/* translators: %s: event title */
+			esc_attr( sprintf( __( 'Cancel “%s”', 'shelterkit-events' ), get_the_title( $post ) ) ),
+			esc_html__( 'Cancel', 'shelterkit-events' )
+		);
+
+		return $actions;
+	}
+
+	/**
+	 * The current screen's address with the cancel confirmation for an event.
+	 *
+	 * A row redrawn after Quick Edit comes from admin-ajax.php, so there the
+	 * list's own address is taken from the referer.
+	 *
+	 * @param int $event_id Event post ID.
+	 * @return string
+	 */
+	private static function cancel_url( int $event_id ): string {
+		$base = wp_doing_ajax() ? wp_get_referer() : false;
+		$base = $base ? $base : remove_query_arg( array( 'shelter_cancel', 'shelter_cancelled' ) );
+		return add_query_arg( 'shelter_cancel', $event_id, remove_query_arg( array( 'shelter_cancel', 'shelter_cancelled' ), $base ) );
+	}
+
+	/**
+	 * Whether the current screen is the TEC events list or the Generate page,
+	 * the two places that offer Cancel.
+	 *
+	 * @return bool
+	 */
+	private static function on_cancel_screen(): bool {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		return $screen && ( 'edit-tribe_events' === $screen->id || str_contains( $screen->id, 'shelter-events-generate' ) );
+	}
+
+	/**
+	 * Print the cancel confirmation, or the notice after cancelling, on the
+	 * events list and the Generate page.
+	 *
+	 * Cancel asks before it acts, so a stray click changes nothing, and takes
+	 * the reason TEC shows visitors. The form posts to handle_cancel_action().
+	 *
+	 * @since 2.4.0
+	 */
+	public function print_cancel_notice(): void {
+		if ( ! self::on_cancel_screen() ) {
+			return;
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- display only; the form itself carries a nonce.
+		$done = isset( $_GET['shelter_cancelled'] ) ? absint( wp_unslash( $_GET['shelter_cancelled'] ) ) : 0;
+		$id   = isset( $_GET['shelter_cancel'] ) ? absint( wp_unslash( $_GET['shelter_cancel'] ) ) : 0;
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		if ( $done && get_post( $done ) && \Shelter_Events\Core\Cancellation::is_cancelled( $done ) ) {
+			printf(
+				'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
+				esc_html(
+					sprintf(
+						/* translators: %s: event title */
+						__( '“%s” is cancelled. It stays on the calendar, marked as cancelled.', 'shelterkit-events' ),
+						get_the_title( $done )
+					)
+				)
+			);
+		}
+
+		if ( ! $id ) {
+			return;
+		}
+
+		$post = get_post( $id );
+		if ( ! $post || ! self::can_cancel_or_replace( $post ) ) {
+			printf(
+				'<div class="notice notice-warning"><p>%s</p></div>',
+				esc_html__( 'This event can’t be cancelled here: it has started, or it is cancelled or replaced already.', 'shelterkit-events' )
+			);
+			return;
+		}
+
+		$keep = remove_query_arg( 'shelter_cancel' );
+		?>
+		<div class="notice notice-warning shelter-cancel-confirm">
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<p>
+					<strong>
+						<?php
+						/* translators: %s: event title */
+						echo esc_html( sprintf( __( 'Cancel “%s”?', 'shelterkit-events' ), get_the_title( $post ) ) );
+						?>
+					</strong>
+					<?php esc_html_e( 'It stays on the calendar, marked as cancelled, with the reason below. The program’s other dates aren’t affected, and the event’s Event Status box can undo it.', 'shelterkit-events' ); ?>
+				</p>
+				<p>
+					<label for="shelter-cancel-reason"><?php esc_html_e( 'Reason, shown to visitors (optional)', 'shelterkit-events' ); ?></label><br>
+					<input type="text" class="regular-text" id="shelter-cancel-reason" name="reason">
+				</p>
+				<input type="hidden" name="action" value="shelter_cancel_event">
+				<input type="hidden" name="event_id" value="<?php echo esc_attr( (string) $id ); ?>">
+				<?php wp_nonce_field( 'shelter_cancel_event_' . $id ); ?>
+				<p>
+					<button type="submit" class="button button-primary"><?php esc_html_e( 'Cancel event', 'shelterkit-events' ); ?></button>
+					<a class="button" href="<?php echo esc_url( $keep ); ?>"><?php esc_html_e( 'Keep event', 'shelterkit-events' ); ?></a>
+				</p>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Handle the cancel confirmation: cancel the event through the
+	 * cancel-event ability, with the reason given, and go back to the screen
+	 * it came from.
+	 *
+	 * @since 2.4.0
+	 */
+	public function handle_cancel_action(): void {
+		$event_id = isset( $_POST['event_id'] ) ? absint( wp_unslash( $_POST['event_id'] ) ) : 0;
+		$nonce    = sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ?? '' ) );
+
+		if ( ! $event_id
+			|| ! wp_verify_nonce( $nonce, 'shelter_cancel_event_' . $event_id ) ) {
+			wp_die( esc_html__( 'Security check failed.', 'shelterkit-events' ) );
+		}
+
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			wp_die( esc_html__( 'Insufficient permissions.', 'shelterkit-events' ) );
+		}
+
+		// This screen cancels only events the plugin generated.
+		if ( 'tribe_events' !== get_post_type( $event_id ) || ! get_post_meta( $event_id, '_shelter_program_slug', true ) ) {
+			wp_die( esc_html__( 'Event not found.', 'shelterkit-events' ) );
+		}
+
+		$result = \Shelter_Events\Abilities\Provider::handle_shelter_cancel_event(
+			array(
+				'event_id' => $event_id,
+				'reason'   => sanitize_text_field( wp_unslash( $_POST['reason'] ?? '' ) ),
+			)
+		);
+
+		if ( ! $result['success'] ) {
+			wp_die( esc_html( $result['error'] ?? __( 'Cancel failed.', 'shelterkit-events' ) ) );
+		}
+
+		$back = wp_get_referer();
+		$back = $back ? $back : admin_url( 'edit.php?post_type=tribe_events' );
+		wp_safe_redirect( add_query_arg( 'shelter_cancelled', $event_id, remove_query_arg( array( 'shelter_cancel', 'shelter_cancelled' ), $back ) ) );
+		exit;
 	}
 
 	/**
@@ -633,6 +815,9 @@ class Shelter_Events_Admin {
 												?>
 												<a href="<?php echo esc_url( $replace_url ); ?>" class="shelter-replace-action">
 													<?php esc_html_e( 'Replace', 'shelterkit-events' ); ?>
+												</a>
+												<a href="<?php echo esc_url( self::cancel_url( $event->ID ) ); ?>" class="shelter-cancel-action">
+													<?php esc_html_e( 'Cancel', 'shelterkit-events' ); ?>
 												</a>
 												<a href="<?php echo esc_url( get_edit_post_link( $event->ID ) ); ?>">
 													<?php esc_html_e( 'Edit', 'shelterkit-events' ); ?>

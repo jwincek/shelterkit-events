@@ -31,6 +31,26 @@ final class GeneratePageTest extends TecTestCase {
 		return substr( (string) get_post_meta( $events[1], '_EventStartDate', true ), 0, 10 );
 	}
 
+	/**
+	 * Each upcoming event offers Cancel beside Replace, opening the
+	 * confirmation on this page; a cancelled one offers neither (#2).
+	 */
+	public function test_upcoming_events_offer_cancel_until_cancelled(): void {
+		$program = $this->make_full_program();
+		$this->generate( $program, 3 );
+		$events = $this->events_of( $program );
+
+		$html = $this->overview();
+		foreach ( $events as $event ) {
+			$this->assertMatchesRegularExpression( '#<a href="[^"]*shelter_cancel=' . $event . '" class="shelter-cancel-action">#', $html );
+		}
+
+		\Shelter_Events\Core\Cancellation::cancel( $events[0], '' );
+		$html = $this->overview();
+		$this->assertStringNotContainsString( 'shelter_cancel=' . $events[0] . '"', $html );
+		$this->assertStringContainsString( 'shelter_cancel=' . $events[1] . '"', $html );
+	}
+
 	public function test_an_event_on_its_programs_blackout_date_is_flagged(): void {
 		$program = $this->make_full_program();
 		$this->generate( $program, 3 );
