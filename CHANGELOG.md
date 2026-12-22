@@ -76,6 +76,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   removes backslashes from what it saves, so a reason such as `Rain\snow`
   was stored as `Rainsnow`, from the screen, the REST route, the ability and
   the 2.3.0 conversion alike.
+- **The Event List block follows the theme's colors** (#59). Its grey text
+  read 3.5:1, its orange day names and title hover 4.0-4.2:1 and its Cancelled
+  badge 2.8:1 on every theme. On a dark style its cards stayed white, with the
+  theme's light text on them, and a cancelled card was faded to 75%, which
+  took its details down to 2.3:1. Text and surfaces are now shares of the
+  theme's text color; the accent is the shared ShelterKit accent when Shelter
+  Details prints one, and mixed 40% toward the text color where it's text.
+  Cards take the page's background with a light edge instead of white, a
+  cancelled card is marked by a faint red tint, its red edge and a darker red
+  badge instead of fading, and the badge reads 6.5:1.
 
 ## [2.3.1] - 2026-12-11
 

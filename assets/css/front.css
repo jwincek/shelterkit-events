@@ -3,20 +3,44 @@
  *
  * Styles the shelter-event-list block in list, card, and compact layouts.
  * Uses CSS custom properties so theme authors can override easily.
+ *
+ * The colors follow the theme (#59). Text is the theme's own, or a share of
+ * it, and surfaces and borders are shares of it over the page, so the cards
+ * stay readable on a dark style instead of staying white. Only the badge on
+ * a cancelled event is a fixed pair: white on dark red, 6.47:1.
  */
 
 :root {
-	--shelter-accent: #d35400;
-	--shelter-accent-light: #e67e22;
-	--shelter-text: #2c3e50;
-	--shelter-text-muted: #7f8c8d;
-	--shelter-bg: #fff;
-	--shelter-bg-alt: #f8f9fa;
-	--shelter-border: #ecf0f1;
+
+	/*
+	 * The shared ShelterKit accent, which Shelter Details prints when
+	 * ShelterKit Pets or Donations is active (the Brand color, or the theme's
+	 * button color), else this plugin's orange.
+	 */
+	--shelter-accent: var(--shelterkit-accent, #d35400);
+	--shelter-accent-light: var(--shelter-accent);
+	--shelter-text: currentcolor;
+	--shelter-text-muted: color-mix(in srgb, currentcolor 90%, transparent);
+	--shelter-bg: transparent;
+	--shelter-bg-alt: color-mix(in srgb, currentcolor 4%, transparent);
+	--shelter-border: color-mix(in srgb, currentcolor 10%, transparent);
 	--shelter-radius: 8px;
-	--shelter-cancelled-bg: #fdf2f2;
-	--shelter-cancelled-border: #e74c3c;
+	--shelter-cancelled-bg: color-mix(in srgb, #dc2626 4%, transparent);
+	--shelter-cancelled-border: #b91c1c;
 	--shelter-gap: 1rem;
+}
+
+/*
+ * The accent as text: mixed toward the theme's text, so it reads on a light
+ * page and on a dark one. The orange alone reads 2.6-3.7:1 on most themes;
+ * at 60% it reaches 4.5:1 on all but a few with strongly colored pages.
+ * Declared on the block, not :root, so an accent set on a section is the one
+ * mixed.
+ */
+.shelter-event-list,
+.shelter-events-empty,
+.shelter-events-error {
+	--shelter-accent-text: color-mix(in srgb, var(--shelter-accent) 60%, currentcolor);
 }
 
 /* ── Base list layout ─────────────────────────────────────────────────── */
@@ -42,10 +66,10 @@
 	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 }
 
+/* No opacity: it faded the card's text with it, to 2.2:1. */
 .shelter-event-item--cancelled {
 	background: var(--shelter-cancelled-bg);
 	border-left: 4px solid var(--shelter-cancelled-border);
-	opacity: 0.75;
 }
 
 /* ── Date column ──────────────────────────────────────────────────────── */
@@ -68,7 +92,7 @@
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
-	color: var(--shelter-accent);
+	color: var(--shelter-accent-text);
 }
 
 .shelter-event-item__month-day {
@@ -98,7 +122,7 @@
 }
 
 .shelter-event-item__title a:hover {
-	color: var(--shelter-accent);
+	color: var(--shelter-accent-text);
 }
 
 .shelter-event-item__meta {
