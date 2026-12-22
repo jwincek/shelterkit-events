@@ -822,6 +822,11 @@ class Shelter_Events_Admin {
 												<a href="<?php echo esc_url( get_edit_post_link( $event->ID ) ); ?>">
 													<?php esc_html_e( 'Edit', 'shelterkit-events' ); ?>
 												</a>
+											<?php else : ?>
+												<?php // A cancelled event: its Event Status box can undo the cancellation. ?>
+												<a href="<?php echo esc_url( get_edit_post_link( $event->ID ) ); ?>">
+													<?php esc_html_e( 'Edit', 'shelterkit-events' ); ?>
+												</a>
 											<?php endif; ?>
 										</td>
 									</tr>

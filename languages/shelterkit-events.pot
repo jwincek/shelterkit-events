@@ -72,7 +72,7 @@ msgstr ""
 
 #: includes/class-shelter-events-admin.php:67
 #: includes/class-shelter-events-admin.php:68
-#: includes/class-shelter-events-admin.php:837
+#: includes/class-shelter-events-admin.php:842
 msgid "Generate Events"
 msgstr ""
 
@@ -220,7 +220,7 @@ msgstr ""
 
 #: includes/class-shelter-events-admin.php:666
 #: includes/class-shelter-events-admin.php:748
-#: includes/class-shelter-events-admin.php:855
+#: includes/class-shelter-events-admin.php:860
 #: includes/core/class-program-cpt.php:219
 #: assets/js/editor.js:58
 msgid "Program"
@@ -262,7 +262,8 @@ msgstr ""
 
 #: includes/class-shelter-events-admin.php:702
 #: includes/class-shelter-events-admin.php:823
-#: includes/class-shelter-events-admin.php:975
+#: includes/class-shelter-events-admin.php:828
+#: includes/class-shelter-events-admin.php:980
 msgid "Edit"
 msgstr ""
 
@@ -315,83 +316,83 @@ msgid "Edit Replacement"
 msgstr ""
 
 #. translators: %s = formatted date and time of the next scheduled generation
-#: includes/class-shelter-events-admin.php:843
+#: includes/class-shelter-events-admin.php:848
 #, php-format
 msgid "Next automatic generation: %s"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:858
+#: includes/class-shelter-events-admin.php:863
 msgid "— All Active Programs —"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:868
+#: includes/class-shelter-events-admin.php:873
 msgid "Weeks ahead"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:876
+#: includes/class-shelter-events-admin.php:881
 msgid "Options"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:880
+#: includes/class-shelter-events-admin.php:885
 msgid "Dry run (preview only)"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:886
+#: includes/class-shelter-events-admin.php:891
 msgid "Generate Now"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:892
+#: includes/class-shelter-events-admin.php:897
 msgid "Global Blackout Dates"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:894
+#: includes/class-shelter-events-admin.php:899
 msgid "Events will not be generated on these dates for any program. Individual programs can also have their own blackout dates in their settings."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:908
+#: includes/class-shelter-events-admin.php:913
 msgid ""
 "2026-12-25\n"
 "2026-11-26\n"
 "2026-01-01"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:911
+#: includes/class-shelter-events-admin.php:916
 msgid "YYYY-MM-DD format, one date per line."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:917
+#: includes/class-shelter-events-admin.php:922
 msgid "Current blackout dates:"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:936
+#: includes/class-shelter-events-admin.php:941
 msgid "Save Blackout Dates"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:942
+#: includes/class-shelter-events-admin.php:947
 msgid "Uninstall Options"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:950
+#: includes/class-shelter-events-admin.php:955
 msgid "Delete all data when this plugin is deleted"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:953
+#: includes/class-shelter-events-admin.php:958
 msgid "When enabled, deleting the plugin removes all programs, generated events, blackout dates, and settings. When disabled (default), your data is preserved."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:956
+#: includes/class-shelter-events-admin.php:961
 msgid "Save Settings"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:963
+#: includes/class-shelter-events-admin.php:968
 msgid "Last Generation Results"
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:967
+#: includes/class-shelter-events-admin.php:972
 msgid "No new events needed (all dates already exist)."
 msgstr ""
 
-#: includes/class-shelter-events-admin.php:978
+#: includes/class-shelter-events-admin.php:983
 msgid "(dry run)"
 msgstr ""
 

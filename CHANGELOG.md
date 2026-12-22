@@ -15,8 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a stray draft. Generated events that haven't started now have a Cancel
   action beside Replace, for Editors and Administrators. It asks first, at the
   top of the screen, with an optional reason that visitors see, and cancels
-  through the same ability. The next generation run leaves a cancelled date
-  alone, now as a tested rule.
+  through the same ability. A cancelled event keeps an Edit link on the
+  Generate page, where its Event Status box can undo the cancellation. The
+  next generation run leaves a cancelled date alone, now as a tested rule.
 
 ### Changed
 

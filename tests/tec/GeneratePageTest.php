@@ -49,6 +49,8 @@ final class GeneratePageTest extends TecTestCase {
 		$html = $this->overview();
 		$this->assertStringNotContainsString( 'shelter_cancel=' . $events[0] . '"', $html );
 		$this->assertStringContainsString( 'shelter_cancel=' . $events[1] . '"', $html );
+		// Still editable, so its Event Status box can undo the cancellation.
+		$this->assertStringContainsString( 'post.php?post=' . $events[0] . '&#038;action=edit', $html );
 	}
 
 	public function test_an_event_on_its_programs_blackout_date_is_flagged(): void {
