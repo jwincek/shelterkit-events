@@ -9,6 +9,12 @@
  * it, and surfaces and borders are shares of it over the page, so the cards
  * stay readable on a dark style instead of staying white. Only the badge on
  * a cancelled event is a fixed pair: white on dark red, 6.47:1.
+ *
+ * The accent is never text on the page (#64). Sites often color a section
+ * with it, as the default themes' dark sections are colored like the accent
+ * Shelter Details picks for them, and there accent-colored text read
+ * 1.9-3.8:1. It colors backgrounds and lines, and lines mix in the text color
+ * so they still show in such a section.
  */
 
 :root {
@@ -36,19 +42,6 @@
 	--shelter-cancelled-bg: color-mix(in srgb, #dc2626 4%, transparent);
 	--shelter-cancelled-border: #b91c1c;
 	--shelter-gap: 1rem;
-}
-
-/*
- * The accent as text: mixed toward the theme's text, so it reads on a light
- * page and on a dark one. The orange alone reads 2.6-3.7:1 on most themes;
- * at 60% it reaches 4.5:1 on all but a few with strongly colored pages.
- * Declared on the block, not :root, so an accent set on a section is the one
- * mixed.
- */
-.shelter-event-list,
-.shelter-events-empty,
-.shelter-events-error {
-	--shelter-accent-text: color-mix(in srgb, var(--shelter-accent) 60%, currentcolor);
 }
 
 /* ── Base list layout ─────────────────────────────────────────────────── */
@@ -89,8 +82,12 @@
 	transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
+/*
+ * Mostly the accent, with enough of the text color to show in a section
+ * colored like the accent.
+ */
 .shelter-event-item:hover {
-	border-color: var(--shelter-accent-light);
+	border-color: color-mix(in srgb, currentcolor 30%, var(--shelter-accent-light));
 	box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
 }
 
@@ -120,7 +117,7 @@
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
-	color: var(--shelter-accent-text);
+	color: var(--shelter-text);
 }
 
 .shelter-event-item__month-day {
@@ -150,7 +147,8 @@
 }
 
 .shelter-event-item__title a:hover {
-	color: var(--shelter-accent-text);
+	color: var(--shelter-text);
+	text-decoration: underline;
 }
 
 .shelter-event-item__meta {
@@ -301,11 +299,11 @@
  * call: the 22nd is I 22. The header and calls are printed hidden in every
  * list, and this style shows them.
  *
- * The accent is never text on the page here: the header's letters sit on the
- * accent in the color picked for it, and the rest of the style's text is the
- * theme's. Its lines come from the text color too, or include it, so the
- * style still reads in a section colored like the accent, as a site's dark
- * sections often are: an accent ring can vanish there, its rim doesn't.
+ * As in the rest of the list, the accent is never text on the page: the
+ * header's letters sit on the accent in the color picked for it. The style's
+ * lines come from the text color too, or include it, so it still reads in a
+ * section colored like the accent: an accent ring can vanish there, its rim
+ * doesn't.
  *
  * On the page the style's class is on the list; in the editor it is on the
  * block's wrapper around the preview. Each rule works from either.
@@ -338,15 +336,6 @@
 
 .is-style-bingo .shelter-event-item:hover {
 	border-color: color-mix(in srgb, currentcolor 60%, transparent);
-}
-
-.is-style-bingo .shelter-event-item__day {
-	color: var(--shelter-text);
-}
-
-.is-style-bingo .shelter-event-item__title a:hover {
-	color: var(--shelter-text);
-	text-decoration: underline;
 }
 
 /* The style's border would otherwise replace a cancelled event's red edge. */
