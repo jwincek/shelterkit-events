@@ -3,7 +3,7 @@ Contributors: jeromewincek
 Tags: events, recurring-events, animal-shelter, nonprofit, calendar
 Requires at least: 6.9
 Tested up to: 7.2
-Stable tag: 2.3.1
+Stable tag: 2.4.0
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -71,16 +71,31 @@ By default your programs, generated events, and settings are all preserved. If y
 
 == Screenshots ==
 
-1. Programs are a custom post type. The Event Schedule Settings panel holds the recurring days, start and end times, time zone, per-program blackout dates, venue, organizer, pricing, program details and links.
+1. Programs are a custom post type. The Event Schedule Settings panel holds the recurring days, start and end times, time zone, per-program blackout dates, the venue and organizer (chosen from The Events Calendar's own), pricing, program details and links.
 2. Events → Generate Events lists every active program at a glance, with its days, times, cost and venue.
 3. Generate events on demand for one program or all of them, with a dry run that previews what would be created before anything is committed. The next automatic run is shown above.
-4. Upcoming generated events with their status and Replace and Edit actions. Replace cancels the original and opens a pre-filled draft; once published, the replacement takes the original's place.
+4. Upcoming generated events with their status and Replace, Cancel and Edit actions. Cancel calls off one date, with an optional reason that visitors see. Replace cancels the original and opens a pre-filled draft; once published, the replacement takes the original's place.
 5. Global blackout dates skip generation on holidays and closures; individual programs can add their own on top.
-6. The Shelter Event List block lists upcoming events, filtered by program, in list, card or compact layout, with each program's details and the reason for any cancellation.
+6. The Shelter Event List block lists upcoming events, filtered by program, in list, card or compact layout and in your theme's colors, with each program's details and the reason for any cancellation.
 7. The in-dashboard staff guide at Events → Help documents the whole workflow for non-technical staff.
 8. Each event's page shows its program's details, such as an age restriction, contact email and Facebook page, above The Events Calendar's own date, venue and organizer.
+9. The Bingo style, placed with the "Bingo night" pattern: a B-I-N-G-O header, and each date as a bingo ball with its call.
 
 == Changelog ==
+
+= 2.4.0 =
+* Added: a Cancel action for one event, on the events list and on Events → Generate Events. It asks first, with an optional reason that visitors see, and the next generation run leaves the cancelled date alone. A cancelled event keeps an Edit link, where its Event Status box can undo the cancellation.
+* Added: a Bingo style for the Shelter Event List block, with a B-I-N-G-O header and each date shown as a bingo ball with its call (the 22nd is I 22), and a "Bingo night" pattern that uses it.
+* Changed: the Shelter Event List block follows your theme's colors. Its text is easier to read on every theme, its cards no longer stay white on a dark style, and a cancelled event is marked with a red edge, a faint red tint and a darker badge instead of being faded. Day names and hovered titles are the theme's text color, so they also read in a section colored like your Brand color.
+* Changed: the block editor shows the Shelter Event List as the page will, instead of a placeholder.
+* Fixed: changing a program's venue or organizer details never reached its events, a second program's different details for the same venue were dropped, and renaming a venue created a duplicate. A program's venue and organizer are now chosen from The Events Calendar's own, or added from the program screen, so a change or a rename there reaches every program and event that uses it. Existing programs are linked to the venue and organizer they name on the first page load after updating.
+* Fixed: the Shelter Event List block ignored its alignment, spacing and Additional CSS class settings.
+* Fixed: in a Stack group, the Card Grid layout's rows were stretched apart and left empty space below the list.
+* Fixed: a cancellation reason lost its backslashes when saved.
+* Fixed: after saving a program in the block editor, its notices, such as how many existing events were updated, never appeared.
+* Fixed: a deprecation notice on PHP 8.6.
+* Fixed: 16 PHP files that only declare a class didn't refuse to run when requested directly, as WordPress.org's review asks of every file. They do now.
+* Developers: `Event_Generator::resolve_venue_public()` and `resolve_organizer_public()` are deprecated in favour of `Linked_Records::resolve()`.
 
 = 2.3.1 =
 * Changed: program categories no longer have public pages. Their /shelter-program/ archives repeated The Events Calendar's category pages and were offered to search engines. Program categories stay in the admin and the editor, and the old addresses stop working after you update.
@@ -139,6 +154,9 @@ By default your programs, generated events, and settings are all preserved. If y
 * Initial release: config-driven programs, daily event generation, REST API, Gutenberg block.
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+Venues and organizers are now chosen from The Events Calendar's own, so edits reach your events; existing programs are linked on the first page load. Adds a Cancel action for one event and a Bingo style for the event list.
 
 = 2.3.1 =
 Program categories no longer have public /shelter-program/ pages, and a deleted default category no longer comes back. Your programs, events and categories are unchanged.

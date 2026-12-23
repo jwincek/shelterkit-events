@@ -22,8 +22,9 @@
  * with their final numbers. The numbers must line up with the readme's
  * == Screenshots == captions — bin/check-screenshots.sh verifies that.
  *
- * This needs fixture content on the site (programs, generated events, and a
- * page holding the block). Create it, capture, then tear it down: no real
+ * This needs fixture content on the site (programs, generated events, a page
+ * holding the block, and a page holding the "Bingo night" pattern with its list
+ * set to a bingo program). Create it, capture, then tear it down: no real
  * organisation's address, phone or email should reach a published screenshot.
  */
 
@@ -52,6 +53,8 @@ const OUT = process.argv[ 2 ] || 'screenshots-draft';
 
 // The page holding the Shelter Event List block, for the front-end shot.
 const BLOCK_PAGE = process.env.WP_BLOCK_PAGE || 'sk-events-shot';
+// The page holding the "Bingo night" pattern, for the Bingo style's shot.
+const BINGO_PAGE = process.env.WP_BINGO_PAGE || 'sk-events-bingo';
 // A program to open the metabox on; slug, not ID, so it survives a reimport.
 const PROGRAM_SLUG = process.env.WP_PROGRAM_SLUG || 'weekend-adoption';
 
@@ -305,6 +308,12 @@ async function go( page, url, settle = '#wpbody-content' ) {
 	} else {
 		console.warn( `  SKIP  event-page.png — no "${ EVENT_TITLE }" event in the block` );
 	}
+
+	// --- 8. the Bingo style, through the "Bingo night" pattern ------------------
+	// The pattern's group, so its heading and line are in the shot with the list.
+	await pub.goto( `${ SITE }/${ BINGO_PAGE }/`, { waitUntil: 'load', timeout: 60000 } ).catch( () => {} );
+	await pub.waitForTimeout( 1200 );
+	await shot( pub, '.wp-block-group:has(> .shelter-event-list.is-style-bingo)', 'bingo-style.png' );
 
 	await browser.close();
 	console.log( `\nDrafts in ${ OUT }/ — review, then copy the keepers into` );
