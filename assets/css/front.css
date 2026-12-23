@@ -1,8 +1,9 @@
 /**
  * Shelter Events — Front-end Styles
  *
- * Styles the shelter-event-list block in list, card, and compact layouts.
- * Uses CSS custom properties so theme authors can override easily.
+ * Styles the shelter-event-list block in list, card, and compact layouts,
+ * and its Bingo style. Uses CSS custom properties so theme authors can
+ * override easily.
  *
  * The colors follow the theme (#59). Text is the theme's own, or a share of
  * it, and surfaces and borders are shares of it over the page, so the cards
@@ -19,6 +20,13 @@
 	 */
 	--shelter-accent: var(--shelterkit-accent, #d35400);
 	--shelter-accent-light: var(--shelter-accent);
+
+	/*
+	 * Text on the accent: the color Shelter Details picks with it, else black,
+	 * which reads 5.03:1 on the orange where white reads 4.17. Override the
+	 * two together.
+	 */
+	--shelter-on-accent: var(--shelterkit-on-accent, #000);
 	--shelter-text: currentcolor;
 	--shelter-text-muted: color-mix(in srgb, currentcolor 90%, transparent);
 	--shelter-bg: transparent;
@@ -49,6 +57,26 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--shelter-gap);
+}
+
+/*
+ * WordPress lets every flex layout wrap, a vertical Stack included, and a
+ * wrapping flex container measures its children at their narrowest. There
+ * the card grid is one column, so a Stack holding the list, at any depth,
+ * came out as tall as that and kept the difference: rows stretched apart and
+ * empty space below. A vertical Stack has nothing to wrap into while its
+ * height follows its content, so it doesn't wrap here. In any flex layout,
+ * a row too, the list takes the full width, so it is measured as it lays
+ * out. The block's own class is on the list on the page and on its wrapper
+ * in the editor.
+ */
+.is-layout-flex.is-vertical:has(.wp-block-shelter-events-event-list) {
+	flex-wrap: nowrap;
+}
+
+.is-layout-flex > .wp-block-shelter-events-event-list {
+	width: 100%;
+	box-sizing: border-box;
 }
 
 .shelter-event-item {
@@ -264,6 +292,118 @@
 .shelter-event-list--compact .shelter-event-details,
 .shelter-event-list--compact .shelter-event-item__cancel-reason {
 	font-size: 0.8rem;
+}
+
+/* ── Bingo style ──────────────────────────────────────────────────────── */
+
+/*
+ * A B-I-N-G-O header over the list, and each date as a bingo ball with its
+ * call: the 22nd is I 22. The header and calls are printed hidden in every
+ * list, and this style shows them.
+ *
+ * The accent is never text on the page here: the header's letters sit on the
+ * accent in the color picked for it, and the rest of the style's text is the
+ * theme's. Its lines come from the text color too, or include it, so the
+ * style still reads in a section colored like the accent, as a site's dark
+ * sections often are: an accent ring can vanish there, its rim doesn't.
+ *
+ * On the page the style's class is on the list; in the editor it is on the
+ * block's wrapper around the preview. Each rule works from either.
+ */
+
+.is-style-bingo .shelter-event-list__bingo {
+	display: grid;
+	grid-template-columns: repeat(5, 1fr);
+	grid-column: 1 / -1;
+	gap: 0.25rem;
+}
+
+.is-style-bingo .shelter-event-list__bingo span {
+	padding: 0.15em 0;
+	font-size: 1.75rem;
+	font-weight: 800;
+	line-height: 1.2;
+	text-align: center;
+	background: var(--shelter-accent);
+	color: var(--shelter-on-accent);
+	border: 2px solid color-mix(in srgb, currentcolor 35%, var(--shelter-accent));
+	border-radius: var(--shelter-radius);
+}
+
+.is-style-bingo .shelter-event-item {
+	border-width: 2px;
+	border-color: color-mix(in srgb, currentcolor 30%, transparent);
+	border-radius: 2px;
+}
+
+.is-style-bingo .shelter-event-item:hover {
+	border-color: color-mix(in srgb, currentcolor 60%, transparent);
+}
+
+.is-style-bingo .shelter-event-item__day {
+	color: var(--shelter-text);
+}
+
+.is-style-bingo .shelter-event-item__title a:hover {
+	color: var(--shelter-text);
+	text-decoration: underline;
+}
+
+/* The style's border would otherwise replace a cancelled event's red edge. */
+.is-style-bingo .shelter-event-item--cancelled {
+	border-left: 4px solid var(--shelter-cancelled-border);
+}
+
+.is-style-bingo .shelter-event-item__date {
+	gap: 0.25rem;
+	background: transparent;
+}
+
+.is-style-bingo .shelter-event-item__call {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 3.75rem;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: radial-gradient(circle closest-side, transparent 72%, var(--shelter-accent) 74%);
+	box-shadow: 0 0 0 1px color-mix(in srgb, currentcolor 40%, transparent);
+	line-height: 1;
+}
+
+.is-style-bingo .shelter-event-item__call-letter {
+	font-size: 0.75rem;
+	font-weight: 800;
+	color: var(--shelter-text);
+}
+
+.is-style-bingo .shelter-event-item__call-number {
+	font-size: 1.35rem;
+	font-weight: 800;
+	color: var(--shelter-text);
+}
+
+/* Sizes only, so they need no style class: the ball shows only in the style. */
+.shelter-event-list--compact .shelter-event-item__call {
+	width: 3rem;
+}
+
+.shelter-event-list--compact .shelter-event-item__call-number {
+	font-size: 1rem;
+}
+
+.shelter-event-list--compact .shelter-event-list__bingo span {
+	font-size: 1.25rem;
+}
+
+/* Forced colors drop the ring's gradient: draw the ball's edge instead. */
+@media (forced-colors: active) {
+
+	.is-style-bingo .shelter-event-item__call {
+		border: 2px solid canvastext;
+	}
 }
 
 /* ── Empty state ──────────────────────────────────────────────────────── */

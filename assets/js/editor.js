@@ -2,7 +2,9 @@
  * Editor script for the Shelter Event List block.
  *
  * Provides Inspector Controls so editors can pick a program, count,
- * layout, and toggle venue/cost display right in the block sidebar.
+ * layout, and toggle venue/cost display right in the block sidebar, and
+ * previews the list as the server renders it, so a layout or style choice
+ * shows at once.
  *
  * Written with wp.element.createElement (no JSX) so it runs directly
  * in the browser without a build step.
@@ -15,9 +17,10 @@ const {
 	SelectControl,
 	RangeControl,
 	ToggleControl,
-	Placeholder,
+	Disabled,
 	Spinner,
 } = wp.components;
+const ServerSideRender = wp.serverSideRender;
 const { createElement: el, useEffect, useState } = wp.element;
 const { __ } = wp.i18n;
 const apiFetch = wp.apiFetch;
@@ -125,29 +128,17 @@ function Edit( { attributes, setAttributes } ) {
 				} )
 			)
 		),
+		// The block's own wrapper carries its alignment, spacing and style, so
+		// the server leaves them out of the preview rather than repeat them.
+		// Disabled keeps a click on an event's link from leaving the editor.
 		el(
-			Placeholder,
-			{
-				icon: 'calendar-alt',
-				label: __( 'Shelter Event List', 'shelterkit-events' ),
-				instructions: program
-					? __(
-							'Showing upcoming events for: ',
-							'shelterkit-events'
-					  ) + program
-					: __(
-							'Showing all upcoming shelter events.',
-							'shelterkit-events'
-					  ),
-			},
-			el(
-				'p',
-				{},
-				__(
-					'This block renders on the front end.',
-					'shelterkit-events'
-				)
-			)
+			Disabled,
+			{},
+			el( ServerSideRender, {
+				block: 'shelter-events/event-list',
+				attributes,
+				skipBlockSupportAttributes: true,
+			} )
 		)
 	);
 }

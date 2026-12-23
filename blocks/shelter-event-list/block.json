@@ -43,6 +43,23 @@
 			"enum": [ "list", "card", "compact" ]
 		}
 	},
+	"styles": [
+		{
+			"name": "default",
+			"label": "Default",
+			"isDefault": true
+		},
+		{
+			"name": "bingo",
+			"label": "Bingo"
+		}
+	],
+	"example": {
+		"attributes": {
+			"count": 2,
+			"layout": "card"
+		}
+	},
 	"textdomain": "shelterkit-events",
 	"editorScript": "file:../../assets/js/editor.js",
 	"style": "file:../../assets/css/front.css"
