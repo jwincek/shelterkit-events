@@ -59,6 +59,26 @@
 	gap: var(--shelter-gap);
 }
 
+/*
+ * WordPress lets every flex layout wrap, a vertical Stack included, and a
+ * wrapping flex container measures its children at their narrowest. There
+ * the card grid is one column, so a Stack holding the list, at any depth,
+ * came out as tall as that and kept the difference: rows stretched apart and
+ * empty space below. A vertical Stack has nothing to wrap into while its
+ * height follows its content, so it doesn't wrap here. In any flex layout,
+ * a row too, the list takes the full width, so it is measured as it lays
+ * out. The block's own class is on the list on the page and on its wrapper
+ * in the editor.
+ */
+.is-layout-flex.is-vertical:has(.wp-block-shelter-events-event-list) {
+	flex-wrap: nowrap;
+}
+
+.is-layout-flex > .wp-block-shelter-events-event-list {
+	width: 100%;
+	box-sizing: border-box;
+}
+
 .shelter-event-item {
 	display: flex;
 	gap: 1.25rem;
@@ -279,9 +299,13 @@
 /*
  * A B-I-N-G-O header over the list, and each date as a bingo ball with its
  * call: the 22nd is I 22. The header and calls are printed hidden in every
- * list, and this style shows them. The header's letters sit on the accent in
- * the color picked for it; a ball's letters sit on the page inside an accent
- * ring, so they read as the page's own text does.
+ * list, and this style shows them.
+ *
+ * The accent is never text on the page here: the header's letters sit on the
+ * accent in the color picked for it, and the rest of the style's text is the
+ * theme's. Its lines come from the text color too, or include it, so the
+ * style still reads in a section colored like the accent, as a site's dark
+ * sections often are: an accent ring can vanish there, its rim doesn't.
  *
  * On the page the style's class is on the list; in the editor it is on the
  * block's wrapper around the preview. Each rule works from either.
@@ -302,17 +326,27 @@
 	text-align: center;
 	background: var(--shelter-accent);
 	color: var(--shelter-on-accent);
+	border: 2px solid color-mix(in srgb, currentcolor 35%, var(--shelter-accent));
 	border-radius: var(--shelter-radius);
 }
 
 .is-style-bingo .shelter-event-item {
 	border-width: 2px;
-	border-color: color-mix(in srgb, var(--shelter-accent) 40%, transparent);
+	border-color: color-mix(in srgb, currentcolor 30%, transparent);
 	border-radius: 2px;
 }
 
 .is-style-bingo .shelter-event-item:hover {
-	border-color: var(--shelter-accent);
+	border-color: color-mix(in srgb, currentcolor 60%, transparent);
+}
+
+.is-style-bingo .shelter-event-item__day {
+	color: var(--shelter-text);
+}
+
+.is-style-bingo .shelter-event-item__title a:hover {
+	color: var(--shelter-text);
+	text-decoration: underline;
 }
 
 /* The style's border would otherwise replace a cancelled event's red edge. */
@@ -335,13 +369,14 @@
 	aspect-ratio: 1;
 	border-radius: 50%;
 	background: radial-gradient(circle closest-side, transparent 72%, var(--shelter-accent) 74%);
+	box-shadow: 0 0 0 1px color-mix(in srgb, currentcolor 40%, transparent);
 	line-height: 1;
 }
 
 .is-style-bingo .shelter-event-item__call-letter {
 	font-size: 0.75rem;
 	font-weight: 800;
-	color: var(--shelter-accent-text);
+	color: var(--shelter-text);
 }
 
 .is-style-bingo .shelter-event-item__call-number {

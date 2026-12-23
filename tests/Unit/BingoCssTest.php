@@ -99,6 +99,34 @@ final class BingoCssTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Nothing in the style is accent-colored text on the page: in a section
+	 * colored like the accent, the accent-as-text mix read 1.7-3.7:1.
+	 */
+	public function test_no_text_in_the_style_is_the_accent(): void {
+		$checked = 0;
+		foreach ( $this->rules() as list( $selector, $body ) ) {
+			if ( ! str_contains( $selector, '.is-style-bingo' ) || ! preg_match( '/(?:^|;)\s*color\s*:\s*([^;]+);/', $body, $color ) ) {
+				continue;
+			}
+			++$checked;
+			$this->assertMatchesRegularExpression( '/^(?:inherit|currentcolor|var\(--shelter-(?:text|text-muted|on-accent)\))$/', trim( $color[1] ), $selector );
+		}
+		$this->assertGreaterThanOrEqual( 5, $checked );
+
+		// The weekday and a hovered title are the accent mix outside the style.
+		$this->assertStringContainsString( 'var(--shelter-text)', $this->body( '.is-style-bingo .shelter-event-item__day' ) );
+		$this->assertStringContainsString( 'var(--shelter-text)', $this->body( '.is-style-bingo .shelter-event-item__title a:hover' ) );
+	}
+
+	/** The style's lines include the text color, so they show where the accent doesn't. */
+	public function test_the_lines_include_the_text_color(): void {
+		$this->assertMatchesRegularExpression( '/border-color\s*:\s*color-mix\(in srgb, currentcolor \d+%, transparent\)/', $this->body( '.is-style-bingo .shelter-event-item' ) );
+		$this->assertMatchesRegularExpression( '/border-color\s*:\s*color-mix\(in srgb, currentcolor \d+%, transparent\)/', $this->body( '.is-style-bingo .shelter-event-item:hover' ) );
+		$this->assertMatchesRegularExpression( '/box-shadow\s*:\s*0 0 0 1px color-mix\(in srgb, currentcolor \d+%, transparent\)/', $this->body( '.is-style-bingo .shelter-event-item__call' ) );
+		$this->assertMatchesRegularExpression( '/border\s*:\s*2px solid color-mix\(in srgb, currentcolor \d+%, var\(--shelter-accent\)\)/', $this->body( '.is-style-bingo .shelter-event-list__bingo span' ) );
+	}
+
 	public function test_forced_colors_draw_the_ball(): void {
 		$this->assertMatchesRegularExpression(
 			'/@media \(forced-colors: active\)\s*\{\s*\.is-style-bingo \.shelter-event-item__call\s*\{[^}]*border\s*:\s*2px solid canvastext/',
