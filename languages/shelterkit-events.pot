@@ -16,8 +16,8 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: shelterkit-events.php:3
-#: includes/class-shelter-events-blocks.php:87
 #: shelterkit-events.php:157
+#: includes/class-shelter-events-blocks.php:87
 msgid "ShelterKit Events"
 msgstr ""
 
