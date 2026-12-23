@@ -3,7 +3,8 @@
  * Block registration for Shelter Events.
  *
  * Registers a server-rendered "Shelter Event List" block that displays
- * upcoming events for a given program, delegating to TEC's ORM for queries.
+ * upcoming events for a given program, delegating to TEC's ORM for queries,
+ * and the "Bingo night" pattern that places it in its Bingo style.
  *
  * @package Shelter_Events
  */
@@ -16,6 +17,13 @@ defined( 'ABSPATH' ) || exit;
  * Registers the plugin's blocks and their server-side render callbacks.
  */
 class Shelter_Events_Blocks {
+
+	/**
+	 * The plugin's block pattern category.
+	 *
+	 * @since 2.4.0
+	 */
+	const PATTERN_CATEGORY = 'shelterkit-events';
 
 	/**
 	 * Hook block registration into init.
@@ -61,6 +69,83 @@ class Shelter_Events_Blocks {
 				),
 			)
 		);
+
+		$this->register_patterns();
+	}
+
+	/**
+	 * Register the plugin's block patterns.
+	 *
+	 * The program is left to choose: a pattern can't know a site's slugs.
+	 *
+	 * @since 2.4.0
+	 */
+	public function register_patterns(): void {
+		register_block_pattern_category(
+			self::PATTERN_CATEGORY,
+			array(
+				'label'       => __( 'ShelterKit Events', 'shelterkit-events' ),
+				'description' => __( 'Your upcoming events, ready to place on a page.', 'shelterkit-events' ),
+			)
+		);
+
+		register_block_pattern(
+			'shelterkit-events/bingo-night',
+			array(
+				'title'       => __( 'Bingo night', 'shelterkit-events' ),
+				'description' => __( 'The next bingo nights as bingo balls under a B-I-N-G-O header. Choose your bingo program in the block settings.', 'shelterkit-events' ),
+				'categories'  => array( self::PATTERN_CATEGORY ),
+				'keywords'    => array( 'bingo', 'fundraiser', 'events' ),
+				'blockTypes'  => array( 'shelter-events/event-list' ),
+				'content'     => '<!-- wp:group {"layout":{"type":"constrained"}} -->
+<div class="wp-block-group"><!-- wp:heading -->
+<h2 class="wp-block-heading">' . esc_html__( 'Bingo night', 'shelterkit-events' ) . '</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>' . esc_html__( 'Every game supports the animals in our care. Doors open early, so come grab a seat.', 'shelterkit-events' ) . '</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:shelter-events/event-list {"count":5,"layout":"card","className":"is-style-bingo"} /--></div>
+<!-- /wp:group -->',
+			)
+		);
+	}
+
+	/**
+	 * The five letters across a bingo card, one per column.
+	 *
+	 * A translation with any other number of letters gets the English ones,
+	 * since every call takes its letter from a column.
+	 *
+	 * @since 2.4.0
+	 *
+	 * @return string[]
+	 */
+	public static function bingo_letters(): array {
+		/* translators: The five letters across the top of the event list's Bingo style, one per column of a bingo card. Each event's date takes the letter of its column: days 1-15 the first, 16-30 the second, 31 the third. Keep exactly five letters. */
+		$letters = preg_split( '//u', _x( 'BINGO', 'bingo card columns', 'shelterkit-events' ), -1, PREG_SPLIT_NO_EMPTY );
+
+		return is_array( $letters ) && 5 === count( $letters ) ? $letters : array( 'B', 'I', 'N', 'G', 'O' );
+	}
+
+	/**
+	 * The bingo call for a day of the month: its column's letter and the day.
+	 *
+	 * Balls 1-15 are B, 16-30 I and 31-45 N, so a date is only ever B, I or N.
+	 *
+	 * @since 2.4.0
+	 *
+	 * @param int $day Day of the month, 1-31.
+	 * @return array{letter: string, number: int}
+	 */
+	public static function bingo_call( int $day ): array {
+		$day = max( 1, min( 31, $day ) );
+
+		return array(
+			'letter' => self::bingo_letters()[ intdiv( $day - 1, 15 ) ],
+			'number' => $day,
+		);
 	}
 
 	/**
@@ -71,7 +156,7 @@ class Shelter_Events_Blocks {
 	 */
 	public function render_event_list( array $attributes ): string {
 		if ( ! function_exists( 'tribe_events' ) ) {
-			return '<p class="shelter-events-error">' .
+			return '<p ' . get_block_wrapper_attributes( array( 'class' => 'shelter-events-error' ) ) . '>' .
 				esc_html__( 'The Events Calendar is required.', 'shelterkit-events' ) .
 				'</p>';
 		}
@@ -103,16 +188,29 @@ class Shelter_Events_Blocks {
 		$events = \Shelter_Events\Core\Replacements::apply_to_list( $events );
 
 		if ( empty( $events ) ) {
-			return '<p class="shelter-events-empty">' .
+			return '<p ' . get_block_wrapper_attributes( array( 'class' => 'shelter-events-empty' ) ) . '>' .
 				esc_html__( 'No upcoming events scheduled.', 'shelterkit-events' ) .
 				'</p>';
 		}
 
-		$wrapper_class = 'shelter-event-list shelter-event-list--' . esc_attr( $layout );
-
+		// The block's settings (alignment, spacing, style, extra class) go on
+		// the wrapper. WordPress has already held the layout to its enum.
 		ob_start();
 		?>
-		<div class="<?php echo esc_attr( $wrapper_class ); ?>">
+		<div <?php echo get_block_wrapper_attributes( array( 'class' => 'shelter-event-list shelter-event-list--' . $layout ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- get_block_wrapper_attributes() escapes its output. ?>>
+			<?php
+			/*
+			 * The Bingo style's header and calls are decoration, printed for
+			 * every list and hidden until the style shows them. The editor's
+			 * preview doesn't pass the block's style to the server, and the
+			 * hidden attribute keeps them out of sight without the stylesheet.
+			 */
+			?>
+			<div class="shelter-event-list__bingo" aria-hidden="true" hidden>
+				<?php foreach ( self::bingo_letters() as $letter ) : ?>
+					<span><?php echo esc_html( $letter ); ?></span>
+				<?php endforeach; ?>
+			</div>
 			<?php
 			foreach ( $events as $event ) :
 				$event_id = $event->ID;
@@ -132,6 +230,11 @@ class Shelter_Events_Blocks {
 					data-program="<?php echo esc_attr( $program_slug ); ?>">
 
 					<div class="shelter-event-item__date">
+						<?php $call = self::bingo_call( (int) \Shelter_Events\Core\Dates::format( 'j', $start_dt ) ); ?>
+						<span class="shelter-event-item__call" aria-hidden="true" hidden>
+							<span class="shelter-event-item__call-letter"><?php echo esc_html( $call['letter'] ); ?></span>
+							<span class="shelter-event-item__call-number"><?php echo esc_html( (string) $call['number'] ); ?></span>
+						</span>
 						<span class="shelter-event-item__day"><?php echo esc_html( \Shelter_Events\Core\Dates::format( 'D', $start_dt ) ); ?></span>
 						<span class="shelter-event-item__month-day">
 							<?php

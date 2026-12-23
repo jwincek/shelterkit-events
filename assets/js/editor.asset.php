@@ -24,6 +24,7 @@ return array(
 		'wp-components',
 		'wp-element',
 		'wp-i18n',
+		'wp-server-side-render',
 	),
 	'version'      => SHELTER_EVENTS_VERSION,
 );

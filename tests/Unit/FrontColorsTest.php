@@ -120,6 +120,10 @@ final class FrontColorsTest extends TestCase {
 			}
 			++$checked;
 			$value = trim( $color[1] );
+			if ( 'var(--shelter-on-accent)' === $value ) {
+				$this->assertMatchesRegularExpression( '/(?:^|;)\s*background\s*:\s*var\(--shelter-accent\)\s*;/', $body, "$selector sets the text for the accent without the accent behind it" );
+				continue;
+			}
 			if ( ! preg_match( '/^#[0-9a-f]{3,6}$/i', $value ) ) {
 				$this->assertMatchesRegularExpression( '/^(?:inherit|currentcolor|var\(--shelter-(?:text|text-muted|accent-text)\))$/', $value, $selector );
 				continue;
@@ -134,6 +138,19 @@ final class FrontColorsTest extends TestCase {
 			$this->assertGreaterThanOrEqual( 4.5, $this->contrast( $value, $background ), "$selector: $value on $background" );
 		}
 		$this->assertGreaterThan( 5, $checked );
+	}
+
+	/**
+	 * Text on the accent is the color Shelter Details picks with it, else one
+	 * that reads on this plugin's orange.
+	 */
+	public function test_text_on_the_accent_is_picked_with_it(): void {
+		$root = $this->props( ':root' );
+
+		$this->assertMatchesRegularExpression( '/^var\(--shelterkit-on-accent, #[0-9a-f]{3,6}\)$/', $root['--shelter-on-accent'] );
+		preg_match( '/#[0-9a-f]{3,6}/', $root['--shelter-on-accent'], $on );
+		preg_match( '/#[0-9a-f]{6}/', $root['--shelter-accent'], $accent );
+		$this->assertGreaterThanOrEqual( 4.5, $this->contrast( $on[0], $accent[0] ) );
 	}
 
 	/** Fading a card fades its text: a cancelled card's details read 2.2:1. */

@@ -23,7 +23,7 @@ ShelterKit Events adds a staff-friendly recurring-event manager on top of the fr
 * **Cancel and replace** — cancel a single event instance, or replace it with a one-off special event: the original is cancelled and a pre-populated draft replacement opens in the block editor.
 * **Blackout dates** — global and per-program date lists on which no events are generated (holidays, closures).
 * **Variable pricing** — display "Varies" instead of a fixed cost for programs with multiple price points.
-* **Shelter Event List block** — a server-rendered Gutenberg block listing upcoming events, filterable by program, with three layouts. Each event shows whether it needs an appointment, its age restriction, capacity and contact email, where the program sets them; the same details appear on the event's own page.
+* **Shelter Event List block** — a server-rendered Gutenberg block listing upcoming events, filterable by program, with three layouts and a Bingo style that shows each date as a bingo ball under a B-I-N-G-O header, plus a ready-made "Bingo night" pattern. Each event shows whether it needs an appointment, its age restriction, capacity and contact email, where the program sets them; the same details appear on the event's own page.
 * **REST API** — public read endpoints for programs and upcoming events; authenticated endpoints for generate, cancel, and replace.
 * **Abilities API** — on WordPress 6.9+, the generate/list/cancel/replace operations are registered as Abilities.
 

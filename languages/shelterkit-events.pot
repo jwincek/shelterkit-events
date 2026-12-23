@@ -16,6 +16,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: shelterkit-events.php:3
+#: includes/class-shelter-events-blocks.php:87
 #: shelterkit-events.php:157
 msgid "ShelterKit Events"
 msgstr ""
@@ -222,7 +223,7 @@ msgstr ""
 #: includes/class-shelter-events-admin.php:748
 #: includes/class-shelter-events-admin.php:860
 #: includes/core/class-program-cpt.php:251
-#: assets/js/editor.js:58
+#: assets/js/editor.js:61
 msgid "Program"
 msgstr ""
 
@@ -248,7 +249,7 @@ msgid "Venue"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:688
-#: includes/class-shelter-events-blocks.php:170
+#: includes/class-shelter-events-blocks.php:273
 #: includes/class-shelter-events-rest.php:185
 #: includes/core/class-program-cpt.php:1160
 #: shelterkit-events.php:192
@@ -296,7 +297,7 @@ msgid "Replacement not published"
 msgstr ""
 
 #: includes/class-shelter-events-admin.php:792
-#: includes/class-shelter-events-blocks.php:190
+#: includes/class-shelter-events-blocks.php:293
 msgid "Cancelled"
 msgstr ""
 
@@ -396,16 +397,39 @@ msgstr ""
 msgid "(dry run)"
 msgstr ""
 
-#: includes/class-shelter-events-blocks.php:75
+#: includes/class-shelter-events-blocks.php:88
+msgid "Your upcoming events, ready to place on a page."
+msgstr ""
+
+#: includes/class-shelter-events-blocks.php:95
+#: includes/class-shelter-events-blocks.php:102
+msgid "Bingo night"
+msgstr ""
+
+#: includes/class-shelter-events-blocks.php:96
+msgid "The next bingo nights as bingo balls under a B-I-N-G-O header. Choose your bingo program in the block settings."
+msgstr ""
+
+#: includes/class-shelter-events-blocks.php:106
+msgid "Every game supports the animals in our care. Doors open early, so come grab a seat."
+msgstr ""
+
+#. translators: The five letters across the top of the event list's Bingo style, one per column of a bingo card. Each event's date takes the letter of its column: days 1-15 the first, 16-30 the second, 31 the third. Keep exactly five letters.
+#: includes/class-shelter-events-blocks.php:127
+msgctxt "bingo card columns"
+msgid "BINGO"
+msgstr ""
+
+#: includes/class-shelter-events-blocks.php:160
 msgid "The Events Calendar is required."
 msgstr ""
 
-#: includes/class-shelter-events-blocks.php:107
+#: includes/class-shelter-events-blocks.php:192
 msgid "No upcoming events scheduled."
 msgstr ""
 
 #. translators: PHP date format for the short month and day on an event's date badge, e.g. "Jan 5". See https://www.php.net/manual/datetime.format.php
-#: includes/class-shelter-events-blocks.php:139
+#: includes/class-shelter-events-blocks.php:242
 msgctxt "event list date badge"
 msgid "M j"
 msgstr ""
@@ -870,68 +894,52 @@ msgstr ""
 msgid "Animal shelter event management operations."
 msgstr ""
 
-#: assets/js/editor.js:44
+#: assets/js/editor.js:47
 msgid "— All Programs —"
 msgstr ""
 
-#: assets/js/editor.js:72
+#: assets/js/editor.js:75
 msgid "Event Settings"
 msgstr ""
 
-#: assets/js/editor.js:75
+#: assets/js/editor.js:78
 msgid "Number of Events"
 msgstr ""
 
-#: assets/js/editor.js:82
+#: assets/js/editor.js:85
 msgid "Layout"
 msgstr ""
 
-#: assets/js/editor.js:86
+#: assets/js/editor.js:89
 msgid "List"
 msgstr ""
 
-#: assets/js/editor.js:90
+#: assets/js/editor.js:93
 msgid "Card Grid"
 msgstr ""
 
-#: assets/js/editor.js:94
+#: assets/js/editor.js:97
 msgid "Compact"
 msgstr ""
 
-#: assets/js/editor.js:104
+#: assets/js/editor.js:107
 msgid "Display Options"
 msgstr ""
 
-#: assets/js/editor.js:108
+#: assets/js/editor.js:111
 msgid "Show Cost"
 msgstr ""
 
-#: assets/js/editor.js:113
+#: assets/js/editor.js:116
 msgid "Show Venue"
 msgstr ""
 
-#: assets/js/editor.js:118
+#: assets/js/editor.js:121
 msgid "Show Program Details"
 msgstr ""
 
-#: assets/js/editor.js:119
+#: assets/js/editor.js:122
 msgid "Appointment, age restriction, capacity, contact email and Facebook page, where the program sets them."
-msgstr ""
-
-#: assets/js/editor.js:132
-msgid "Shelter Event List"
-msgstr ""
-
-#: assets/js/editor.js:134
-msgid "Showing upcoming events for: "
-msgstr ""
-
-#: assets/js/editor.js:138
-msgid "Showing all upcoming shelter events."
-msgstr ""
-
-#: assets/js/editor.js:146
-msgid "This block renders on the front end."
 msgstr ""
 
 #: blocks/shelter-event-list/block.json
@@ -967,4 +975,14 @@ msgstr ""
 #: blocks/shelter-event-list/block.json
 msgctxt "block keyword"
 msgid "calendar"
+msgstr ""
+
+#: blocks/shelter-event-list/block.json
+msgctxt "block style label"
+msgid "Default"
+msgstr ""
+
+#: blocks/shelter-event-list/block.json
+msgctxt "block style label"
+msgid "Bingo"
 msgstr ""

@@ -18,8 +18,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   through the same ability. A cancelled event keeps an Edit link on the
   Generate page, where its Event Status box can undo the cancellation. The
   next generation run leaves a cancelled date alone, now as a tested rule.
+- **A Bingo style for the Shelter Event List, and a "Bingo night" pattern.**
+  The style puts a B-I-N-G-O header over the list and shows each date as a
+  bingo ball with its call: the 22nd is I 22. The header's letters sit on the
+  accent in the color Shelter Details picks for it, or black on this plugin's
+  orange (5.03:1); a ball's letters sit on the page inside an accent ring.
+  The calls are `aria-hidden`, so screen readers still hear the date. The
+  pattern, under a new ShelterKit Events category, places the list in the
+  style as cards; the letters are translatable, as one five-letter string.
 
 ### Changed
+
+- **The block editor previews the Shelter Event List** as the page shows it,
+  instead of a placeholder, so a layout or style choice shows at once.
 
 - `bin/check-versions.sh` is replaced by `bin/versions.php`, the version script
   the ShelterKit plugins share from jwincek/shelterkit-dev v1.2.0. CI and the
@@ -69,6 +80,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The Shelter Event List ignored its alignment, spacing and Additional CSS
+  class settings on the page.** The block offers them, but its markup never
+  received them. They now apply, to the empty-list message too.
 - **Every PHP file refuses to run when requested directly.** 16 files that
   only declare a class had no `defined( 'ABSPATH' ) || exit;` guard.
   WordPress.org's review asks for it in every file, and the build now fails
