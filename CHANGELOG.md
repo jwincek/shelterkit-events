@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.4.0] - 2026-12-23
 
 ### Added
 
@@ -34,7 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The block editor previews the Shelter Event List** as the page shows it,
   instead of a placeholder, so a layout or style choice shows at once.
-
+- **The WordPress.org screenshots show this release**: the venue and
+  organizer choices, the Cancel action, the list in the theme's colors, and a
+  ninth screenshot of the Bingo style. `bin/capture-screenshots.js` captures
+  it from a page holding the "Bingo night" pattern (`WP_BINGO_PAGE`).
 - `bin/check-versions.sh` is replaced by `bin/versions.php`, the version script
   the ShelterKit plugins share from jwincek/shelterkit-dev v1.2.0. CI and the
   release run `bin/versions.php check`, which checks everything the old script
