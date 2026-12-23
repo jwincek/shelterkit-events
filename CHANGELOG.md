@@ -112,10 +112,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   theme's light text on them, and a cancelled card was faded to 75%, which
   took its details down to 2.3:1. Text and surfaces are now shares of the
   theme's text color; the accent is the shared ShelterKit accent when Shelter
-  Details prints one, and mixed 40% toward the text color where it's text.
-  Cards take the page's background with a light edge instead of white, a
-  cancelled card is marked by a faint red tint, its red edge and a darker red
-  badge instead of fading, and the badge reads 6.5:1.
+  Details prints one, and never text (#64). Sites often color a section with
+  it, as the default themes' dark sections are colored like the accent
+  Shelter Details picks for them, and there day names and a hovered title in
+  the accent read 1.9-3.8:1. Day names are the text color, a hovered title is
+  underlined, and the card's hover edge mixes the text color into the accent
+  so it still shows there. Cards take the page's background with a light edge
+  instead of white, a cancelled card is marked by a faint red tint, its red
+  edge and a darker red badge instead of fading, and the badge reads 6.5:1.
 - **A program's venue and organizer are linked by ID, so edits reach the
   calendar** (#47). A program used to name its venue and organizer, and every
   generation and save looked for a record with that exact name in The Events

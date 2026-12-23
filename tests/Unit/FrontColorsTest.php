@@ -53,6 +53,21 @@ final class FrontColorsTest extends TestCase {
 	}
 
 	/**
+	 * The declarations of the rule with exactly this selector.
+	 *
+	 * @param string $selector Exact selector list.
+	 * @return string
+	 */
+	private function body( string $selector ): string {
+		foreach ( $this->rules() as list( $sel, $body ) ) {
+			if ( $sel === $selector ) {
+				return $body;
+			}
+		}
+		$this->fail( "No rule for $selector" );
+	}
+
+	/**
 	 * WCAG contrast of two #rrggbb colors.
 	 *
 	 * @param string $a Color.
@@ -94,17 +109,52 @@ final class FrontColorsTest extends TestCase {
 	}
 
 	/**
-	 * Accent-colored text is mixed toward the theme's text, on the block, so
-	 * an accent set on a section is the one mixed.
+	 * The accent is never text on the page, in any style (#64). Sites often
+	 * color a section with it, as the default themes' dark sections are
+	 * colored like the accent Shelter Details picks for them, and there the
+	 * weekday and a hovered title, mixed from the accent, read 1.9-3.8:1.
 	 */
-	public function test_the_accent_is_text_only_through_the_mix(): void {
-		$mix = $this->props( '.shelter-event-list, .shelter-events-empty, .shelter-events-error' )['--shelter-accent-text'] ?? '';
-		$this->assertMatchesRegularExpression( '/^color-mix\(in srgb, var\(--shelter-accent\) (\d+)%, currentcolor\)$/', $mix );
-		preg_match( '/(\d+)%/', $mix, $share );
-		$this->assertLessThanOrEqual( 60, (int) $share[1] );
-		$this->assertArrayNotHasKey( '--shelter-accent-text', $this->props( ':root' ) );
+	public function test_the_accent_is_never_text(): void {
+		$checked = 0;
+		foreach ( $this->rules() as list( $selector, $body ) ) {
+			if ( ! preg_match( '/(?:^|;)\s*color\s*:\s*([^;]+);/', $body, $color ) ) {
+				continue;
+			}
+			++$checked;
+			$this->assertDoesNotMatchRegularExpression( '/--shelter(?:kit)?-accent/', $color[1], "$selector colors text with the accent" );
+		}
+		$this->assertGreaterThan( 5, $checked );
+		$this->assertStringNotContainsString( '--shelter-accent-text', $this->css() );
+	}
 
-		$this->assertDoesNotMatchRegularExpression( '/(?:^|[;{\s])color\s*:\s*var\(--shelter-accent(?:-light)?\)/', $this->css() );
+	/** The weekday and a hovered title are the theme's text; a hovered title is underlined, so hovering still shows. */
+	public function test_the_weekday_and_a_hovered_title_are_the_text(): void {
+		$this->assertMatchesRegularExpression( '/(?:^|;)\s*color\s*:\s*var\(--shelter-text\)\s*;/', $this->body( '.shelter-event-item__day' ) );
+
+		$hover = $this->body( '.shelter-event-item__title a:hover' );
+		$this->assertMatchesRegularExpression( '/(?:^|;)\s*color\s*:\s*var\(--shelter-text\)\s*;/', $hover );
+		$this->assertMatchesRegularExpression( '/(?:^|;)\s*text-decoration\s*:\s*underline\s*;/', $hover );
+	}
+
+	/**
+	 * A line drawn with the accent mixes in the text color, so it still shows
+	 * in a section colored like the accent, where the accent alone vanishes.
+	 */
+	public function test_accent_lines_include_the_text_color(): void {
+		$checked = 0;
+		foreach ( $this->rules() as list( $selector, $body ) ) {
+			preg_match_all( '/(?:^|;)\s*(border(?:-[a-z]+)*|outline(?:-color)?|box-shadow)\s*:\s*([^;]+);/', $body, $lines, PREG_SET_ORDER );
+			foreach ( $lines as list( , $property, $value ) ) {
+				if ( ! preg_match( '/--shelter(?:kit)?-accent/', $value ) ) {
+					continue;
+				}
+				++$checked;
+				$this->assertMatchesRegularExpression( '/color-mix\(in srgb, currentcolor \d+%/', $value, "$selector: $property is the accent alone" );
+				preg_match( '/currentcolor (\d+)%/', $value, $share );
+				$this->assertGreaterThanOrEqual( 25, (int) $share[1], "$selector: too little of the text color in $property" );
+			}
+		}
+		$this->assertGreaterThanOrEqual( 2, $checked );
 	}
 
 	/**
@@ -125,7 +175,7 @@ final class FrontColorsTest extends TestCase {
 				continue;
 			}
 			if ( ! preg_match( '/^#[0-9a-f]{3,6}$/i', $value ) ) {
-				$this->assertMatchesRegularExpression( '/^(?:inherit|currentcolor|var\(--shelter-(?:text|text-muted|accent-text)\))$/', $value, $selector );
+				$this->assertMatchesRegularExpression( '/^(?:inherit|currentcolor|var\(--shelter-(?:text|text-muted)\))$/', $value, $selector );
 				continue;
 			}
 			$this->assertMatchesRegularExpression( '/(?:^|;)\s*background\s*:\s*([^;]+);/', $body, "$selector sets a fixed text color without its own background" );
