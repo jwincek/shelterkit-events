@@ -26,8 +26,15 @@ const { __ } = wp.i18n;
 const apiFetch = wp.apiFetch;
 
 function Edit( { attributes, setAttributes } ) {
-	const { program, count, showCost, showVenue, showDetails, layout } =
-		attributes;
+	const {
+		program,
+		count,
+		showCost,
+		showVenue,
+		showDetails,
+		layout,
+		headingLevel,
+	} = attributes;
 	const blockProps = useBlockProps();
 	const [ programs, setPrograms ] = useState( [] );
 	const [ loading, setLoading ] = useState( true );
@@ -99,6 +106,26 @@ function Edit( { attributes, setAttributes } ) {
 						},
 					],
 					onChange: ( val ) => setAttributes( { layout: val } ),
+				} ),
+				el( SelectControl, {
+					label: __(
+						'Event title heading level',
+						'shelterkit-events'
+					),
+					help: __(
+						'H2 under the page title. Under a section heading, pick one level below it.',
+						'shelterkit-events'
+					),
+					value: headingLevel,
+					options: [
+						{ label: 'H2', value: '2' },
+						{ label: 'H3', value: '3' },
+						{ label: 'H4', value: '4' },
+						{ label: 'H5', value: '5' },
+						{ label: 'H6', value: '6' },
+					],
+					onChange: ( val ) =>
+						setAttributes( { headingLevel: parseInt( val, 10 ) } ),
 				} )
 			),
 			el(

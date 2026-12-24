@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **The Shelter Event List's event titles skipped a heading level** (#67).
+  They were always H3, and the plugin's own events archive puts the list
+  straight under the page's H1. The block now has a heading level setting,
+  H2 to H6, defaulting to H2, as ShelterKit Pets' and ShelterKit Donations'
+  lists do. Existing lists change from H3 to H2; a list placed under an H2
+  section heading should be set to H3, as the "Bingo night" pattern now is.
+
 ## [2.4.0] - 2026-12-23
 
 ### Added
