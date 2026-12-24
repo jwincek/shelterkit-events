@@ -163,7 +163,8 @@ No new events will be generated until you re-check Active. Existing future event
 
 1. Edit the page and add the **Shelter Event List** block.
 2. In the block settings, choose the **Program** to show, or leave it on all programs, then how many events and which layout: list, card grid or compact.
-3. The editor shows the list as visitors will see it.
+3. If the list sits under a section heading, set **Event title heading level** one level below it: H3 under an H2, for example. It starts at H2, one level below the page's title.
+4. The editor shows the list as visitors will see it.
 
 For bingo nights, choose the **Bingo** style in the block's Styles panel. A B-I-N-G-O header goes over the list, and each date becomes a bingo ball with its call: the 22nd is **I 22**. It looks best in the card grid layout. You can also insert the ready-made **Bingo night** pattern, under Patterns → ShelterKit Events, and choose your bingo program in its list's settings.
 
@@ -236,6 +237,7 @@ The **Shelter Event List** block (`shelter-events/event-list`) can be placed on 
 - Three layouts: list, card grid, compact
 - Two styles: Default and Bingo, which adds a B-I-N-G-O header and shows each date as a bingo ball with its call. The header and calls are printed hidden in every list, since the editor's preview doesn't pass the block's style to the server, and the style shows them. They are `aria-hidden`, so screen readers hear the date as usual.
 - Toggle cost and venue display
+- Heading level for the event titles, H2 to H6 (H2 by default)
 - Alignment, spacing and extra CSS classes from the block settings
 - A **Bingo night** pattern, in the ShelterKit Events pattern category
 - Server-side rendering (no JS on the front end); the editor previews the same markup

@@ -36,37 +36,12 @@ class Shelter_Events_Blocks {
 	 * Register all plugin blocks.
 	 */
 	public function register_blocks(): void {
+		// The attributes are block.json's alone, so the editor and the server
+		// read the same list.
 		register_block_type(
 			SHELTER_EVENTS_DIR . 'blocks/shelter-event-list',
 			array(
 				'render_callback' => array( $this, 'render_event_list' ),
-				'attributes'      => array(
-					'program'     => array(
-						'type'    => 'string',
-						'default' => '',
-					),
-					'count'       => array(
-						'type'    => 'number',
-						'default' => 5,
-					),
-					'showCost'    => array(
-						'type'    => 'boolean',
-						'default' => true,
-					),
-					'showVenue'   => array(
-						'type'    => 'boolean',
-						'default' => true,
-					),
-					'showDetails' => array(
-						'type'    => 'boolean',
-						'default' => true,
-					),
-					'layout'      => array(
-						'type'    => 'string',
-						'default' => 'list',
-						'enum'    => array( 'list', 'card', 'compact' ),
-					),
-				),
 			)
 		);
 
@@ -106,7 +81,7 @@ class Shelter_Events_Blocks {
 <p>' . esc_html__( 'Every game supports the animals in our care. Doors open early, so come grab a seat.', 'shelterkit-events' ) . '</p>
 <!-- /wp:paragraph -->
 
-<!-- wp:shelter-events/event-list {"count":5,"layout":"card","className":"is-style-bingo"} /--></div>
+<!-- wp:shelter-events/event-list {"count":5,"layout":"card","headingLevel":3,"className":"is-style-bingo"} /--></div>
 <!-- /wp:group -->',
 			)
 		);
@@ -164,6 +139,9 @@ class Shelter_Events_Blocks {
 		$program = $attributes['program'] ?? '';
 		$count   = (int) ( $attributes['count'] ?? 5 );
 		$layout  = $attributes['layout'] ?? 'list';
+		// The event titles' heading level, h2 to h6 (#67). Level 1 is the page's title.
+		$heading_level = (int) ( $attributes['headingLevel'] ?? 2 );
+		$title_tag     = 'h' . ( in_array( $heading_level, array( 2, 3, 4, 5, 6 ), true ) ? $heading_level : 2 );
 
 		$query = tribe_events()
 			->where( 'starts_after', 'now' )
@@ -245,11 +223,11 @@ class Shelter_Events_Blocks {
 					</div>
 
 					<div class="shelter-event-item__details">
-						<h3 class="shelter-event-item__title">
+						<<?php echo tag_escape( $title_tag ); ?> class="shelter-event-item__title">
 							<a href="<?php echo esc_url( get_permalink( $event_id ) ); ?>">
 								<?php echo esc_html( get_the_title( $event_id ) ); ?>
 							</a>
-						</h3>
+						</<?php echo tag_escape( $title_tag ); ?>>
 
 						<div class="shelter-event-item__meta">
 							<span class="shelter-event-item__time">
